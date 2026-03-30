@@ -1,0 +1,368 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System | Cloud-Based HMS Ecosystem</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            DEFAULT: '#0F172A',
+                            dark: '#020617',
+                        },
+                        cyan: {
+                            600: '#0891b2',
+                            700: '#0e7490',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
+        
+        .tally-grid {
+            background-image: linear-gradient(#00000005 1px, transparent 1px), linear-gradient(90deg, #00000005 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .hero-banner {
+            background-color: #004040;
+            color: white;
+            border-bottom: 4px solid #002B5B;
+        }
+    </style>
+</head>
+<body class="bg-white text-navy font-sans antialiased overflow-x-hidden">
+    <!-- Navbar -->
+    <nav class="fixed top-0 left-0 right-0 z-[100] bg-white border-b-2 border-black">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 border border-black bg-[#004040] flex items-center justify-center">
+                        <span class="text-white font-black text-xl">H</span>
+                    </div>
+                    <span class="text-lg font-black text-black tracking-widest uppercase italic">HMS <span class="text-[#002B5B]">CORE</span></span>
+                </div>
+
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex items-center gap-8 text-[10px] font-black uppercase tracking-widest">
+                    <a href="#solutions" class="text-black hover:text-[#004040] transition-colors">Solutions</a>
+                    <a href="#features" class="text-black hover:text-[#004040] transition-colors">Features</a>
+                    <a href="#testimonials" class="text-black hover:text-[#004040] transition-colors">Testimonials</a>
+                </div>
+
+                <!-- CTA -->
+                <div class="flex items-center gap-2">
+                    <a href="{% url 'login' %}" class="tally-btn-outline py-2 px-6">Terminal Login</a>
+                    <a href="{% url 'demo' %}" class="tally-btn py-2 px-6 bg-[#002B5B]">Schedule Demo</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="relative pt-32 pb-20 lg:pt-40 lg:pb-32 bg-[#E3EAEB] tally-grid">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="grid lg:grid-cols-2 gap-0 border-4 border-black bg-white">
+                <!-- Content -->
+                <div class="p-10 lg:p-16 border-r-4 border-black flex flex-col justify-center">
+                    <div class="inline-block bg-[#004040] text-white px-4 py-1 text-[10px] font-black uppercase tracking-[0.3em] mb-8">
+                        BioTrack Protocol v5.0
+                    </div>
+                    <h1 class="text-4xl lg:text-6xl font-black text-black leading-none mb-8 uppercase tracking-tighter">
+                        Complete <span class="text-[#004040]">Grid-Based</span> HMS Ecosystem
+                    </h1>
+                    <p class="text-base text-black/70 font-bold mb-10 max-w-xl italic border-l-4 border-[#002B5B] pl-6">
+                        Empower your medical facility with a rigid, high-precision ERP. Streamline operations with ledger-style accuracy and professional clinical parameters.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button class="tally-btn px-8 py-4 text-sm bg-[#002B5B]">
+                            INITIALIZE SYSTEM ACCESS
+                        </button>
+                        <button class="tally-btn-outline px-8 py-4 text-sm border-2 border-black">
+                            WATCH TECHNICAL OVERVIEW
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Imagery -->
+                <div class="relative bg-[#004040] flex items-center justify-center p-8 overflow-hidden">
+                    <div class="absolute inset-0 opacity-10 tally-grid"></div>
+                    <div class="relative border-4 border-black bg-white p-2">
+                        <img src="{% static 'images/hero.png' %}" alt="ERP System Interface" class="w-full grayscale contrast-125">
+                        
+                        <!-- Fixed Labels -->
+                        <div class="absolute top-4 left-4 bg-black text-white px-2 py-1 text-[8px] font-black uppercase">
+                            Operational Efficiency: +40.0%
+                        </div>
+                        <div class="absolute bottom-4 right-4 bg-[#F1F5F9] text-black border border-black px-2 py-1 text-[8px] font-black uppercase">
+                            Security: HIPAA_v4_COMPLIANT
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Logo Banner -->
+    <section class="py-12 bg-gray-50/50 border-y border-navy/5">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <p class="text-center text-xs font-bold text-navy/30 uppercase tracking-[0.2em] mb-10">Trusted Operations Partners</p>
+            <div class="flex flex-wrap justify-center items-center gap-12 lg:gap-20 opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
+                <img src="{% static 'images/logo1.png' %}" alt="St Jude" class="h-8 lg:h-12 w-auto">
+                <img src="{% static 'images/logo2.png' %}" alt="City Health" class="h-8 lg:h-12 w-auto">
+                <img src="{% static 'images/logo3.png' %}" alt="Prime Care" class="h-8 lg:h-12 w-auto">
+                <img src="{% static 'images/logo4.png' %}" alt="Wellness" class="h-8 lg:h-12 w-auto">
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Solutions Grid -->
+    <section id="solutions" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-[10px] font-black text-[#004040] uppercase tracking-[0.4em] mb-4">Core Solutions</h2>
+                <h3 class="text-3xl lg:text-5xl font-black text-black mb-6 uppercase tracking-tight">Purpose-Built EPR Parameters</h3>
+                <p class="text-base text-black/60 font-bold italic">High-precision tools for clinical, financial, and administrative reconciliation.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-0 border border-black">
+                <!-- Card 1 -->
+                <div class="p-8 border-r border-b border-black hover:bg-[#E3EAEB]/30 transition-all">
+                    <div class="w-12 h-12 border border-black bg-[#004040] flex items-center justify-center mb-6">
+                        <span class="text-white font-black text-xs">P1</span>
+                    </div>
+                    <h4 class="text-lg font-black text-black uppercase tracking-widest mb-4">Complete HMS</h4>
+                    <p class="text-xs font-bold text-black/60 leading-relaxed">Integrated hospital management system to automate clinical, financial, and administrative workflows with ledger-style accuracy.</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="p-8 border-r border-b border-black hover:bg-[#E3EAEB]/30 transition-all">
+                    <div class="w-12 h-12 border border-black bg-[#002B5B] flex items-center justify-center mb-6">
+                        <span class="text-white font-black text-xs">P2</span>
+                    </div>
+                    <h4 class="text-lg font-black text-black uppercase tracking-widest mb-4">Grid-Based EMR</h4>
+                    <p class="text-xs font-bold text-black/60 leading-relaxed">Secure, high-contrast Electronic Medical Records focusing on longitudinal subject data tracking and professional privacy.</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="p-8 border-b border-black lg:border-r-0 md:border-r-0 lg:border-r hover:bg-[#E3EAEB]/30 transition-all">
+                    <div class="w-12 h-12 border border-black bg-[#004040] flex items-center justify-center mb-6">
+                        <span class="text-white font-black text-xs">P3</span>
+                    </div>
+                    <h4 class="text-lg font-black text-black uppercase tracking-widest mb-4">Billing Reconciler</h4>
+                    <p class="text-xs font-bold text-black/60 leading-relaxed">Automated transaction cycles with seamless insurance claim reconciliation and financial ledger dashboards.</p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="p-8 border-r border-black hover:bg-[#E3EAEB]/30 transition-all">
+                    <div class="w-12 h-12 border border-black bg-[#002B5B] flex items-center justify-center mb-6">
+                        <span class="text-white font-black text-xs">P4</span>
+                    </div>
+                    <h4 class="text-lg font-black text-black uppercase tracking-widest mb-4">Lab Automation</h4>
+                    <p class="text-xs font-bold text-black/60 leading-relaxed">End-to-end laboratory parameter tracking from sample collection to formal result delivery via subject portals.</p>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="p-8 border-r border-black hover:bg-[#E3EAEB]/30 transition-all">
+                    <div class="w-12 h-12 border border-black bg-[#004040] flex items-center justify-center mb-6">
+                        <span class="text-white font-black text-xs">P5</span>
+                    </div>
+                    <h4 class="text-lg font-black text-black uppercase tracking-widest mb-4">Inventory Archive</h4>
+                    <p class="text-xs font-bold text-black/60 leading-relaxed">Real-time resource tracking with automated reordering and POS-enabled clinical sales terminals.</p>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="p-8 hover:bg-[#E3EAEB]/30 transition-all">
+                    <div class="w-12 h-12 border border-black bg-[#002B5B] flex items-center justify-center mb-6">
+                        <span class="text-white font-black text-xs">P6</span>
+                    </div>
+                    <h4 class="text-lg font-black text-black uppercase tracking-widest mb-4">OPD Registry</h4>
+                    <p class="text-xs font-bold text-black/60 leading-relaxed">Advanced queuing engine with specialist availability management and automated subject reconciliation notifications.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature Deep-Dive Section (Interative Circle Inspired) -->
+    <section id="features" class="py-24 lg:py-32 bg-gray-50 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="grid lg:grid-cols-2 gap-20 items-center">
+                <!-- Circular Diagram Area -->
+                <div class="relative flex items-center justify-center">
+                    <!-- Main Rotating Circle -->
+                    <div class="relative w-80 h-80 lg:w-[500px] lg:h-[500px] border-2 border-dashed border-teal/20 rounded-full animate-[spin_60s_linear_infinite]">
+                        <!-- Icons on the perimeter -->
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 lg:w-20 lg:h-20 bg-white shadow-xl rounded-2xl flex items-center justify-center animate-[spin_60s_linear_infinite_reverse]">
+                            <svg class="w-8 h-8 lg:w-10 lg:h-10 text-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        </div>
+                        <div class="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-16 h-16 lg:w-20 lg:h-20 bg-white shadow-xl rounded-2xl flex items-center justify-center animate-[spin_60s_linear_infinite_reverse]">
+                            <svg class="w-8 h-8 lg:w-10 lg:h-10 text-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div class="absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 lg:w-20 lg:h-20 bg-white shadow-xl rounded-2xl flex items-center justify-center animate-[spin_60s_linear_infinite_reverse]">
+                            <svg class="w-8 h-8 lg:w-10 lg:h-10 text-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path></svg>
+                        </div>
+                        <div class="absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 w-16 h-16 lg:w-20 lg:h-20 bg-white shadow-xl rounded-2xl flex items-center justify-center animate-[spin_60s_linear_infinite_reverse]">
+                            <svg class="w-8 h-8 lg:w-10 lg:h-10 text-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a2 2 0 00-1.96 1.414l-.503 1.508a2 2 0 01-2.094 1.301H10.5a2 2 0 01-2.094-1.301l-.503-1.508a2 2 0 00-1.96-1.414l-2.388.477a2 2 0 00-1.022.547l-1.14 1.14a2 2 0 002.828 2.828l1.14-1.14a2 2 0 00.547-1.022V10.5a2 2 0 011.301-2.094l1.508-.503a2 2 0 001.414-1.96V3.572a2 2 0 00-.547-1.022l-1.14-1.14a2 2 0 00-2.828 2.828l1.14 1.14a2 2 0 001.022.547h9.428a2 2 0 001.022-.547l1.14-1.14a2 2 0 002.828 2.828l-1.14 1.14a2 2 0 00-.547 1.022v4.428a2 2 0 01-1.301 2.094l-1.508.503a2 2 0 00-1.414 1.96v2.428a2 2 0 00.547 1.022l1.14 1.14a2 2 0 002.828-2.828l-1.14-1.14z"></path></svg>
+                        </div>
+                    </div>
+                    <!-- Center Logo -->
+                    <div class="absolute w-24 h-24 lg:w-32 lg:h-32 bg-navy rounded-full shadow-2xl flex flex-col items-center justify-center p-4 text-center">
+                        <span class="text-white text-xs lg:text-sm font-bold opacity-50">HMS</span>
+                        <span class="text-teal text-base lg:text-xl font-black">CORE</span>
+                    </div>
+                </div>
+
+                <!-- Text Content -->
+                <div>
+                    <h2 class="text-4xl lg:text-5xl font-bold text-navy mb-8 leading-tight">Everything connects, so you can focus on care.</h2>
+                    <ul class="space-y-6">
+                        <li class="flex items-start gap-4">
+                            <div class="mt-1 w-6 h-6 rounded-full bg-teal/20 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-4 h-4 text-teal" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"></path></svg>
+                            </div>
+                            <div>
+                                <h5 class="text-xl font-bold text-navy mb-2">Centralized Patient Hub</h5>
+                                <p class="text-navy/60">One source of truth for all patient records, diagnostics, and treatment history.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4">
+                            <div class="mt-1 w-6 h-6 rounded-full bg-teal/20 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-4 h-4 text-teal" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"></path></svg>
+                            </div>
+                            <div>
+                                <h5 class="text-xl font-bold text-navy mb-2">Automated IPD/OPD Workflows</h5>
+                                <p class="text-navy/60">Seamless transitions from outpatient consultation to inpatient admission and care.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-4">
+                            <div class="mt-1 w-6 h-6 rounded-full bg-teal/20 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-4 h-4 text-teal" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"></path></svg>
+                            </div>
+                            <div>
+                                <h5 class="text-xl font-bold text-navy mb-2">Real-time Lab & Pharmacy Sync</h5>
+                                <p class="text-navy/60">Prescriptions automatically update pharmacy stock and generate lab test orders instantly.</p>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="mt-12">
+                        <button class="text-teal font-bold border-b-2 border-teal pb-1 hover:text-navy hover:border-navy transition-all">Explore all integration possibilities →</button>
+                    </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- More sections    </section>
+
+    <!-- Client Testimonial Section -->
+    <section id="testimonials" class="py-24 lg:py-32 bg-white">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="bg-navy rounded-[40px] p-12 lg:p-24 relative overflow-hidden shadow-2xl shadow-navy/20">
+                <!-- Abstract Background Elements -->
+                <div class="absolute top-0 right-0 w-96 h-96 bg-teal/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl"></div>
+                <div class="absolute bottom-0 left-0 w-64 h-64 bg-teal/5 rounded-full translate-y-1/2 -translate-x-1/2 blur-2xl"></div>
+
+                <div class="relative z-10 grid lg:grid-cols-2 gap-16 items-center">
+                    <div>
+                        <div class="flex gap-1 mb-8">
+                            <svg class="w-6 h-6 text-teal" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                            <svg class="w-6 h-6 text-teal" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                            <svg class="w-6 h-6 text-teal" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                            <svg class="w-6 h-6 text-teal" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                            <svg class="w-6 h-6 text-teal" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                        </div>
+                        <h3 class="text-3xl lg:text-5xl font-bold text-white mb-8 leading-tight">"Our hospital management system transformed our multi-specialty clinic operations in weeks."</h3>
+                        <div class="flex items-center gap-6">
+                            <div class="w-20 h-20 rounded-full border-4 border-teal/20 overflow-hidden bg-white/10 flex items-center justify-center">
+                                <svg class="w-12 h-12 text-teal/40" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path></svg>
+                            </div>
+                            <div>
+                                <h4 class="text-xl font-bold text-white">Dr. Tarika Sharma</h4>
+                                <p class="text-teal font-medium">Chief of Operations, City Health Clinic</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:pl-12 flex flex-col justify-center">
+                        <p class="text-white/60 text-lg lg:text-xl leading-relaxed mb-12 italic">
+                            "The transition to a paperless environment was our biggest challenge. Our system provided a seamless EMR solution that our doctors actually enjoy using. The billing accuracy has improved by 25% since implementation."
+                        </p>
+                        <div class="flex gap-4">
+                            <button class="w-14 h-14 rounded-full border border-white/10 flex items-center justify-center text-white hover:bg-teal hover:border-teal transition-all">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            </button>
+                            <button class="w-14 h-14 rounded-full border border-white/10 flex items-center justify-center text-white hover:bg-teal hover:border-teal transition-all">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lead Generation / CTA Section -->
+    <section class="py-24 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 text-center">
+            <div class="inline-block px-4 py-2 bg-teal/10 rounded-full text-teal text-sm font-bold tracking-widest uppercase mb-8">Ready to evolve?</div>
+            <h2 class="text-4xl lg:text-6xl font-black text-navy mb-8">Talk to Our Healthcare Experts Today</h2>
+            <p class="text-xl text-navy/60 max-w-2xl mx-auto mb-12">Join 500+ clinics worldwide that trust our Hospital Management System for their digital transformation. Schedule a personalized demo now.</p>
+            
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-6 mb-20">
+                <button class="w-full sm:w-auto bg-navy text-white px-10 py-5 rounded-2xl font-bold text-xl shadow-2xl shadow-navy/20 hover:scale-105 transition-transform">
+                    Schedule A Demo
+                </button>
+                <button class="w-full sm:w-auto bg-white border border-navy/10 text-navy px-10 py-5 rounded-2xl font-bold text-xl hover:bg-white/50 transition-all">
+                    View Pricing
+                </button>
+            </div>
+
+            <!-- Simple Contact Hook -->
+            <div class="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+                <div class="p-6 bg-white rounded-2xl border border-navy/5">
+                    <p class="text-sm font-bold text-navy/40 uppercase mb-2">Call Us</p>
+                    <p class="text-lg font-bold text-navy">+1 (800) HMS-SYSTEM</p>
+                </div>
+                <div class="p-6 bg-white rounded-2xl border border-navy/5">
+                    <p class="text-sm font-bold text-navy/40 uppercase mb-2">Email Us</p>
+                    <p class="text-lg font-bold text-navy">hello@hms.system</p>
+                </div>
+                <div class="p-6 bg-white rounded-2xl border border-navy/5">
+                    <p class="text-sm font-bold text-navy/40 uppercase mb-2">Support</p>
+                    <p class="text-lg font-bold text-navy">24/7 Priority Desk</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 bg-black text-white/40 text-[10px] uppercase font-black tracking-widest">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-8 border-b border-white/10 pb-12 mb-12">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 border border-white/20 bg-[#004040] flex items-center justify-center">
+                        <span class="text-white font-black text-sm">H</span>
+                    </div>
+                    <span class="text-lg font-black text-white tracking-tighter">HMS CORE SYSTEM Registry</span>
+                </div>
+                <div class="flex gap-8">
+                    <a href="#" class="hover:text-white border-b border-transparent hover:border-white transition-all">Privacy_Protocol</a>
+                    <a href="#" class="hover:text-white border-b border-transparent hover:border-white transition-all">Terms_of_Service</a>
+                    <a href="#" class="hover:text-white border-b border-transparent hover:border-white transition-all">HIPAA_Reconciliation</a>
+                </div>
+            </div>
+            <div class="text-center italic">
+                &copy; 2026 HMS CORE. System Authorization: SECURE_ALPHA_v9. All Personnel Reconciliation Reserved.
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

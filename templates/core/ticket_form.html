@@ -1,0 +1,470 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>OPD Token | HMS Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { font-size: 16px; }
+
+        body {
+            font-family: 'Roboto Mono', monospace !important;
+            background: #E3EAEB !important;
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Force square corners on literally everything */
+        * { border-radius: 0 !important; }
+
+        .wrap {
+            width: 100%;
+            max-width: 520px;
+        }
+
+        /* ============ CARD ============ */
+        .card {
+            background: #fff;
+            border: 1px solid #000000;
+            box-shadow: none;
+            overflow: hidden;
+        }
+
+        /* ============ CARD TOP STRIPE ============ */
+        .card-top {
+            background: #004040;
+            border-bottom: 1px solid #000000;
+            padding: 20px 24px;
+            color: #fff;
+        }
+        .card-top-eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.65);
+            margin-bottom: 8px;
+        }
+        .card-top-title {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+        .card-top-sub {
+            font-size: 14px;
+            color: rgba(255,255,255,0.70);
+            margin-top: 6px;
+            font-weight: 400;
+        }
+
+        /* ============ CARD BODY ============ */
+        .card-body { padding: 24px; }
+
+        /* ============ FORM SECTION ============ */
+        .section { margin-bottom: 16px; }
+
+        .label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .field-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #64748B;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+        }
+        .req { color: #EF4444; margin-left: 2px; }
+
+        .walkin-toggle {
+            background: none;
+            border: 1px solid #000000;
+            color: #000000;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            cursor: pointer;
+            transition: all 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .walkin-toggle:hover { background: #F1F5F9; border-color: #000000; }
+        .walkin-toggle svg { width: 12px; height: 12px; }
+
+        /* ============ INPUTS ============ */
+        .input-wrap { position: relative; }
+        .input-icon {
+            position: absolute;
+            left: 16px; top: 50%; transform: translateY(-50%);
+            width: 18px; height: 18px;
+            color: #CBD5E1;
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+        .inp {
+            display: block;
+            width: 100%;
+            height: 42px;
+            padding: 0 12px 0 40px;
+            background: #FFFFFF;
+            border: 1px solid #000000;
+            font-family: monospace;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1E293B;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+        .inp::placeholder { color: #CBD5E1; font-weight: 400; font-family: 'Inter', sans-serif;}
+        .inp:focus {
+            background: #F8FAFC;
+            border-color: #000000;
+            color: #000000;
+        }
+        .inp:focus + .input-icon,
+        .input-wrap:focus-within .input-icon { color: #000000; }
+
+        .sel {
+            display: block;
+            width: 100%;
+            height: 42px;
+            padding: 0 36px 0 40px;
+            background: #FFFFFF url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 6L8 10L12 6' stroke='%23000000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+            border: 1px solid #000000;
+            font-family: 'Inter', Arial, sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            color: #000000;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+        .sel:focus {
+            background-color: #F1F5F9;
+            border-color: #000000;
+        }
+        .sel option[value=""][disabled] { color: #000000; }
+
+        .no-icon-inp {
+            padding-left: 16px;
+        }
+
+        /* ============ NEW PATIENT ============ */
+        .new-badge {
+            display: inline-block;
+            background: #000000;
+            color: #FFFFFF;
+            border: 1px solid #000000;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            margin-bottom: 12px;
+        }
+        .new-patient-inp {
+            border-color: #000000 !important;
+            background: #E3EAEB !important;
+        }
+        .new-patient-inp:focus {
+            border-color: #000000 !important;
+            background: #FFFFFF !important;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        /* ============ DIVIDER ============ */
+        .divider { border: none; border-top: 1px solid #F1F5F9; margin: 22px 0; }
+
+        /* ============ BUTTONS ============ */
+        .btn-primary {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            height: 44px;
+            background: #002B5B;
+            color: #fff;
+            border: 2px solid #000000;
+            font-family: 'Inter', Arial, sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+        .btn-primary:hover {
+            background: #000000;
+            color: #FFFFFF;
+        }
+        .btn-primary:active { background: #1a1a1a; }
+        .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        .btn-ghost {
+            display: block;
+            width: 100%;
+            background: none;
+            border: none;
+            color: #94A3B8;
+            font-family: 'Inter', Arial, sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            padding: 10px;
+            transition: color 0.2s;
+        }
+        .btn-ghost:hover { color: #475569; }
+
+        /* ============ SUCCESS ============ */
+        .hidden { display: none !important; }
+
+        #success-panel { text-align: center; padding: 10px 0; }
+
+        .check-wrap {
+            width: 80px; height: 80px;
+            background: #F0FDF4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+        }
+        .check-wrap svg { width: 40px; height: 40px; color: #16A34A; }
+
+        @keyframes pop {
+            0% { transform: scale(0.3); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .success-title { font-size: 22px; font-weight: 900; color: #000000; margin-bottom: 8px; text-transform: uppercase; letter-spacing: -1px; }
+        .success-sub { font-size: 14px; color: #000000; margin-bottom: 28px; font-weight: 700; font-style: italic; }
+
+        .queue-card {
+            background: #FFFFFF;
+            border: 1px solid #000000;
+            padding: 28px 24px;
+            margin-bottom: 28px;
+        }
+        .q-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #000000; margin-bottom: 4px; }
+        .q-num { font-size: 56px; font-family: monospace; font-weight: 900; color: #000000; line-height: 1; }
+
+        /* Spinner */
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spin { animation: spin 0.8s linear infinite; width: 18px; height: 18px; flex-shrink: 0; }
+
+        /* ============ FOOTER ============ */
+        .footer { text-align: center; margin-top: 18px; font-size: 10px; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; color: #CBD5E1; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="card">
+            <!-- Blue Header Stripe -->
+            <div class="card-top">
+                <p class="card-top-eyebrow">Outpatient Department</p>
+                <h1 class="card-top-title">OPD Intake Token</h1>
+                <p class="card-top-sub">Issue a new medical consultation queue ticket</p>
+            </div>
+
+            <!-- Form Body -->
+            <div class="card-body">
+                <form id="opd-form" method="POST" action="">
+                    {% csrf_token %}
+                    <input type="hidden" name="is_new_patient" id="is_new_patient" value="off">
+
+                    <!-- ———— PATIENT ———— -->
+                    <div class="section">
+                        <div class="label-row">
+                            <span class="field-label">Patient Subject <span class="req">*</span></span>
+                            <button type="button" id="toggle-btn" class="walkin-toggle">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                                <span id="toggle-txt">New Walk-in</span>
+                            </button>
+                        </div>
+
+                        <!-- Existing search -->
+                        <div id="existing-block" class="input-wrap">
+                            <input list="plist" class="inp" type="text" id="patient-search" name="patient_search" placeholder="Type patient name or ID to search…" tabindex="1">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="M21 21l-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg>
+                            <datalist id="plist">
+                                {% for p in patients %}<option value="{{ p.name }} (ID: {{ p.patient_id }})" data-id="{{ p.id }}">{% endfor %}
+                            </datalist>
+                            <input type="hidden" name="patient" id="pid">
+                        </div>
+
+                        <!-- New walk-in fields -->
+                        <div id="new-block" class="hidden">
+                            <span class="new-badge">⚡ Quick Add — New Patient</span>
+                            <div class="input-wrap">
+                                <input class="inp new-patient-inp" type="text" id="new-name" name="new_patient_name" placeholder="Full patient name…" tabindex="2">
+                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke-width="2"/></svg>
+                            </div>
+                            <div class="grid-2">
+                                <input class="inp no-icon-inp" type="number" id="new-age" name="new_patient_age" placeholder="Age (years)" tabindex="3" min="0" max="130">
+                                <select class="sel" name="new_patient_gender" tabindex="4" style="padding-left:16px;background-position:right 16px center;">
+                                    <option value="M">Male</option>
+                                    <option value="F">Female</option>
+                                    <option value="O">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="divider">
+
+                    <!-- ———— DOCTOR ———— -->
+                    <div class="section">
+                        <div class="label-row" style="margin-bottom:10px;">
+                            <span class="field-label">Medical Specialist <span class="req">*</span></span>
+                        </div>
+                        <div class="input-wrap">
+                            <select class="sel" name="doctor" required tabindex="5">
+                                <option value="" disabled {% if not selected_doctor_id %}selected{% endif %}>Select a doctor...</option>
+                                {% for d in doctors %}<option value="{{ d.id }}" {% if selected_doctor_id == d.id|stringformat:"s" %}selected{% endif %}>Dr. {{ d.name }} — {{ d.specialization }}</option>{% endfor %}
+                            </select>
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                    </div>
+
+                    <!-- ———— PRIORITY ———— -->
+                    <div class="section">
+                        <div class="label-row" style="margin-bottom:10px;">
+                            <span class="field-label">Priority Protocol <span class="req">*</span></span>
+                        </div>
+                        <div class="input-wrap">
+                            <select class="sel" name="priority" required tabindex="6">
+                                <option value="Normal">NORMAL - OPD_STD</option>
+                                <option value="Urgent">URGENT - OPD_FAST</option>
+                                <option value="Emergency">EMERGENCY - OPD_CRIT</option>
+                            </select>
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10" stroke-width="2"/><polyline points="12 6 12 12 16 14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                    </div>
+
+                    <!-- ———— ACTIONS ———— -->
+                    <button type="submit" id="gen-btn" class="btn-primary" tabindex="7">
+                        Generate Token
+                    </button>
+                    <a href="{% url 'ticket_list' %}" class="btn-ghost">← Return to Queue Registry</a>
+                </form>
+
+                <!-- ———— SUCCESS ———— -->
+                <div id="success-panel" class="hidden">
+                    <div class="check-wrap">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <h2 class="success-title">Token Generated!</h2>
+                    <p class="success-sub">Patient has been added to the OPD queue.</p>
+                    <div class="queue-card">
+                        <p class="q-label">Queue Number</p>
+                        <p id="q-num" class="q-num">—</p>
+                    </div>
+                    <button id="print-btn" class="btn-primary">
+                        <svg style="width:18px;height:18px;flex-shrink:0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        Print Ticket
+                    </button>
+                    <button onclick="location.reload()" class="btn-ghost">Generate Another Token</button>
+                </div>
+            </div>
+        </div>
+        <p class="footer">Professional HMS &bull; OPD Queue System</p>
+    </div>
+
+    <script>
+    (function () {
+        'use strict';
+        const toggle   = document.getElementById('toggle-btn');
+        const toggleTxt= document.getElementById('toggle-txt');
+        const isNew    = document.getElementById('is_new_patient');
+        const existing = document.getElementById('existing-block');
+        const newBlock = document.getElementById('new-block');
+        const search   = document.getElementById('patient-search');
+        const pid      = document.getElementById('pid');
+        const plist    = document.getElementById('plist');
+        const newName  = document.getElementById('new-name');
+        const newAge   = document.getElementById('new-age');
+        const form     = document.getElementById('opd-form');
+        const genBtn   = document.getElementById('gen-btn');
+        const printBtn = document.getElementById('print-btn');
+
+        toggle.addEventListener('click', function () {
+            const switching = isNew.value === 'off';
+            isNew.value = switching ? 'on' : 'off';
+            toggleTxt.textContent = switching ? 'Existing Patient' : 'New Walk-in';
+            existing.classList.toggle('hidden', switching);
+            newBlock.classList.toggle('hidden', !switching);
+            search.required  = !switching;
+            newName.required = switching;
+            newAge.required  = switching;
+            if (switching) newName.focus(); else search.focus();
+        });
+
+        search.addEventListener('input', function () {
+            const opts = plist.options;
+            pid.value = '';
+            for (let i = 0; i < opts.length; i++) {
+                if (opts[i].value === this.value) {
+                    pid.value = opts[i].getAttribute('data-id') || '';
+                    break;
+                }
+            }
+        });
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            genBtn.disabled = true;
+            genBtn.innerHTML = '<svg class="spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle style="opacity:.25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path style="opacity:.75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/></svg> Processing…';
+
+            const fd = new FormData(form);
+            fd.append('ajax', 'true');
+
+            try {
+                const res  = await fetch(window.location.pathname, { method: 'POST', body: fd });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    form.classList.add('hidden');
+                    document.getElementById('success-panel').classList.remove('hidden');
+                    document.getElementById('q-num').textContent = data.queue_number;
+                    printBtn.onclick = () => window.open(data.print_url, '_blank');
+                } else { throw new Error('server'); }
+            } catch (_) {
+                genBtn.disabled = false;
+                genBtn.textContent = 'Generate Token';
+                alert('An error occurred. Please try again.');
+            }
+        });
+    })();
+    </script>
+</body>
+</html>

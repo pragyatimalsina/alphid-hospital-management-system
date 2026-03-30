@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prescriptions Registry | HMS CORE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body class="antialiased text-black bg-[#E3EAEB]">
+    {% include 'core/sidebar.html' %}
+
+    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
+        <header class="flex justify-between items-center mb-6 pl-4 bg-[#004040] p-4 border-b border-black text-white">
+            <div>
+                <h2 class="text-xl font-black uppercase tracking-tight">Clinical Registry Ledger</h2>
+                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Historical Clinical Documentation Repository</p>
+            </div>
+            <a href="{% url 'prescription_form' %}" class="tally-btn-success">+ ISSUE NEW ℞</a>
+        </header>
+
+        <div class="px-4 mb-6">
+            <form method="GET" class="flex gap-0 border border-black bg-white">
+                <div class="p-2 border-r border-black flex items-center gap-2 flex-1">
+                    <span class="text-[10px] font-black uppercase text-black/40 px-2 leading-none">Find Prescription:</span>
+                    <input type="text" name="q" value="{{ query|default:'' }}" placeholder="SUBJECT OR CLINICIAN NAME..." class="bg-transparent border-none outline-none text-xs w-full uppercase font-bold">
+                </div>
+                <div class="p-2 bg-[#002B5B]">
+                    <button type="submit" class="text-white px-8 py-1 uppercase text-[10px] font-black">SEARCH REGISTRY</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="px-4">
+            <div class="overflow-x-auto">
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th>Registry Entry</th>
+                            <th>Subject (Patient)</th>
+                            <th>Attending Specialist</th>
+                            <th>Date & Time</th>
+                            <th>Medications Assigned</th>
+                            <th>Tests Recommended</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rx in prescriptions %}
+                        <tr>
+                            <td class="font-mono-numbers">RX-{{ rx.id|stringformat:"06d" }}</td>
+                            <td class="font-bold text-black uppercase">{{ rx.patient.name }}</td>
+                            <td class="font-bold text-black uppercase">DR. {{ rx.doctor.name }}</td>
+                            <td class="font-mono-numbers text-black">{{ rx.created_at|date:"d M Y - H:i" }}</td>
+                            <td>
+                                <div class="space-y-1">
+                                    {% for item in rx.medicines.all %}
+                                    <div class="text-[10px] font-black text-blue-800 uppercase">• {{ item.medicine.name }} ({{ item.dosage }})</div>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="space-y-1">
+                                    {% for test in rx.tests.all %}
+                                    <div class="text-[10px] font-black text-orange-800 uppercase">• {{ test.test_name }}</div>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            <td class="text-right">
+                                <button class="tally-btn-outline" style="padding: 4px 10px;">View Pad</button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="px-6 py-20 text-center">
+                                <p class="text-black/40 font-bold uppercase tracking-widest text-xs italic">Clinical registry is empty. No prescriptions recorded.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

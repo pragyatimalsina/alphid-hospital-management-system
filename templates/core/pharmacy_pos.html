@@ -1,0 +1,215 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy POS | HMS CORE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <style>
+        .pos-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 0;
+            border: 1px solid #000000;
+        }
+        .pos-main {
+            background: #FFFFFF;
+            padding: 24px;
+            border-right: 1px solid #000000;
+        }
+        .pos-sidebar {
+            background: #E3EAEB;
+            padding: 24px;
+        }
+        .ledger-input {
+            width: 100%;
+            border: 1px solid #000000;
+            padding: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            outline: none;
+        }
+        .ledger-input:focus {
+            background-color: #F1F5F9;
+            border: 1px solid #000000;
+        }
+        .total-display {
+            font-size: 32px;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: 900;
+            color: #004040;
+            border: 2px solid #004040;
+            padding: 10px;
+            text-align: right;
+            background: #FFFFFF;
+        }
+    </style>
+</head>
+<body class="antialiased text-black bg-[#E3EAEB]">
+    {% include 'core/sidebar.html' %}
+
+    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
+        <header class="flex justify-between items-center mb-6 pl-4 bg-[#004040] p-4 border-b border-black text-white">
+            <div>
+                <h2 class="text-xl font-black uppercase tracking-tight">Pharmacy Sales Terminal</h2>
+                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Financial Reconciliation & Inventory Sync</p>
+            </div>
+            <div class="text-right">
+                <p class="text-[10px] font-black uppercase">Terminal ID: #PHARM-01</p>
+                <p class="text-[10px] font-black uppercase text-emerald-400">Status: ONLINE</p>
+            </div>
+        </header>
+
+        <form method="POST" id="posForm" class="px-4">
+            {% csrf_token %}
+            <div class="pos-grid bg-white">
+                <div class="pos-main">
+                    <!-- Patient Selection -->
+                    <div class="mb-8">
+                        <label class="erp-label block mb-2">Subject Selection (Patient)</label>
+                        <select name="patient" required class="ledger-input">
+                            <option value="">-- SELECT REGISTERED SUBJECT --</option>
+                            {% for patient in patients %}
+                            <option value="{{ patient.id }}">{{ patient.name }} ({{ patient.patient_id }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Sales Table -->
+                    <table class="ledger-table mb-4" id="salesTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;">Item / Medicine</th>
+                                <th>Unit Price</th>
+                                <th style="width: 15%;">Qty</th>
+                                <th class="text-right">Total</th>
+                                <th class="text-center">X</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cartBody">
+                            <!-- Rows added dynamically -->
+                        </tbody>
+                    </table>
+                    
+                    <button type="button" onclick="addRow()" class="tally-btn-outline w-full py-2 mb-4">
+                        + ADD ITEM TO VOUCHER
+                    </button>
+                    
+                    <div class="bg-gray-50 p-4 border border-black">
+                        <p class="text-[10px] font-black uppercase text-black/40 mb-2">Transaction Logs / Memo</p>
+                        <textarea class="w-full bg-transparent border-none outline-none text-xs h-16 font-mono" placeholder="Internal remarks..."></textarea>
+                    </div>
+                </div>
+
+                <div class="pos-sidebar flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-sm font-black uppercase tracking-widest border-b border-black pb-2 mb-6">Settlement Summary</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="flex justify-between text-xs font-bold uppercase">
+                                <span>Sub-Total</span>
+                                <span id="subTotal">$0.00</span>
+                            </div>
+                            <div class="flex justify-between text-xs font-bold uppercase">
+                                <span>Tax (0.0%)</span>
+                                <span>$0.00</span>
+                            </div>
+                            <div class="flex justify-between text-xs font-bold uppercase border-t border-black pt-2">
+                                <span>Grand Total</span>
+                            </div>
+                            <div class="total-display" id="grandTotalDisplay">$ 0.00</div>
+                        </div>
+
+                        <div class="mt-8 space-y-2">
+                            <label class="erp-label">Payment Mode</label>
+                            <select class="ledger-input text-xs">
+                                <option>CASH_ON_HAND</option>
+                                <option>DIGITAL_TRANSFER</option>
+                                <option>INSURANCE_LEDGER</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="tally-btn w-full py-4 text-sm mt-8 bg-[#002B5B]">
+                        INITIALIZE FINAL SETTLEMENT
+                    </button>
+                </div>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        const medicines = {
+            {% for m in medicines %}
+            "{{ m.id }}": { name: "{{ m.name }}", price: {{ m.price }}, stock: {{ m.quantity }} },
+            {% endfor %}
+        };
+
+        function addRow() {
+            const tbody = document.getElementById('cartBody');
+            const rowId = Date.now();
+            const tr = document.createElement('tr');
+            tr.id = `row-${rowId}`;
+            tr.innerHTML = `
+                <td>
+                    <select name="medicine[]" class="ledger-input text-xs med-select" onchange="updateRow('${rowId}')" required>
+                        <option value="">-- PICK MEDICINE --</option>
+                        {% for m in medicines %}
+                        <option value="{{ m.id }}">{{ m.name }} (Stock: {{ m.quantity }})</option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td class="font-mono-numbers text-center unit-price">$0.00</td>
+                <td>
+                    <input type="number" name="quantity[]" class="ledger-input text-xs text-center qty-input" value="1" min="1" onchange="updateRow('${rowId}')" required>
+                </td>
+                <td class="font-mono-numbers text-right row-total">$0.00</td>
+                <td class="text-center">
+                    <button type="button" onclick="removeRow('${rowId}')" class="text-red-600 font-bold">DEL</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function removeRow(id) {
+            document.getElementById(`row-${id}`).remove();
+            calculateGrandTotal();
+        }
+
+        function updateRow(id) {
+            const row = document.getElementById(`row-${id}`);
+            const medId = row.querySelector('.med-select').value;
+            const qty = parseInt(row.querySelector('.qty-input').value) || 0;
+            
+            if (medId && medicines[medId]) {
+                const med = medicines[medId];
+                const unitPrice = med.price;
+                const total = unitPrice * qty;
+                
+                row.querySelector('.unit-price').innerText = `$${unitPrice.toFixed(2)}`;
+                row.querySelector('.row-total').innerText = `$${total.toFixed(2)}`;
+            } else {
+                row.querySelector('.unit-price').innerText = `$0.00`;
+                row.querySelector('.row-total').innerText = `$0.00`;
+            }
+            calculateGrandTotal();
+        }
+
+        function calculateGrandTotal() {
+            let grandTotal = 0;
+            document.querySelectorAll('.row-total').forEach(el => {
+                const val = parseFloat(el.innerText.replace('$', '')) || 0;
+                grandTotal += val;
+            });
+            
+            document.getElementById('subTotal').innerText = `$${grandTotal.toFixed(2)}`;
+            document.getElementById('grandTotalDisplay').innerText = `$ ${grandTotal.toFixed(2)}`;
+        }
+
+        // Initialize with one row
+        window.onload = addRow;
+    </script>
+</body>
+</html>

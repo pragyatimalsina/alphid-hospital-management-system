@@ -1,0 +1,115 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Specialist Registry | Flat UI HMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        /* Custom overrides if any */
+    </style>
+</head>
+<body class="antialiased text-black bg-[#E3EAEB]">
+    <!-- Sidebar Include -->
+    {% include 'core/sidebar.html' %}
+
+    <!-- Main Workspace -->
+    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-6 pl-4 bg-[#004040] p-4 border-b border-black text-white">
+            <div>
+                <h2 class="text-xl font-black uppercase tracking-tight">{% if is_edit %}Edit Specialist Profile{% else %}Personnel Onboarding{% endif %}</h2>
+                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Initialize or modify medical specialist biometric record</p>
+            </div>
+            <a href="{% if is_edit %}{% url 'doctor_detail' doctor.id %}{% else %}{% url 'doctor_list' %}{% endif %}" class="tally-btn-outline" style="border-color:white; color:white;">Back to Records</a>
+        </header>
+
+        <div class="px-4">
+            <div class="bg-white border border-black p-6 md:p-8 max-w-4xl mx-auto shadow-none">
+                <form method="POST" enctype="multipart/form-data" class="space-y-4">
+                    {% csrf_token %}
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="erp-label">Professional Name</label>
+                            <input type="text" name="name" value="{{ doctor.name|default:'' }}" required class="tally-input w-full"
+                                placeholder="E.g. Dr. Sarah Chen">
+                        </div>
+                        <div>
+                            <label class="erp-label">Experience (Years)</label>
+                            <input type="number" name="experience" value="{{ doctor.experience|default:1 }}" required class="tally-input w-full font-mono-numbers"
+                                placeholder="10">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="erp-label">Specialization Domain</label>
+                            <select name="specialization" required class="tally-input w-full">
+                                <option value="General" {% if doctor.specialization == 'General' %}selected{% endif %}>General Physician</option>
+                                <option value="Cardiology" {% if doctor.specialization == 'Cardiology' %}selected{% endif %}>Cardiology</option>
+                                <option value="Dermatology" {% if doctor.specialization == 'Dermatology' %}selected{% endif %}>Dermatology</option>
+                                <option value="Pediatrics" {% if doctor.specialization == 'Pediatrics' %}selected{% endif %}>Pediatrics</option>
+                                <option value="Orthopedics" {% if doctor.specialization == 'Orthopedics' %}selected{% endif %}>Orthopedics</option>
+                                <option value="Neurology" {% if doctor.specialization == 'Neurology' %}selected{% endif %}>Neurology</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="erp-label">Current Status</label>
+                            <select name="status" required class="tally-input w-full">
+                                <option value="Online" {% if doctor.status == 'Online' %}selected{% endif %}>Online</option>
+                                <option value="On-Call" {% if doctor.status == 'On-Call' %}selected{% endif %}>On-Call</option>
+                                <option value="Offline" {% if doctor.status == 'Offline' %}selected{% endif %}>Offline</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="erp-label">Email Address</label>
+                            <input type="email" name="email" value="{{ doctor.email|default:'' }}" class="tally-input w-full"
+                                placeholder="sarah.chen@hospital.com">
+                        </div>
+                        <div>
+                            <label class="erp-label">Phone Number</label>
+                            <input type="tel" name="phone" value="{{ doctor.phone|default:'' }}" class="tally-input w-full font-mono-numbers"
+                                placeholder="+1 234 567 890">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="erp-label">Registry Details / Bio</label>
+                        <textarea name="bio" rows="3" class="tally-input w-full"
+                            placeholder="Optional clinical background...">{{ doctor.bio|default:'' }}</textarea>
+                    </div>
+
+                    <div>
+                        <label class="erp-label">Profile Picture (Optional)</label>
+                        <input type="file" name="profile_pic" accept="image/*" class="tally-input w-full text-sm">
+                        {% if is_edit and doctor.profile_pic %}
+                        <div class="mt-4 flex items-center gap-4 border border-black p-2 bg-slate-50">
+                            <img src="{{ doctor.profile_pic.url }}" class="w-12 h-12 border border-black object-cover">
+                            <label class="text-xs font-bold flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" name="clear_pic" class="w-4 h-4 border-black"> Remove current picture
+                            </label>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="pt-4 border-t border-black flex gap-4">
+                        <button type="submit" class="tally-btn flex-1 py-3 text-sm">
+                            {% if is_edit %}Save Changes{% else %}Archive Specialist{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <p class="text-center mt-8 text-[9px] font-black text-black/40 uppercase tracking-[0.4em]">System Protocol: PERSONNEL_{% if is_edit %}EDIT{% else %}INIT{% endif %}_v2</p>
+        </div>
+    </main>
+</body>
+
+</html>

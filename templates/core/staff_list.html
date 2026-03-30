@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Directory | HMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #E3EAEB;
+        }
+        .tally-header h2 { font-size: 22px; font-weight: 900; color: #000000; margin-bottom: 8px; text-transform: uppercase; letter-spacing: -1px; }
+        .tally-header p { font-size: 14px; color: #000000; margin-bottom: 28px; font-weight: 700; font-style: italic; }
+        .tally-input { border: 1px solid #000; padding: 8px 12px; font-weight: 700; text-transform: uppercase; font-size: 12px; }
+        .ledger-table { width: 100%; border-collapse: collapse; background: white; border: 1px solid #000; }
+        .ledger-table th { text-align: left; padding: 16px; border-bottom: 1px solid #000; font-size: 10px; text-transform: uppercase; font-weight: 900; }
+        .ledger-table td { padding: 16px; border-bottom: 1px solid #000; font-size: 12px; }
+    </style>
+</head>
+
+<body class="antialiased text-black bg-[#E3EAEB]">
+    <!-- Sidebar Include -->
+    {% include 'core/sidebar.html' %}
+
+    <!-- Main Workspace -->
+    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 pl-4 bg-[#004040] p-6 border-b-4 border-black">
+            <div>
+                <h2 class="text-2xl font-black text-white uppercase tracking-tighter">Personnel Directory</h2>
+                <p class="text-emerald-400 text-[10px] mt-1 uppercase tracking-[0.3em] font-black">Authorized Operations Staff Registry</p>
+            </div>
+            <div class="flex items-center gap-4 mt-4 md:mt-0">
+                <a href="/admin/auth/user/add/" class="bg-white text-black border-2 border-black px-6 py-2.5 text-[10px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                    + Provision Access Key
+                </a>
+                <form action="{% url 'staff_list' %}" method="GET" class="relative">
+                    {% if role %}<input type="hidden" name="role" value="{{ role }}">{% endif %}
+                    <div class="flex items-center">
+                        <input type="text" name="q" value="{{ query|default:'' }}" placeholder="SEARCH REGISTRY..."
+                            class="tally-input w-64 pr-10 border-2 border-black">
+                        <svg class="w-4 h-4 text-black absolute right-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                </form>
+            </div>
+        </header>
+
+        <!-- Table Area -->
+        <div class="px-4">
+            {% if messages %}
+            <div class="mb-6 space-y-2">
+                {% for message in messages %}
+                <div class="p-4 bg-slate-100 border border-black text-black text-sm font-bold uppercase tracking-tight">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="overflow-x-auto">
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th>Staff Member</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th class="text-right">Joined Date</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-black">
+                        {% for stf in staff_members %}
+                        <tr>
+                            <td>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 border-2 border-black bg-white flex items-center justify-center font-black text-xs shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                                        {{ stf.name|slice:":2"|upper }}
+                                    </div>
+                                    <div>
+                                        <p class="font-black text-black uppercase tracking-tight">{{ stf.name }}</p>
+                                        {% if stf.user %}
+                                        <p class="text-[9px] text-[#002B5B] font-black uppercase tracking-widest italic">KEY: {{ stf.user.username }}</p>
+                                        {% else %}
+                                        <p class="text-[9px] text-rose-600 font-black uppercase tracking-widest italic">UNPROVISIONED</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="bg-white border border-black text-black px-2 py-0.5 font-black uppercase text-[9px]">
+                                    {{ stf.get_role_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if stf.is_active %}
+                                <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-700 font-black text-[9px] uppercase tracking-wider">Active</span>
+                                {% else %}
+                                <span class="px-2 py-0.5 bg-slate-100 text-slate-500 border border-slate-500 font-black text-[9px] uppercase tracking-wider">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-right text-black font-mono-numbers text-xs uppercase tracking-wider">
+                                {{ stf.created_at|date:"M d, Y" }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-20 text-center">
+                                <p class="text-black/40 font-bold uppercase tracking-widest text-xs italic">No personnel records found.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>
+</body>
+
+</html>

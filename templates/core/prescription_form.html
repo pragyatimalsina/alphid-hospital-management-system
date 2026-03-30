@@ -1,0 +1,204 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prescription Pad | HMS CORE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <style>
+        .pad-wrapper {
+            max-width: 850px;
+            margin: auto;
+            background: #FFFFFF;
+            border: 2px solid #000000;
+            padding: 40px;
+            box-shadow: none;
+        }
+        .pad-header {
+            border-bottom: 2px solid #000000;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .rx-symbol {
+            font-size: 48px;
+            font-family: 'Times New Roman', serif;
+            font-weight: bold;
+            line-height: 1;
+        }
+        .ledger-input {
+            width: 100%;
+            border: 1px solid #000000;
+            padding: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            outline: none;
+            background: #FAFAFA;
+        }
+        .ledger-input:focus {
+            background-color: #F1F5F9;
+            border-color: #000000;
+        }
+    </style>
+</head>
+<body class="antialiased text-black bg-[#E3EAEB]">
+    {% include 'core/sidebar.html' %}
+
+    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
+        <header class="flex justify-between items-center mb-10 pl-4 bg-[#004040] p-4 border-b border-black text-white">
+            <div>
+                <h2 class="text-xl font-black uppercase tracking-tight">Clinical Documentation Terminal</h2>
+                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Subject Diagnosis & Treatment Archive</p>
+            </div>
+            <a href="{% url 'prescription_list' %}" class="tally-btn-outline" style="border-color:white; color:white;">BACK TO REGISTRY</a>
+        </header>
+
+        <div class="px-4 pb-20">
+            <form method="POST" id="prescriptionForm" class="pad-wrapper">
+                {% csrf_token %}
+                
+                <div class="pad-header">
+                    <div>
+                        <h1 class="text-2xl font-black tracking-tighter uppercase italic">PRESCRIPTION_PAD</h1>
+                        <p class="text-[10px] font-black text-black/40 uppercase tracking-widest mt-1">HMS CORE PROTOCOL v5.0</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="rx-symbol text-[#004040]">℞</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-8 mb-10">
+                    <div>
+                        <label class="erp-label block mb-2">Subject (Patient)</label>
+                        <select name="patient" required class="ledger-input">
+                            <option value="">-- SELECT SUBJECT --</option>
+                            {% for patient in patients %}
+                            <option value="{{ patient.id }}">{{ patient.name }} ({{ patient.patient_id }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="erp-label block mb-2">Attending Specialist (Doctor)</label>
+                        <select name="doctor" required class="ledger-input">
+                            <option value="">-- SELECT SPECIALIST --</option>
+                            {% for doctor in doctors %}
+                            <option value="{{ doctor.id }}">DR. {{ doctor.name|upper }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-10">
+                    <label class="erp-label block mb-2">Primary Diagnosis / Clinical Observations</label>
+                    <textarea name="diagnosis" required class="ledger-input h-24" placeholder="Enter clinical assessment..."></textarea>
+                </div>
+
+                <!-- Medicines Table -->
+                <div class="mb-10">
+                    <h4 class="text-[11px] font-black uppercase tracking-widest mb-4 border-b border-black pb-1">Recommended Pharmacotherapy</h4>
+                    <table class="ledger-table mb-4" id="medicineTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 40%;">Medicine Name</th>
+                                <th>Dosage (e.g. 1-0-1)</th>
+                                <th>Duration (e.g. 5 Days)</th>
+                                <th class="text-center">X</th>
+                            </tr>
+                        </thead>
+                        <tbody id="medicineBody">
+                            <!-- Rows added dynamically -->
+                        </tbody>
+                    </table>
+                    <button type="button" onclick="addMedicineRow()" class="tally-btn-outline w-full py-1 text-[9px]">+ ATTACH MEDICINE</button>
+                </div>
+
+                <!-- Tests Table -->
+                <div class="mb-10">
+                    <h4 class="text-[11px] font-black uppercase tracking-widest mb-4 border-b border-black pb-1">Diagnostic Investigations</h4>
+                    <table class="ledger-table mb-4" id="testTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 85%;">Investigation / Test Name</th>
+                                <th class="text-center">X</th>
+                            </tr>
+                        </thead>
+                        <tbody id="testBody">
+                            <!-- Rows added dynamically -->
+                        </tbody>
+                    </table>
+                    <button type="button" onclick="addTestRow()" class="tally-btn-outline w-full py-1 text-[9px]">+ ATTACH INVESTIGATION</button>
+                </div>
+
+                <div class="mb-12">
+                    <label class="erp-label block mb-2">Additional Clinical Notes</label>
+                    <textarea name="notes" class="ledger-input h-16" placeholder="Lifestyle advice, follow-up instructions, etc."></textarea>
+                </div>
+
+                <div class="flex justify-between items-end border-t-2 border-dashed border-black pt-10 mt-10">
+                    <div class="text-[9px] font-bold text-black/30 w-1/2">
+                        This document is a formal medical record. Unauthorized modification is subject to administrative reconciliation. Verified by Secure_HM_v5.
+                    </div>
+                    <div class="text-right">
+                        <button type="submit" class="tally-btn px-10 py-4 bg-[#004040]">FINALIZE & ISSUE ℞</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        function addMedicineRow() {
+            const tbody = document.getElementById('medicineBody');
+            const rowId = Date.now();
+            const tr = document.createElement('tr');
+            tr.id = `med-${rowId}`;
+            tr.innerHTML = `
+                <td>
+                    <select name="medicine[]" class="ledger-input text-xs" required>
+                        <option value="">-- PICK MEDICINE --</option>
+                        {% for m in medicines %}
+                        <option value="{{ m.id }}">{{ m.name }}</option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td><input type="text" name="dosage[]" class="ledger-input text-xs" placeholder="1-0-1" required></td>
+                <td><input type="text" name="duration[]" class="ledger-input text-xs" placeholder="5 DAYS" required></td>
+                <td class="text-center"><button type="button" onclick="removeRow('med-${rowId}')" class="text-red-600 font-bold">DEL</button></td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function addTestRow() {
+            const tbody = document.getElementById('testBody');
+            const rowId = Date.now();
+            const tr = document.createElement('tr');
+            tr.id = `test-${rowId}`;
+            tr.innerHTML = `
+                <td>
+                    <select name="test[]" class="ledger-input text-xs" required>
+                        <option value="">-- PICK INVESTIGATION --</option>
+                        {% for t in suggested_tests %}
+                        <option value="{{ t.name }}">{{ t.name|upper }}</option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td class="text-center"><button type="button" onclick="removeRow('test-${rowId}')" class="text-red-600 font-bold">DEL</button></td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function removeRow(id) {
+            document.getElementById(id).remove();
+        }
+
+        // Initialize with default rows
+        window.onload = () => {
+            addMedicineRow();
+            addTestRow();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | BioTrack Elite HMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body class="antialiased flex items-center justify-center p-6 bg-[#E3EAEB] min-h-screen">
+
+
+    <div class="w-full max-w-lg relative z-10">
+        <!-- Logo Branding -->
+        <div class="flex flex-col items-center mb-8">
+            <div class="w-16 h-16 border-2 border-black bg-[#004040] flex items-center justify-center mb-4">
+                <span class="text-white font-black text-2xl">H</span>
+            </div>
+            <h1 class="text-2xl font-black tracking-widest text-[#002B5B] uppercase italic">HMS <span class="text-black">CORE</span></h1>
+            <p class="text-black/60 text-[9px] font-bold tracking-[0.4em] uppercase mt-1">Authorized Access Only</p>
+        </div>
+
+        <!-- Login Card -->
+        <div class="bg-white border-2 border-black p-8 md:p-10 shadow-none">
+            <div class="mb-6 border-b border-black pb-4">
+                <h2 class="text-xl font-black text-black">Authorization Required</h2>
+                <p class="text-black/60 text-[10px] font-bold uppercase tracking-widest mt-1">Initialize secure terminal session</p>
+            </div>
+
+            <form method="POST" class="space-y-6">
+                {% csrf_token %}
+                {% if messages %}
+                <div class="space-y-2">
+                    {% for message in messages %}
+                    <div class="p-4 bg-slate-50 border border-black text-black text-xs font-bold uppercase tracking-widest">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div>
+                    <label class="erp-label">Access Key / Username</label>
+                    <input type="text" name="username" required class="tally-input w-full font-mono-numbers"
+                        placeholder="Enter ID...">
+                </div>
+
+                <div>
+                    <div class="flex justify-between mb-2 px-1">
+                        <label class="erp-label">Security Cypher / Password</label>
+                    </div>
+                    <input type="password" name="password" required class="tally-input w-full"
+                        placeholder="••••••••">
+                </div>
+
+                <div class="flex items-center">
+                    <input type="checkbox" id="remember" class="w-4 h-4 border-black text-[#004040]">
+                    <label for="remember" class="ml-2 erp-label" style="margin-bottom: 0;">Persist Session</label>
+                </div>
+
+                <button type="submit" class="tally-btn w-full py-3 text-sm">
+                    Initialize Terminal Login
+                </button>
+            </form>
+
+            <div class="mt-8 pt-6 border-t border-black text-center">
+                <p class="text-[9px] font-bold text-black/60 uppercase tracking-[0.2em]">
+                    Subject registry required? <a href="{% url 'demo' %}"
+                        class="text-[#002B5B] font-black hover:underline">Request Demo</a>
+                </p>
+                <a href="{% url 'index' %}"
+                    class="inline-flex items-center gap-2 mt-6 text-[9px] font-bold text-black/40 hover:text-black transition-colors uppercase tracking-[0.4em]">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7 7-7"></path>
+                    </svg>
+                    Return to Portal
+                </a>
+            </div>
+        </div>
+
+        <p class="text-center mt-8 text-[9px] font-black text-slate-300 uppercase tracking-[0.4em]">Encrypted BioTrack
+            Terminal v2.0</p>
+    </div>
+</body>
+
+</html>

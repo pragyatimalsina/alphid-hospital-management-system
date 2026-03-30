@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Lab Test | HMS CORE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body class="antialiased text-black bg-[#E3EAEB]">
+    {% include 'core/sidebar.html' %}
+
+    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
+        <header class="flex justify-between items-center mb-10 pl-4 bg-[#004040] p-4 border-b border-black text-white">
+            <div>
+                <h2 class="text-xl font-black uppercase tracking-tight">Create Lab Test Profile</h2>
+                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Suggested Diagnostic Registration</p>
+            </div>
+            <a href="{% url 'lab_test_list' %}" class="tally-btn-outline" style="border-color:white; color:white;">CANCEL</a>
+        </header>
+
+        <div class="px-4">
+            <div class="bg-white border-2 border-black p-8 max-w-2xl mx-auto">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-6">
+                        <label class="erp-label block mb-2">Diagnostic Test Name (e.g. Blood Test, MRI)</label>
+                        <input type="text" name="name" required class="tally-input w-full" placeholder="ENTER TEST NAME...">
+                    </div>
+                    <div class="mb-10">
+                        <label class="erp-label block mb-2">Short Clinical Description (Optional)</label>
+                        <textarea name="description" class="tally-input w-full h-24" placeholder="ENTER TEST DESCRIPTION..."></textarea>
+                    </div>
+                    <div class="flex justify-end gap-3 pt-6 border-t border-black">
+                        <button type="submit" class="tally-btn px-10 py-3 bg-[#004040]">REGISTER INVESTIGATION</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

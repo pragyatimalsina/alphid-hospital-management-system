@@ -1,0 +1,63 @@
+{% for user in users %}
+<tr id="user-{{ user.id }}" class="border-b border-black even:bg-[#E3EAEB] hover:bg-slate-200 text-black">
+    <td class="p-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 border-2 border-black bg-white flex items-center justify-center font-black text-xs shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                {{ user.username|slice:":2"|upper }}
+            </div>
+            <div>
+                <p class="font-black text-black uppercase tracking-tight flex items-center gap-2">
+                    {{ user.username }}
+                    {% if user.is_superuser %}
+                    <span class="bg-amber-400 text-black text-[7px] px-1.5 py-0.5 border border-black font-black uppercase tracking-tighter">ADMIN</span>
+                    {% endif %}
+                </p>
+                <p class="text-[9px] text-[#002B5B] font-black uppercase tracking-widest italic">{{ user.email }}</p>
+            </div>
+        </div>
+    </td>
+    <td class="p-4 text-xs font-bold uppercase tracking-widest text-slate-500">
+        {{ user.date_joined|date:"M d, Y" }}
+    </td>
+    <td class="p-4 text-xs font-bold uppercase tracking-widest text-[#004040]">
+        {% if user.last_login %}
+            {{ user.last_login|date:"M d, H:i" }}
+        {% else %}
+            <span class="text-rose-600 opacity-50 italic">Never Initiated</span>
+        {% endif %}
+    </td>
+    <td class="p-4 text-right">
+        <div class="flex items-center justify-end gap-2">
+            <button 
+                hx-get="{% url 'staff_edit' user.pk %}"
+                hx-target="#modal-form-container"
+                onclick="openModal()"
+                class="tally-btn-outline py-1 px-3 text-[9px] border-black text-black hover:bg-slate-800 hover:text-white">
+                EDIT
+            </button>
+            <button 
+                hx-get="{% url 'staff_password_reset' user.pk %}"
+                hx-target="#modal-form-container"
+                onclick="openModal()"
+                class="tally-btn py-1 px-3 bg-[#004040] text-[9px]">
+                PASS
+            </button>
+            {% if user != request.user %}
+            <button 
+                hx-delete="{% url 'staff_delete' user.pk %}"
+                hx-target="#staff-table-body"
+                hx-confirm="Confirm terminal de-authentication for {{ user.username }}?"
+                class="tally-btn py-1 px-3 bg-rose-600 text-[9px] hover:bg-rose-700">
+                DE-AUTH
+            </button>
+            {% endif %}
+        </div>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="4" class="py-12 text-center text-slate-400 font-bold uppercase tracking-widest text-[10px]">
+        No Staff Personnel Found in Registry
+    </td>
+</tr>
+{% endfor %}

@@ -1,0 +1,199 @@
+/* Tally Design System Tokens */
+:root {
+    --tally-teal: #E3EAEB;
+    --tally-dark-teal: #004040;
+    --tally-deep-blue: #002B5B;
+    --tally-accent-light: #F1F5F9;
+    --tally-accent-mid: #CBD5E1;
+    --tally-black: #000000;
+    --tally-white: #FFFFFF;
+    --tally-border: 1px solid #000000;
+}
+
+/* Global Reset for Tally Aesthetic */
+* { border-radius: 0 !important; }
+
+body {
+    background-color: var(--tally-teal);
+    font-family: 'Inter', -apple-system, sans-serif;
+    color: var(--tally-black);
+}
+
+/* Tally Ledger Table */
+.ledger-table {
+    border-collapse: collapse;
+    width: 100%;
+    border: var(--tally-border);
+    background-color: var(--tally-white);
+}
+
+.ledger-table th {
+    background-color: var(--tally-dark-teal);
+    color: var(--tally-white);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 8px 12px;
+    border: var(--tally-border);
+    text-align: left;
+}
+
+.ledger-table td {
+    padding: 8px 12px;
+    border: var(--tally-border);
+    font-size: 12px;
+    color: var(--tally-black);
+}
+
+.ledger-table tr:nth-child(even) {
+    background-color: var(--tally-teal);
+}
+
+.ledger-table tr:hover {
+    background-color: var(--tally-accent-light) !important;
+    color: var(--tally-black) !important;
+}
+
+/* Tally Buttons */
+.tally-btn {
+    background-color: var(--tally-deep-blue);
+    color: var(--tally-white);
+    border: var(--tally-border);
+    padding: 5px 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    display: inline-block;
+    text-decoration: none;
+    transition: none;
+}
+
+.tally-btn:hover {
+    background-color: var(--tally-black);
+    color: var(--tally-white);
+}
+
+.tally-btn-outline {
+    background-color: transparent;
+    color: var(--tally-deep-blue);
+    border: 1px solid var(--tally-deep-blue);
+    padding: 5px 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 10px;
+    display: inline-block;
+    text-decoration: none;
+}
+
+.tally-btn-outline:hover {
+    background-color: var(--tally-accent-light);
+    color: var(--tally-black);
+    border-color: var(--tally-black);
+}
+
+.tally-btn-danger {
+    background-color: transparent;
+    color: #E11D48;
+    border: 1px solid #E11D48;
+    padding: 5px 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 10px;
+    display: inline-block;
+    text-decoration: none;
+}
+
+.tally-btn-danger:hover {
+    background-color: #E11D48;
+    color: var(--tally-white);
+}
+
+.tally-btn-appt {
+    background-color: #008080 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #000000 !important;
+    border-radius: 0 !important;
+    padding: 5px 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    display: inline-block;
+    text-decoration: none;
+    z-index: 1001;
+    position: relative;
+}
+
+.tally-btn-appt:hover {
+    background-color: var(--tally-black) !important;
+    color: #FFFFFF !important;
+}
+
+.tally-btn-success {
+    background-color: #018080 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #000000 !important;
+    padding: 5px 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    display: inline-block;
+    text-decoration: none;
+}
+
+.tally-btn-success:hover {
+    background-color: var(--tally-black) !important;
+    color: #FFFFFF !important;
+}
+
+/* Tally Inputs */
+.tally-input {
+    border: var(--tally-border);
+    padding: 6px 10px;
+    font-size: 12px;
+    outline: none;
+    background: var(--tally-white);
+    color: var(--tally-black);
+}
+
+.tally-input:focus {
+    background-color: var(--tally-accent-light);
+    border-color: var(--tally-black);
+}
+
+/* Typography */
+.font-mono-numbers {
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+}
+
+.tally-header {
+    background-color: var(--tally-dark-teal);
+    padding: 12px 20px;
+    border-bottom: var(--tally-border);
+    color: var(--tally-white);
+}
+
+.tally-header h2 {
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+}
+
+.tally-header p {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    opacity: 0.8;
+}
+
+/* Utility to override Tailwind rounded corners */
+.rounded-xl, .rounded-lg, .rounded-2xl, .rounded-full, .rounded-md, .rounded-sm {
+    border-radius: 0 !important;
+}

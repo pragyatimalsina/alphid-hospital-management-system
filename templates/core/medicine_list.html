@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy | BioTrack Elite HMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body class="antialiased text-black bg-[#E3EAEB]">
+    <!-- Sidebar Include -->
+    {% include 'core/sidebar.html' %}
+
+    <!-- Main Workspace -->
+    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-6 pl-4 bg-[#004040] p-4 border-b border-black">
+            <div>
+                <h2 class="text-xl font-black text-white uppercase tracking-tight">Pharmacy Inventory</h2>
+                <p class="text-white/70 text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold">Comprehensive Medical Supply Database</p>
+            </div>
+            <a href="{% url 'medicine_form' %}" class="tally-btn">+ Add Stock</a>
+        </header>
+
+        <!-- Inventory Area -->
+        <div class="px-4">
+            <div class="overflow-x-auto">
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th>Resource Identifier</th>
+                            <th>Company</th>
+                            <th>Quantum Check (Stock)</th>
+                            <th>Pricing</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for medicine in medicines %}
+                        <tr>
+                            <td>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 border border-black flex items-center justify-center font-black bg-white">
+                                        <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                                        </svg>
+                                    </div>
+                                    <span class="font-bold text-black uppercase">{{ medicine.name }}</span>
+                                </div>
+                            </td>
+                            <td class="text-black font-bold">
+                                {{ medicine.company }}
+                            </td>
+                            <td>
+                                <div class="flex items-center gap-4">
+                                    <span class="font-mono-numbers text-sm {% if medicine.quantity < 10 %}text-red-600 bg-red-50 border border-red-600 px-2{% else %}text-black{% endif %}">
+                                        {{ medicine.quantity }} UNITS
+                                    </span>
+                                    {% if medicine.quantity < 10 %}
+                                    <span class="text-[9px] font-black text-red-600 uppercase border border-red-600 px-1">LOW STOCK</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="font-mono-numbers font-black text-black">
+                                ${{ medicine.price }}
+                            </td>
+                            <td class="text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{% url 'medicine_form' %}" class="tally-btn-outline" style="padding: 4px 8px;">Restock</a>
+                                    <button class="tally-btn-danger" style="padding: 4px 8px;">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-20 text-center">
+                                <p class="text-black font-bold uppercase tracking-widest text-xs italic">Inventory is empty. Sync with supplier.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

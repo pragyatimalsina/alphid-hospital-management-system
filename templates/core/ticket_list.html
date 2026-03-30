@@ -1,0 +1,123 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPD Queue | BioTrack Elite HMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body class="antialiased text-black bg-[#E3EAEB]">
+    <!-- Sidebar Include -->
+    {% include 'core/sidebar.html' %}
+
+    <!-- Main Workspace -->
+    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-6 pl-4 bg-[#004040] p-4 border-b border-black text-white">
+            <div>
+                <h2 class="text-xl font-black uppercase tracking-tight">OPD Ticket Registry</h2>
+                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Daily Out-Patient Data Stream</p>
+            </div>
+            <a href="{% url 'ticket_form' %}" class="tally-btn-success">+ ISSUE OPD_TICKET</a>
+        </header>
+
+        <!-- Search & Filter Bar -->
+        <div class="px-4 mb-6">
+            <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-0 border border-black bg-white">
+                <div class="p-2 border-r border-black flex items-center gap-2">
+                    <span class="text-[10px] font-black uppercase text-black/40 px-2 leading-none">Find:</span>
+                    <input type="text" name="q" value="{{ query|default:'' }}" placeholder="SUBJECT OR TICKET..." class="bg-transparent border-none outline-none text-xs w-full uppercase font-bold">
+                </div>
+                <div class="p-2 border-r border-black flex items-center gap-2">
+                    <span class="text-[10px] font-black uppercase text-black/40 px-2 leading-none">Specialist:</span>
+                    <select name="doctor" class="bg-transparent border-none outline-none text-xs w-full uppercase font-bold">
+                        <option value="">ALL CLINICIANS</option>
+                        {% for doc in doctors %}
+                        <option value="{{ doc.id }}" {% if selected_doctor == doc.id|stringformat:"i" %}selected{% endif %}>DR. {{ doc.name|upper }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="p-2 border-r border-black flex items-center gap-2">
+                    <span class="text-[10px] font-black uppercase text-black/40 px-2 leading-none">Date:</span>
+                    <input type="date" name="date" value="{{ selected_date|default:'' }}" class="bg-transparent border-none outline-none text-xs w-full font-bold">
+                </div>
+                <div class="p-2">
+                    <button type="submit" class="tally-btn w-full py-2 bg-[#002B5B]">SYNC DATA</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Queue Area -->
+        <div class="px-4">
+            <div class="overflow-x-auto">
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th>Queue No</th>
+                            <th>Ticket ID</th>
+                            <th>Subject</th>
+                            <th>Medical Specialist</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-black">
+                        {% for ticket in tickets %}
+                        <tr>
+                            <td>
+                                <span class="font-mono-numbers text-xl text-[#002B5B]">#{{ ticket.queue_number|default:ticket.id }}</span>
+                            </td>
+                            <td class="font-mono-numbers text-black/60 text-xs">
+                                {{ ticket.ticket_id }}
+                            </td>
+                            <td>
+                                <span class="font-bold text-black uppercase">{{ ticket.patient.name }}</span>
+                            </td>
+                            <td>
+                                <span class="font-bold text-black/80">Dr. {{ ticket.doctor.name }}</span>
+                            </td>
+                            <td>
+                                <span class="px-2 py-0.5 border text-[9px] font-black uppercase
+                                    {% if ticket.priority == 'Emergency' %}text-red-700 border-red-700 bg-red-50
+                                    {% elif ticket.priority == 'Urgent' %}text-amber-700 border-amber-700 bg-amber-50
+                                    {% else %}text-black border-black bg-white{% endif %}">
+                                    {{ ticket.priority }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="text-[10px] font-black uppercase
+                                    {% if ticket.status == 'Pending' %}text-amber-700
+                                    {% elif ticket.status == 'Completed' %}text-emerald-700
+                                    {% else %}text-red-600{% endif %}">
+                                    {{ ticket.status }}
+                                </span>
+                            </td>
+                            <td class="text-right">
+                                <div class="flex justify-end gap-3">
+                                    {% if ticket.status == 'Pending' %}
+                                    <a href="{% url 'ticket_status_update' ticket.pk 'Completed' %}" class="tally-btn" style="padding: 4px 8px; background-color: #10B981; border-color: #059669;">Complete</a>
+                                    <a href="{% url 'ticket_status_update' ticket.pk 'Cancelled' %}" class="tally-btn-danger" style="padding: 4px 8px;">Cancel</a>
+                                    {% endif %}
+                                    <a href="{% url 'ticket_print' ticket.pk %}" target="_blank" class="tally-btn-outline" style="padding: 4px 8px;">Print</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="px-6 py-20 text-center text-black/40 font-bold uppercase text-xs italic">
+                                No subjects in queue. Patient flow stabilized.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

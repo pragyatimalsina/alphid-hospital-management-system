@@ -1,0 +1,547 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System | Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Inter:wght@400;700;900&display=swap');
+
+        /* Absolute Scrollbar Suppression */
+        * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
+        ::-webkit-scrollbar { display: none !important; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+
+        body {
+            background-color: #E3EAEB;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden !important; 
+        }
+
+        /* Force square corners on literally everything */
+        * { border-radius: 0 !important; }
+
+        /* Fixed Navigation Layout */
+        .fixed-navbar {
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            left: 80px !important; /* Sidebar width shortened */
+            z-index: 1000 !important;
+            background-color: #004040 !important;
+            border-bottom: 1px solid #000000;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .fixed-navbar h1, .fixed-navbar p, .fixed-navbar svg {
+            color: #FFFFFF !important;
+        }
+
+        .main-content-scroll {
+            margin-left: 80px; /* Sidebar width shortened */
+            padding-top: 70px; /* Header height offset shortened */
+            height: 100vh;
+            overflow-y: auto !important;
+            background-color: #E3EAEB;
+        }
+
+        .card-flat {
+            background: #FFFFFF !important;
+            border: 1px solid #000000 !important;
+            box-shadow: none !important;
+            transition: none !important;
+        }
+
+        /* Clickable card interactivity */
+        .card-clickable {
+            cursor: pointer;
+            text-decoration: none !important;
+            color: inherit !important;
+        }
+        .card-clickable:hover {
+            border-color: #000000 !important;
+            transform: none !important;
+            box-shadow: none !important;
+            background-color: #F1F5F9 !important;
+        }
+        .card-clickable:hover * {
+            color: #000000 !important;
+        }
+        .card-clickable:hover .card-click-hint {
+            opacity: 1;
+        }
+        .card-click-hint {
+            opacity: 0;
+            display: block;
+            text-decoration: none;
+        }
+
+        /* Skeleton pulse loading for metric counts */
+        @keyframes skeleton-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        .skeleton-loading {
+            animation: skeleton-pulse 1.4s ease-in-out infinite;
+            color: transparent !important;
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            border-radius: 0.5rem;
+            min-width: 2rem;
+            display: inline-block;
+        }
+
+        /* Slide-over modal */
+        #modal-backdrop {
+            position: fixed; inset: 0; background: rgba(15,23,42,0.45);
+            backdrop-filter: blur(4px); z-index: 9000;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        #modal-backdrop.open {
+            opacity: 1; pointer-events: all;
+        }
+        #modal-panel {
+            position: fixed; top: 0; right: 0; bottom: 0;
+            width: 520px; max-width: 95vw;
+            background: #fff;
+            box-shadow: -20px 0 60px rgba(15,23,42,0.15);
+            z-index: 9001;
+            display: flex; flex-direction: column;
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+            border-radius: 1.5rem 0 0 1.5rem;
+        }
+        #modal-panel.open {
+            transform: translateX(0);
+        }
+        #modal-body { overflow-y: auto; flex: 1; }
+
+        .chart-container {
+            position: relative;
+            height: 220px;
+            width: 100%;
+        }
+
+        /* Status & priority pill colours */
+        .pill-online    { background:#dcfce7; color:#16a34a; }
+        .pill-on-call   { background:#fef9c3; color:#b45309; }
+        .pill-offline   { background:#fee2e2; color:#dc2626; }
+        .pill-pending   { background:#dbeafe; color:#2563eb; }
+        .pill-completed { background:#dcfce7; color:#16a34a; }
+        .pill-cancelled { background:#fee2e2; color:#dc2626; }
+        .pill-urgent    { background:#fef3c7; color:#d97706; }
+        .pill-emergency { background:#fee2e2; color:#dc2626; }
+        .pill-normal    { background:#f1f5f9; color:#64748b; }
+
+        @keyframes ticker {
+            0% { transform: translate3d(100%, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+        .animate-ticker {
+            animation: ticker 45s linear infinite;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden antialiased text-slate-800">
+
+    <!-- Fixed Sidebar (Included from sidebar.html) -->
+    {% include 'core/sidebar.html' %}
+
+    <!-- Fixed Top Navbar -->
+    <header class="fixed-navbar">
+        <div class="flex items-center gap-4">
+            <div class="w-10 h-10 border border-white bg-[#002B5B] flex items-center justify-center">
+                <span class="text-white font-black text-xl">H</span>
+            </div>
+            <div>
+                <h1 class="text-xl font-black text-white tracking-widest uppercase">HMS CORE SYSTEM</h1>
+                <p class="text-[9px] text-white/60 font-black uppercase tracking-[0.2em]">Operational Console v5.0</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <form action="{% url 'doctor_list' %}" method="GET" class="bg-white border border-black px-4 py-2 flex items-center w-64 md:w-80">
+                <input type="text" name="q" placeholder="SEARCH REGISTRY..." class="bg-transparent border-none outline-none text-[10px] w-full font-black text-black uppercase tracking-widest">
+            </form>
+            
+            <div class="hidden md:flex items-center gap-3 border-l border-white/20 pl-4">
+                <div class="flex flex-col items-end">
+                    <span class="text-[10px] text-white font-black uppercase tracking-widest">{{ user.username|default:"Admin Staff" }}</span>
+                    <span class="text-[8px] text-emerald-400 font-bold uppercase tracking-tighter">Authorized Session</span>
+                </div>
+                <div class="w-8 h-8 bg-[#004040] border border-white/20 flex items-center justify-center group relative cursor-pointer" title="User Profile">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    <!-- Small Dropdown hint if needed, but let's keep it simple -->
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 border-l border-white/20 pl-4 ml-2">
+                <a href="{% url 'ticket_form' %}" class="tally-btn-appt py-2 px-4 text-[9px]">
+                    BOOK_APPT
+                </a>
+                <a href="{% url 'logout' %}" class="tally-btn py-2 px-4 text-[9px] bg-rose-600 hover:bg-rose-700 transition-colors">
+                    TERMINATE_SESSION
+                </a>
+                <button onclick="window.print()" class="tally-btn-outline py-2 px-4 text-[9px] border-white text-white hover:bg-white hover:text-black">
+                    GENERATE_REPORT
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Scrollable Main Content -->
+    <main class="main-content-scroll no-scrollbar">
+        
+        <!-- Live Stats Ticker -->
+        <div class="bg-[#1B2559] text-white py-2.5 px-6 overflow-hidden flex items-center text-[10px] font-bold tracking-[0.2em] uppercase shadow-md relative z-10 w-full mb-2">
+            <span class="text-emerald-400 mr-6 flex-shrink-0 flex items-center gap-2">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                LIVE METRICS
+            </span>
+            <div class="overflow-hidden whitespace-nowrap w-full">
+                <div class="inline-block animate-ticker">
+                    <span class="mx-8">Average Wait Time: <span class="text-emerald-400">12 Mins</span></span> •
+                    <span class="mx-8">Available ICU Beds: <span class="text-rose-400">5 Remaining</span></span> • 
+                    <span class="mx-8">Active Ambulances: <span class="text-blue-400">2 Dispatched</span></span> •
+                    <span class="mx-8">Staff on Duty: <span class="text-indigo-400">{{ total_doctors|add:total_pharmacists|add:total_nurses|default:14 }} Active</span></span> •
+                    <span class="mx-8">Today's Revenue: <span class="text-emerald-400">Processing...</span></span> •
+                    <span class="mx-8">Average Wait Time: <span class="text-emerald-400">12 Mins</span></span> •
+                    <span class="mx-8">Available ICU Beds: <span class="text-rose-400">5 Remaining</span></span> • 
+                    <span class="mx-8">Active Ambulances: <span class="text-blue-400">2 Dispatched</span></span> •
+                    <span class="mx-8">Staff on Duty: <span class="text-indigo-400">{{ total_doctors|add:total_pharmacists|add:total_nurses|default:14 }} Active</span></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col lg:flex-row min-h-full">
+
+            <!-- Left Grid (Main Stats) -->
+            <div class="flex-1 px-6 pb-6">
+
+                <!-- Live indicator row -->
+                <div class="flex items-center gap-2 mt-4 mb-2">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span id="live-label" class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Live Data â€” Auto-refresh every 30s</span>
+                </div>
+
+                <!-- Metric Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+                    <!-- â‘  On-Duty Doctors -->
+                    <a href="{% url 'doctor_list' %}" class="card-flat card-clickable p-4 block no-underline" data-card="doctors" title="View Doctor List">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="w-10 h-10 border border-black flex items-center justify-center text-black bg-white">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                            <span id="doctors-badge" class="text-[9px] font-black px-2 py-0.5 text-black uppercase border border-black">0</span>
+                        </div>
+                        <h3 id="doctors-count" class="text-3xl font-mono font-black text-black tracking-tighter transition-opacity duration-300 skeleton-loading">{{ total_doctors|default:0 }}</h3>
+                        <p class="text-xs text-black font-bold uppercase tracking-wide mt-1">On-Duty Doctors</p>
+                        <p class="text-[9px] text-black font-bold mt-1 uppercase tracking-wider">Active &amp; Online / On-Call</p>
+                        <span class="card-click-hint text-[8px] text-black font-black uppercase tracking-widest mt-2 block">↗ Click to view list</span>
+                    </a>
+
+                    <!-- ② Total Patients -->
+                    <a href="{% url 'patient_list' %}" class="card-flat card-clickable p-6 block no-underline" data-card="patients" title="View Patient List">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-11 h-11 border border-black flex items-center justify-center text-black bg-white">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                                </svg>
+                            </div>
+                            <span id="patients-badge" class="text-xs font-black px-2.5 py-1 border border-black text-black uppercase">0</span>
+                        </div>
+                        <h3 id="patients-count" class="text-4xl font-mono font-black text-black tracking-tighter transition-opacity duration-300 skeleton-loading">{{ total_patients|default:0 }}</h3>
+                        <p class="text-sm text-black font-bold uppercase tracking-wide mt-1">Total Patients</p>
+                        <p class="text-[10px] text-black font-bold mt-2 uppercase tracking-wider">All registered records</p>
+                        <span class="card-click-hint text-[9px] text-black font-black uppercase tracking-widest mt-3 block">↗ Click to view list</span>
+                    </a>
+
+                    <!-- ③ Pharmacists -->
+                    <a href="{% url 'staff_list' %}" class="card-flat card-clickable p-6 block no-underline" data-card="pharmacists" title="View Staff / Pharmacist List">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-11 h-11 border border-black flex items-center justify-center text-black bg-white">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                                </svg>
+                            </div>
+                            <span id="pharmacists-badge" class="text-xs font-black px-2.5 py-1 border border-black text-black uppercase">0</span>
+                        </div>
+                        <h3 id="pharmacists-count" class="text-4xl font-mono font-black text-black tracking-tighter transition-opacity duration-300 skeleton-loading">{{ total_pharmacists|default:0 }}</h3>
+                        <p class="text-sm text-black font-bold uppercase tracking-wide mt-1">Pharmacists</p>
+                        <p class="text-[10px] text-black font-bold mt-2 uppercase tracking-wider">Active staff on duty</p>
+                        <span class="card-click-hint text-[9px] text-black font-black uppercase tracking-widest mt-3 block">↗ Click to view list</span>
+                    </a>
+
+                    <!-- ④ OPD Tickets -->
+                    <a href="{% url 'ticket_list' %}" class="card-flat card-clickable p-6 block no-underline" data-card="tickets" title="View OPD Ticket List">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-11 h-11 border border-black flex items-center justify-center text-black bg-white">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>
+                                </svg>
+                            </div>
+                            <span id="tickets-badge" class="text-xs font-black px-2.5 py-1 border border-black text-black uppercase">0</span>
+                        </div>
+                        <h3 id="tickets-count" class="text-4xl font-mono font-black text-black tracking-tighter transition-opacity duration-300 skeleton-loading">{{ tickets_today|default:0 }}</h3>
+                        <p class="text-sm text-black font-bold uppercase tracking-wide mt-1">OPD Tickets</p>
+                        <p class="text-[10px] text-black font-bold mt-2 uppercase tracking-wider">Current date only — resets daily</p>
+                        <span class="card-click-hint text-[9px] text-black font-black uppercase tracking-widest mt-3 block">↗ Click to view list</span>
+                    </a>
+
+                </div><!-- /grid -->
+
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
+                    <div class="card-flat p-5" style="background: #004040;">
+                        <h2 class="text-base font-black text-white uppercase tracking-tight">Departmental Workload</h2>
+                        <div class="chart-container mt-4">
+                            <canvas id="appointmentsChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card-flat p-5" style="background: white;">
+                        <h2 class="text-base font-black text-[#1B2559] uppercase tracking-tight">Registration Trends</h2>
+                        <div class="chart-container mt-4">
+                            <canvas id="patientsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Feed Table -->
+                <div class="mt-6 card-flat p-5">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-black text-[#1B2559] uppercase tracking-tight">Recent Medical Activity</h2>
+                        <a href="{% url 'ticket_list' %}" class="text-[9px] font-black text-[#4318FF] uppercase tracking-[0.2em] border-b-2 border-indigo-50 hover:border-[#4318FF] transition-all">Audit Logs</a>
+                    </div>
+                    <table class="w-full text-left border-collapse border border-black bg-white">
+                        <thead>
+                            <tr class="text-[10px] text-black font-black uppercase tracking-widest border-b border-black bg-[#E3EAEB]">
+                                <th class="p-3 border-r border-black">Patient ID</th>
+                                <th class="p-3 border-r border-black">Name</th>
+                                <th class="p-3 border-r border-black">Assigned Expert</th>
+                                <th class="p-3 text-right">Registered</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-xs">
+                            {% for ticket in recent_tickets %}
+                            <tr class="border-b border-black even:bg-[#E3EAEB] hover:bg-slate-200 text-black">
+                                <td class="p-3 font-mono font-black border-r border-black">#{{ ticket.ticket_id|default:"001" }}</td>
+                                <td class="p-3 font-bold border-r border-black">{{ ticket.patient.name|default:"Anon Subject" }}</td>
+                                <td class="p-3 font-bold border-r border-black">Dr. {{ ticket.doctor.name|default:"Staff" }}</td>
+                                <td class="p-3 text-right font-mono font-bold uppercase text-[9px]">{{ ticket.created_at|date:"H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="py-8 text-center text-slate-300 font-black text-[9px] uppercase tracking-widest">No Activity Logged Today</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- New Advanced Features Grid -->
+                <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- Upcoming Appointments -->
+                    <div class="card-flat p-5">
+                        <h2 class="text-lg font-black text-[#1B2559] uppercase tracking-tight mb-4">Upcoming Appointments</h2>
+                        <div class="space-y-4">
+                            {% for appt in upcoming_appointments %}
+                            <div class="flex items-center justify-between p-4 bg-slate-50 border border-slate-100 rounded-2xl hover:bg-slate-100 transition-all">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-500 font-bold flex items-center justify-center text-[10px] uppercase tracking-widest shrink-0">
+                                        {{ appt.time_slot|slice:":5" }}
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-[#1B2559] text-sm">{{ appt.patient.name }}</h3>
+                                        <p class="text-[9px] text-slate-400 font-black uppercase tracking-widest">DR. {{ appt.doctor.name }}</p>
+                                    </div>
+                                </div>
+                                <a href="{% url 'appointment_checkin' appt.id %}" class="px-4 py-2 bg-[#1B2559] text-white rounded-xl text-[9px] font-black uppercase tracking-widest shadow-md hover:bg-[#2563EB] transition-all whitespace-nowrap">
+                                    Check In
+                                </a>
+                            </div>
+                            {% empty %}
+                            <div class="text-center py-10 opacity-50">
+                                <svg class="w-8 h-8 text-slate-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                <p class="text-[9px] text-[#1B2559] font-black uppercase tracking-widest">No scheduled appointments left today</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Recent Notifications / Logs -->
+                    <div class="card-flat p-8">
+                        <div class="flex justify-between items-center mb-8">
+                            <h2 class="text-xl font-black text-[#1B2559] uppercase tracking-tight">System Logs</h2>
+                            <span class="relative flex h-2 w-2">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                            </span>
+                        </div>
+                        <div class="space-y-6 relative before:absolute before:inset-0 before:ml-4 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-200 before:to-transparent">
+                            {% for log in recent_logs %}
+                            <div class="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                                <div class="flex items-center justify-center w-8 h-8 rounded-full border-4 border-white bg-{% if log.icon_type == 'success' %}emerald{% elif log.icon_type == 'error' %}rose{% elif log.icon_type == 'warning' %}amber{% else %}blue{% endif %}-500 text-white shadow-sm shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10">
+                                    {% if log.icon_type == 'success' %}
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    {% elif log.icon_type == 'error' %}
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                    {% else %}
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    {% endif %}
+                                </div>
+                                <div class="w-[calc(100%-3rem)] md:w-[calc(50%-2rem)] p-4 rounded-xl border border-slate-100 bg-white shadow-sm group-hover:border-blue-200 transition-all">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <time class="text-[9px] font-black uppercase text-slate-400 tracking-widest">{{ log.created_at|timesince }} ago</time>
+                                    </div>
+                                    <div class="text-xs font-bold text-slate-600">{{ log.message }}</div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="text-center py-6 opacity-50 relative z-10 bg-white border border-slate-100 rounded-xl">
+                                <p class="text-[9px] text-[#1B2559] font-black uppercase tracking-widest">No recent system logs.</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+
+    <script>
+        /* â”€â”€â”€ Chart.js initialisation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+        document.addEventListener('DOMContentLoaded', function () {
+            Chart.defaults.font.family = "'Roboto Mono', monospace";
+
+            new Chart(document.getElementById('appointmentsChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['01', '02', '03', '04', '05', '06'],
+                    datasets: [{ data: [15, 25, 20, 35, 30, 45], borderColor: '#00FF00', borderWidth: 2, tension: 0, pointRadius: 4, pointBackgroundColor: '#00FF00', fill: false }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { display: false }, x: { ticks: { color: '#FFFFFF', font: { family: "'Roboto Mono', monospace", weight: 'bold', size: 10 } }, grid: { color: 'rgba(255,255,255,0.1)' } } }
+                }
+            });
+
+            new Chart(document.getElementById('patientsChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+                    datasets: [{ data: [42, 58, 45, 63, 52, 38], backgroundColor: '#002B5B', borderRadius: 0, barThickness: 24, borderSkipped: false, borderColor: '#000000', borderWidth: 1 }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { display: false }, x: { ticks: { color: '#000000', font: { family: "'Roboto Mono', monospace", weight: 'bold', size: 10 } }, grid: { color: 'rgba(0,0,0,0.1)' } } }
+                }
+            });
+        });
+
+        /* â”€â”€â”€ AJAX Auto-Refresh (30 s) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+        (function () {
+            const STATS_URL = "{% url 'dashboard_stats_api' %}";
+            const REFRESH_MS = 30000;
+
+            /** Briefly fade an element to signal a value change */
+            function flash(el) {
+                el.classList.add('opacity-30');
+                setTimeout(() => el.classList.remove('opacity-30'), 300);
+            }
+
+            /** Update text content only when value differs (prevents needless flicker) */
+            function setText(id, value) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const str = String(value);
+                if (el.textContent.trim() !== str) {
+                    flash(el);
+                    setTimeout(() => { el.textContent = str; }, 300);
+                }
+            }
+
+            function applyStats(data) {
+                /* On-Duty Doctors */
+                setText('doctors-count', data.total_doctors ?? 0);
+                setText('doctors-badge', data.doctor_trend || 'Stable');
+
+                /* Total Patients */
+                setText('patients-count', data.total_patients ?? 0);
+                setText('patients-badge', data.patient_trend || 'Stable');
+
+                /* Pharmacists â€” Low badge (amber) when count < 2 */
+                setText('pharmacists-count', data.total_pharmacists ?? 0);
+                const pharmBadge = document.getElementById('pharmacists-badge');
+                if (pharmBadge) {
+                    const isLow = !!data.pharmacist_low;
+                    pharmBadge.textContent = isLow ? 'Low' : 'Stable';
+                    pharmBadge.classList.remove('bg-amber-50','text-amber-600','bg-rose-50','text-rose-600');
+                    pharmBadge.classList.add(...(isLow
+                        ? ['bg-amber-50', 'text-amber-600']
+                        : ['bg-rose-50',  'text-rose-600']
+                    ));
+                }
+
+                /* OPD Tickets (today only â€” resets at midnight) */
+                setText('tickets-count', data.tickets_today ?? 0);
+                /* "Live Today" badge is intentionally static */
+            }
+
+            /** Remove skeleton loading class once real data has arrived */
+            function clearSkeletons() {
+                ['doctors-count','patients-count','pharmacists-count','tickets-count'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.classList.remove('skeleton-loading');
+                });
+            }
+
+            async function refresh() {
+                try {
+                    const resp = await fetch(STATS_URL, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                    const data = await resp.json();
+                    applyStats(data);
+                    clearSkeletons();   // stop pulsing once first real data arrives
+
+                    /* Update sync timestamp */
+                    const label = document.getElementById('live-label');
+                    if (label) {
+                        const now = new Date();
+                        const t = [now.getHours(), now.getMinutes(), now.getSeconds()]
+                            .map(n => String(n).padStart(2, '0')).join(':');
+                        label.textContent = `Live Data â€” Last synced ${t}`;
+                    }
+                } catch (e) {
+                    console.warn('[Dashboard] Refresh failed:', e);
+                    clearSkeletons();   // stop pulsing even on error so numbers show through
+                }
+            }
+
+            setTimeout(refresh, 1500);           // first poll shortly after page load
+            setInterval(refresh, REFRESH_MS);    // then every 30 s
+        })();
+    </script>
+</body>
+</html>

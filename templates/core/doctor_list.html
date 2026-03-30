@@ -1,0 +1,102 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctors | BioTrack Elite HMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body class="antialiased text-black bg-[#E3EAEB]">
+    <!-- Sidebar Include -->
+    {% include 'core/sidebar.html' %}
+
+    <!-- Main Workspace -->
+    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-6 pl-4 bg-[#004040] p-4 border-b border-black">
+            <div>
+                <h2 class="text-xl font-black text-white uppercase tracking-tight">Specialist Directory</h2>
+                <p class="text-white/70 text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold">Verified Medical Personnel Registry</p>
+            </div>
+            <a href="{% url 'doctor_form' %}" class="tally-btn">+ Register Specialist</a>
+        </header>
+
+        <!-- Doctor Table -->
+        <div class="px-4">
+            <div class="overflow-x-auto">
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th>Expert Profile</th>
+                            <th>Specialization</th>
+                            <th>Experience</th>
+                            <th>Status</th>
+                            <th>Contact</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doctor in doctors %}
+                        <tr>
+                            <td>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 border border-black overflow-hidden bg-white shrink-0">
+                                        {% if doctor.profile_pic %}
+                                        <img src="{{ doctor.profile_pic.url }}" alt="{{ doctor.name }}" class="w-full h-full object-cover">
+                                        {% else %}
+                                        <div class="w-full h-full flex items-center justify-center font-black text-xs">DOC</div>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-black">Dr. {{ doctor.name }}</p>
+                                        <p class="text-[10px] text-black/60 font-black uppercase">Staff ID: #{{ doctor.id|stringformat:"03d" }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="bg-indigo-50 border border-indigo-200 text-[#4318FF] px-2 py-0.5 font-black uppercase text-[9px]">
+                                    {{ doctor.specialization }}
+                                </span>
+                            </td>
+                            <td class="font-mono-numbers">
+                                {{ doctor.experience }} Years
+                            </td>
+                            <td>
+                                <span class="font-bold uppercase text-[10px] {% if doctor.status == 'Online' %}text-emerald-600{% elif doctor.status == 'On-Call' %}text-amber-600{% else %}text-slate-400{% endif %}">
+                                    {{ doctor.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="flex flex-col text-[10px] font-bold">
+                                    <span>{{ doctor.email }}</span>
+                                    <span class="font-mono-numbers text-black/60">{{ doctor.phone }}</span>
+                                </div>
+                            </td>
+                            <td class="text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{% url 'doctor_detail' doctor.pk %}" class="tally-btn-outline">Profile</a>
+                                    <a href="{% url 'ticket_form' %}?doctor_id={{ doctor.id }}" class="tally-btn-appt">Book Appointment</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-6 py-20 text-center">
+                                <p class="text-black/40 font-bold uppercase tracking-widest text-xs italic">No medical specialists registered.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>
+
+</html>

@@ -1,0 +1,116 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. {{ doctor.name }} | Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        /* Custom overrides */
+    </style>
+</head>
+<body class="antialiased text-black bg-[#E3EAEB]">
+    <!-- Sidebar Include -->
+    {% include 'core/sidebar.html' %}
+
+    <!-- Main Workspace -->
+    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-6 pl-4 bg-[#004040] p-4 border-b border-black text-white">
+            <div>
+                <h2 class="text-xl font-black uppercase tracking-tight">Medical Specialist Profile</h2>
+                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Detailed biometric and professional registry data</p>
+            </div>
+            <a href="{% url 'doctor_list' %}" class="tally-btn-outline" style="border-color:white; color:white;">Back to Registry</a>
+        </header>
+
+        <div class="px-4">
+            <div class="bg-white border border-black p-0 max-w-5xl mx-auto shadow-none flex flex-col md:flex-row">
+                <!-- Profile Sidebar (Left) -->
+                <div class="md:w-64 bg-[#004040]/5 border-r border-black p-6 flex flex-col items-center">
+                    <div class="relative mb-6">
+                        <div class="w-32 h-32 border border-black bg-white flex items-center justify-center overflow-hidden">
+                            {% if doctor.profile_pic %}
+                            <img src="{{ doctor.profile_pic.url }}" alt="{{ doctor.name }}" class="w-full h-full object-cover">
+                            {% else %}
+                            <div class="w-full h-full flex items-center justify-center bg-[#002B5B] text-white font-black text-6xl">
+                                {{ doctor.name|slice:":1"|upper }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="absolute bottom-2 right-2 w-6 h-6 border-2 border-white 
+                            {% if doctor.status == 'Online' %}bg-emerald-500{% elif doctor.status == 'On-Call' %}bg-amber-500{% else %}bg-slate-300{% endif %}">
+                        </div>
+                    </div>
+
+                    <h2 class="text-xl font-black text-[#002B5B] text-center uppercase">{{ doctor.name }}</h2>
+                    <p class="text-black/60 font-bold text-xs uppercase tracking-widest mt-1 mb-6">{{ doctor.specialization }}</p>
+
+                    <div class="flex flex-col gap-3 w-full border-t border-black pt-4">
+                        <div class="flex flex-col gap-1">
+                            <span class="text-[9px] font-black text-black/40 uppercase tracking-widest leading-none">Email Profile</span>
+                            <span class="text-xs font-bold text-black truncate">{{ doctor.email|default:"Not Registry Set" }}</span>
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <span class="text-[9px] font-black text-black/40 uppercase tracking-widest leading-none">Access Line</span>
+                            <span class="text-xs font-bold text-black font-mono-numbers">{{ doctor.phone|default:"Not Registry Set" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 flex flex-col gap-2 w-full">
+                        <a href="{% url 'doctor_edit' doctor.id %}" class="tally-btn w-full text-center py-1.5 text-xs">Modify Record</a>
+                        <a href="{% url 'doctor_delete' doctor.id %}" class="tally-btn-outline w-full text-center py-1.5 text-xs border-red-600 text-red-600 hover:bg-red-600 hover:text-white">Purge Record</a>
+                    </div>
+                </div>
+
+                <!-- Profile Content (Right) -->
+                <div class="flex-1 p-6 md:p-8 flex flex-col bg-white">
+                    <div class="mb-6">
+                        <h3 class="text-2xl font-black text-black uppercase tracking-tight">Personnel Metadata</h3>
+                        <p class="text-black/40 text-[9px] font-black uppercase tracking-[0.3em] mt-0.5">Specialist Registry ID: <span class="text-[#002B5B]">DOC-{{ doctor.id|stringformat:"04d" }}</span></p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-0 border border-black mb-8">
+                        <div class="p-4 border-r border-black bg-[#E3EAEB]/20">
+                            <p class="text-[8px] font-black text-black/40 uppercase tracking-widest mb-1">Service Era</p>
+                            <p class="text-xl font-black text-black">{{ doctor.experience }} <span class="text-xs font-bold text-black/40 ml-1">Years</span></p>
+                        </div>
+                        <div class="p-4 border-r border-black bg-white">
+                            <p class="text-[8px] font-black text-black/40 uppercase tracking-widest mb-1">Subject Registry</p>
+                            <p class="text-xl font-black text-[#002B5B] font-mono-numbers">{{ doctor_patients }}</p>
+                        </div>
+                        <div class="p-4 bg-[#E3EAEB]/20">
+                            <p class="text-[8px] font-black text-black/40 uppercase tracking-widest mb-1">Clinical Consults</p>
+                            <p class="text-xl font-black text-black font-mono-numbers">{{ doctor_appointments }}</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <h4 class="text-[10px] font-black text-black uppercase tracking-widest mb-3 flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 bg-[#002B5B]"></span>
+                            Clinical Notes & Bio-Log
+                        </h4>
+                        <div class="bg-white border border-black p-4">
+                            <p class="text-black/80 font-medium leading-relaxed italic text-xs">
+                                {{ doctor.bio|default:"No additional professional background information provided for this specialist registry." }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto flex justify-between items-center text-black/40 text-[8px] font-black uppercase tracking-[0.4em] pt-4 border-t border-black">
+                        <span>Registry v5.0</span>
+                        <span class="text-[#002B5B]">Verified Personnel Record</span>
+                    </div>
+                </div>
+            </div>
+            <p class="text-center mt-8 text-[9px] font-black text-black/20 uppercase tracking-[0.4em]">HMS CORE PERSONNEL_LOG_ACCESS_SECURE</p>
+        </div>
+    </main>
+</body>
+</body>
+
+</html>

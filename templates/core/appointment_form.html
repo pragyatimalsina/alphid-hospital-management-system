@@ -1,0 +1,123 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment | HMS CORE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <style>
+        .ledger-form {
+            background: #FFFFFF;
+            border: 1px solid #000000;
+            padding: 32px;
+            max-width: 650px;
+            margin: auto;
+        }
+        .erp-label {
+            font-size: 9px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: #004040;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .erp-input {
+            width: 100%;
+            border: 1px solid #000000;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            outline: none;
+            background: #FAFAFA;
+        }
+        .erp-input:focus {
+            background-color: #F1F5F9;
+            border-color: #000000;
+        }
+    </style>
+</head>
+<body class="antialiased text-black bg-[#E3EAEB]">
+    {% include 'core/sidebar.html' %}
+
+    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
+        <header class="flex justify-between items-center mb-10 pl-4 bg-[#004040] p-4 border-b border-black text-white">
+            <div>
+                <h2 class="text-xl font-black uppercase tracking-tight">Visit Scheduling Terminal</h2>
+                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Resource Allocation & Temporal Slotting</p>
+            </div>
+            <a href="{% url 'appointment_list' %}" class="tally-btn-outline" style="border-color:white; color:white;">BACK TO LEDGER</a>
+        </header>
+
+        <div class="px-4 pb-20">
+            <div class="ledger-form">
+                <div class="border-b-2 border-black pb-4 mb-8">
+                    <p class="text-[9px] font-black uppercase tracking-[0.3em] text-red-600 mb-1">Authorization required</p>
+                    <h3 class="text-2xl font-black text-black tracking-tighter uppercase italic">BOOK SYSTEM SLOT</h3>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="grid md:grid-cols-1 gap-6">
+                        <!-- Patient Selection -->
+                        <div>
+                            <label class="erp-label">Subject Registry (Patient)</label>
+                            <select name="patient" required class="erp-input">
+                                <option value="">-- SELECT SUBJECT --</option>
+                                {% for patient in patients %}
+                                <option value="{{ patient.id }}">{{ patient.name }} ({{ patient.patient_id }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Doctor Selection -->
+                        <div>
+                            <label class="erp-label">Medical Specialist (Doctor)</label>
+                            <select name="doctor" required class="erp-input">
+                                <option value="">-- SELECT SPECIALIST --</option>
+                                {% for doctor in doctors %}
+                                <option value="{{ doctor.id }}">DR. {{ doctor.name|upper }} ({{ doctor.specialization }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Date Selection -->
+                        <div>
+                            <label class="erp-label">Operational Date</label>
+                            <input type="date" name="date" required class="erp-input">
+                        </div>
+
+                        <!-- Time Slot Selection -->
+                        <div>
+                            <label class="erp-label">Temporal Window (Time Slot)</label>
+                            <select name="time_slot" required class="erp-input">
+                                <option value="">-- SELECT WINDOW --</option>
+                                <option>10:00 AM - 10:30 AM</option>
+                                <option>10:30 AM - 11:00 AM</option>
+                                <option>11:00 AM - 11:30 AM</option>
+                                <option>11:30 AM - 12:00 PM</option>
+                                <option>01:00 PM - 01:30 PM</option>
+                                <option>01:30 PM - 02:00 PM</option>
+                                <option>02:00 PM - 02:30 PM</option>
+                                <option>02:30 PM - 03:00 PM</option>
+                                <option>03:00 PM - 03:30 PM</option>
+                                <option>03:30 PM - 04:00 PM</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-12 pt-8 border-t border-black">
+                        <button type="submit" class="tally-btn w-full py-4 text-sm bg-[#002B5B]">
+                            ALLOCATE SYSTEM SLOT
+                        </button>
+                        <p class="text-center text-[8px] font-black text-black/30 uppercase tracking-[0.2em] mt-6 italic">Secure reservation request initialized. Protocol v5.0 enabled.</p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

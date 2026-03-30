@@ -1,0 +1,192 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patients | BioTrack Elite HMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body class="antialiased text-black bg-[#E3EAEB]">
+    <style>
+        /* Force square corners on literally everything */
+        * { border-radius: 0 !important; }
+        
+        body {
+            background-color: #E3EAEB;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 13px;
+        }
+
+        .ledger-table {
+            border-collapse: collapse;
+            width: 100%;
+            border: 1px solid #000000;
+            background-color: #FFFFFF;
+        }
+
+        .ledger-table th {
+            background-color: #004040;
+            color: #FFFFFF;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            padding: 8px 12px;
+            border: 1px solid #000000;
+            text-align: left;
+        }
+
+        .ledger-table td {
+            padding: 8px 12px;
+            border: 1px solid #000000;
+            font-size: 12px;
+        }
+
+        .ledger-table tr:nth-child(even) {
+            background-color: #E3EAEB;
+        }
+
+        .ledger-table tr:hover {
+            background-color: #F1F5F9 !important;
+            color: #000000 !important;
+        }
+
+        .tally-btn {
+            background-color: #002B5B;
+            color: #FFFFFF;
+            border: 1px solid #000000;
+            padding: 5px 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .tally-btn:hover {
+            background-color: #000000;
+            color: #FFFFFF;
+        }
+
+        .tally-input {
+            border: 1px solid #000000;
+            padding: 6px 10px;
+            font-size: 12px;
+            outline: none;
+            background: #FFFFFF;
+        }
+
+        .tally-input:focus {
+            background-color: #F8FAFC;
+        }
+
+        .font-mono-numbers {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+        }
+    </style>
+    <!-- Sidebar Include -->
+    {% include 'core/sidebar.html' %}
+
+    <!-- Main Workspace -->
+    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-6 px-4 bg-[#004040] p-4 border-b border-black">
+            <div>
+                <h2 class="text-xl font-black text-white uppercase tracking-tight">Patient Registry</h2>
+                <p class="text-white/70 text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold">Comprehensive Medical Database Archive</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <form action="{% url 'patient_list' %}" method="GET" class="relative hidden md:block">
+                    <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Search ID or Name..."
+                        class="tally-input w-64 pl-10">
+                    <svg class="w-4 h-4 text-black absolute left-3 top-2.5" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </form>
+                <a href="{% url 'patient_form' %}" class="tally-btn">+ Register Subject</a>
+            </div>
+        </header>
+
+        <!-- Table Area -->
+        <div class="px-4">
+            {% if messages %}
+            <div class="mb-6 space-y-2">
+                {% for message in messages %}
+                <div class="p-4 bg-slate-50 border border-black text-black text-sm font-bold uppercase tracking-tight">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="ledger-table">
+                        <thead>
+                            <tr>
+                                <th>Subject Profile</th>
+                                <th>ID Number</th>
+                                <th>Biometrics</th>
+                                <th>Phone Contact</th>
+                                <th>Registry Date</th>
+                                <th class="text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for patient in patients %}
+                            <tr>
+                                <td>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-white border border-black flex items-center justify-center font-black text-xs">
+                                            {{ patient.name|slice:":2"|upper }}
+                                        </div>
+                                        <div>
+                                            <p class="font-bold text-black">{{ patient.name }}</p>
+                                            <p class="text-[10px] text-black/60 font-bold uppercase">{{ patient.address|truncatechars:30 }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="font-mono-numbers text-black">{{ patient.patient_id }}</span>
+                                </td>
+                                <td class="text-black font-bold">
+                                    {{ patient.age }}Y • {{ patient.get_gender_display }}
+                                </td>
+                                <td class="text-black font-bold font-mono-numbers">
+                                    {{ patient.phone }}
+                                </td>
+                                <td class="text-[11px] font-black text-black/60 uppercase font-mono-numbers">
+                                    {{ patient.created_at|date:"M d, Y" }}
+                                </td>
+                                <td class="text-right">
+                                    <div class="flex items-center justify-end gap-2">
+                                        <a href="{% url 'patient_edit' patient.pk %}" class="tally-btn" style="background-color: transparent; color: #002B5B; border-color: #002B5B;">Edit</a>
+                                        <a href="{% url 'patient_delete' patient.pk %}" class="tally-btn" style="background-color: transparent; color: #E11D48; border-color: #E11D48;">Delete</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="px-6 py-20 text-center">
+                                    <p class="text-black font-bold uppercase tracking-widest text-xs">No biometric data found. Begin registry.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

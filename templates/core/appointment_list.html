@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments | HMS CORE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body class="antialiased text-black bg-[#E3EAEB]">
+    {% include 'core/sidebar.html' %}
+
+    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
+        <header class="flex justify-between items-center mb-6 pl-4 bg-[#004040] p-4 border-b border-black text-white">
+            <div>
+                <h2 class="text-xl font-black uppercase tracking-tight">Appointment Ledger</h2>
+                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Scheduled Consultations Registry</p>
+            </div>
+            <a href="{% url 'appointment_form' %}" class="tally-btn-success">+ BOOK APPOINTMENT</a>
+        </header>
+
+        <!-- Search & Filter Bar -->
+        <div class="px-4 mb-6">
+            <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-0 border border-black bg-white">
+                <div class="p-2 border-r border-black flex items-center gap-2">
+                    <span class="text-[10px] font-black uppercase text-black/40 px-2 leading-none">Search:</span>
+                    <input type="text" name="q" value="{{ query|default:'' }}" placeholder="NAME OR ID..." class="bg-transparent border-none outline-none text-xs w-full uppercase font-bold">
+                </div>
+                <div class="p-2 border-r border-black flex items-center gap-2">
+                    <span class="text-[10px] font-black uppercase text-black/40 px-2 leading-none">Doctor:</span>
+                    <select name="doctor" class="bg-transparent border-none outline-none text-xs w-full uppercase font-bold">
+                        <option value="">ALL SPECIALISTS</option>
+                        {% for doc in doctors %}
+                        <option value="{{ doc.id }}" {% if selected_doctor == doc.id|stringformat:"i" %}selected{% endif %}>DR. {{ doc.name|upper }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="p-2 border-r border-black flex items-center gap-2">
+                    <span class="text-[10px] font-black uppercase text-black/40 px-2 leading-none">Date:</span>
+                    <input type="date" name="date" value="{{ selected_date|default:'' }}" class="bg-transparent border-none outline-none text-xs w-full font-bold">
+                </div>
+                <div class="p-2">
+                    <button type="submit" class="tally-btn w-full py-2 bg-[#002B5B]">APPLY PARAMS</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="px-4">
+            <div class="overflow-x-auto">
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th>Ref Number</th>
+                            <th>Subject (Patient)</th>
+                            <th>Clinical Specialist</th>
+                            <th>Slot Date</th>
+                            <th>Temporal Slot</th>
+                            <th>Status Code</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in appointments %}
+                        <tr>
+                            <td class="font-mono-numbers">#{{ appt.id|stringformat:"05d" }}</td>
+                            <td>
+                                <div class="font-bold text-black uppercase">{{ appt.patient.name }}</div>
+                                <div class="text-[9px] text-black/60 font-black uppercase">{{ appt.patient.patient_id }}</div>
+                            </td>
+                            <td class="font-bold text-black uppercase">DR. {{ appt.doctor.name }}</td>
+                            <td class="font-mono-numbers text-black">{{ appt.date|date:"d-m-Y" }}</td>
+                            <td class="font-mono-numbers text-black">{{ appt.time_slot }}</td>
+                            <td>
+                                <span class="text-[10px] font-black px-2 py-0.5 border border-black 
+                                    {% if appt.status == 'Scheduled' %}bg-blue-50 text-blue-800 border-blue-200
+                                    {% elif appt.status == 'Completed' %}bg-emerald-50 text-emerald-800 border-emerald-200
+                                    {% elif appt.status == 'Cancelled' %}bg-red-50 text-red-800 border-red-200
+                                    {% endif %}">
+                                    {{ appt.status|upper }}
+                                </span>
+                            </td>
+                            <td class="text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    {% if appt.status == 'Scheduled' %}
+                                    <a href="{% url 'appointment_checkin' appt.id %}" class="tally-btn py-1 px-3 bg-emerald-600">IN-PATIENT_CI</a>
+                                    {% endif %}
+                                    <button class="tally-btn-outline" style="padding: 4px 8px;">Modify</button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="px-6 py-20 text-center">
+                                <p class="text-black/40 font-bold uppercase tracking-widest text-xs italic">Temporal slots are empty. No scheduled visits found.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        .tally-btn-success {
+            background-color: #008080;
+            color: #FFFFFF;
+            border: 1px solid #000000;
+            padding: 5px 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            display: inline-block;
+            text-decoration: none;
+        }
+        .tally-btn-success:hover {
+            background-color: #000000;
+            color: #FFFFFF;
+        }
+    </style>
+</body>
+</html>
