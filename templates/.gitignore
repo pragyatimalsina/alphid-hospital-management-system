@@ -4,3 +4,7 @@ db.sqlite3
 media/
 .env
 vitals/
+
+
+git clone <repo_url>
+cd <project_folder>
