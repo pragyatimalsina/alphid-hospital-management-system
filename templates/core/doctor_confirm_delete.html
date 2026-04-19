@@ -1,29 +1,52 @@
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Confirm Deletion</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { background-color: #F8FAFC; font-family: 'Plus Jakarta Sans', sans-serif; }
-    </style>
-</head>
-<body class="flex items-center justify-center min-h-screen p-8 bg-[#E3EAEB] text-black font-sans">
-    <div class="bg-white border-4 border-black w-full max-w-md p-10 text-center">
-        <div class="w-20 h-20 border-4 border-black bg-rose-600 text-white mx-auto flex items-center justify-center mb-6">
-            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+
+{% block title %}Confirm Deletion: Dr. {{ doctor.name }} | Bharatpur City Hospital{% endblock %}
+
+{% block content %}
+<div class="bg-slate-50 min-h-screen flex items-center justify-center p-8">
+    <div class="bg-white border text-slate-800 w-full max-w-lg p-12 text-center rounded-2xl shadow-2xl shadow-slate-200/50">
+        <div class="w-24 h-24 bg-rose-50 text-rose-500 mx-auto flex items-center justify-center mb-8 rounded-2xl border border-rose-100 shadow-sm shadow-rose-100/50">
+            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
         </div>
-        <h2 class="text-3xl font-black text-black mb-2 uppercase tracking-tighter">DELETE RECORD?</h2>
-        <p class="text-black/70 font-bold mb-8 italic">Are you sure you want to permanently delete Dr. {{ doctor.name }}? This action will purge all associated personnel data from the registry.</p>
         
-        <form method="POST" class="flex flex-col gap-4">
+        <h2 class="text-2xl font-black text-slate-900 mb-3 uppercase tracking-tight italic">Purge_Registry_Entry</h2>
+        <p class="text-slate-500 text-[11px] font-black uppercase tracking-[0.2em] mb-10 leading-relaxed italic">
+            Are you sure you want to permanently delete <span class="text-rose-500">Dr. {{ doctor.name }}</span>? This action will purge all associated personnel data from the clinical registry.
+        </p>
+        
+        <form method="POST" id="confirmForm" class="flex flex-col gap-4">
             {% csrf_token %}
-            <button type="submit" class="tally-btn w-full bg-rose-600 py-4 text-sm">CONFIRM PERMANENT PURGE</button>
-            <a href="{% url 'doctor_detail' doctor.id %}" class="tally-btn-outline w-full py-4 text-sm text-center">ABORT OPERATION</a>
+            <button type="submit" 
+                aria-label="Confirm Permanent Purge (Ctrl+Enter)"
+                class="w-full bg-rose-500 text-white py-4 text-[11px] font-black uppercase tracking-[0.2em] hover:bg-rose-600 transition-all shadow-lg shadow-rose-100 rounded-lg">
+                CONFIRM_PERMANENT_PURGE (Ctrl+Enter)
+            </button>
+            <a href="{% url 'doctor_detail' doctor.id %}" 
+                aria-label="Abort and Return (Esc)"
+                class="w-full py-4 bg-slate-50 border border-slate-200 text-slate-500 text-[11px] font-black uppercase tracking-[0.2em] hover:text-slate-900 hover:bg-slate-100 transition-all rounded-lg text-center">
+                ABORT_OPERATION (Esc)
+            </a>
         </form>
+
+        <script>
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('confirmForm').submit();
+                }
+                if (e.key === 'Escape') {
+                    window.location.href = "{% url 'doctor_detail' doctor.id %}";
+                }
+            });
+        </script>
+
+        <div class="mt-12 flex flex-col items-center opacity-20">
+            <div class="w-12 h-px bg-slate-400 mb-4"></div>
+            <p class="text-[8px] font-black text-slate-500 uppercase tracking-[0.5em]">SYSTEM_SECURITY_PROTOCOL_v9.2</p>
+        </div>
     </div>
-</body>
-</html>
+</div>
+{% endblock %}

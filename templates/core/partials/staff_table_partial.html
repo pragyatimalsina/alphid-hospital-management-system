@@ -1,29 +1,29 @@
 {% for user in users %}
-<tr id="user-{{ user.id }}" class="border-b border-black even:bg-[#E3EAEB] hover:bg-slate-200 text-black">
-    <td class="p-4">
+<tr id="user-{{ user.id }}" class="registry-row border-b border-slate-100 hover:bg-slate-50 transition-colors focus:bg-slate-50 focus:outline-none" tabindex="0">
+    <td class="p-4 leading-none">
         <div class="flex items-center gap-3">
-            <div class="w-10 h-10 border-2 border-black bg-white flex items-center justify-center font-black text-xs shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+            <div class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center font-black text-[10px] text-slate-500 border border-slate-200 shadow-sm">
                 {{ user.username|slice:":2"|upper }}
             </div>
             <div>
-                <p class="font-black text-black uppercase tracking-tight flex items-center gap-2">
+                <p class="font-black text-slate-900 uppercase tracking-tight flex items-center gap-2 text-[11px]">
                     {{ user.username }}
                     {% if user.is_superuser %}
-                    <span class="bg-amber-400 text-black text-[7px] px-1.5 py-0.5 border border-black font-black uppercase tracking-tighter">ADMIN</span>
+                    <span class="bg-[#E31E24] text-white text-[8px] px-2 py-0.5 font-black uppercase tracking-widest rounded-full">ADMIN_ROOT</span>
                     {% endif %}
                 </p>
-                <p class="text-[9px] text-[#002B5B] font-black uppercase tracking-widest italic">{{ user.email }}</p>
+                <p class="text-[9px] text-slate-500 font-bold uppercase tracking-widest italic mt-0.5">{{ user.email|default:"REGISTRY_NULL" }}</p>
             </div>
         </div>
     </td>
-    <td class="p-4 text-xs font-bold uppercase tracking-widest text-slate-500">
-        {{ user.date_joined|date:"M d, Y" }}
+    <td class="p-4 text-[10px] font-black uppercase tracking-widest text-slate-500 font-mono">
+        {{ user.date_joined|date:"d M Y"|upper }}
     </td>
-    <td class="p-4 text-xs font-bold uppercase tracking-widest text-[#004040]">
+    <td class="p-4 text-[10px] font-black uppercase tracking-widest text-slate-500 font-mono">
         {% if user.last_login %}
-            {{ user.last_login|date:"M d, H:i" }}
+            {{ user.last_login|date:"d M, H:i"|upper }}
         {% else %}
-            <span class="text-rose-600 opacity-50 italic">Never Initiated</span>
+            <span class="text-rose-400 opacity-50 italic">SESSION_NULL</span>
         {% endif %}
     </td>
     <td class="p-4 text-right">
@@ -32,32 +32,38 @@
                 hx-get="{% url 'staff_edit' user.pk %}"
                 hx-target="#modal-form-container"
                 onclick="openModal()"
-                class="tally-btn-outline py-1 px-3 text-[9px] border-black text-black hover:bg-slate-800 hover:text-white">
-                EDIT
+                aria-label="Modify Staff Access for {{ user.username }}"
+                class="row-action px-3 py-1.5 text-[9px] font-black uppercase tracking-widest text-slate-500 hover:text-[#E31E24] hover:bg-white border text-slate-800 transition-all rounded-lg border border-transparent hover:border-slate-200">
+                MODIFY
             </button>
             <button 
                 hx-get="{% url 'staff_password_reset' user.pk %}"
                 hx-target="#modal-form-container"
                 onclick="openModal()"
-                class="tally-btn py-1 px-3 bg-[#004040] text-[9px]">
-                PASS
+                aria-label="Reset Cipher/Password for {{ user.username }}"
+                class="row-action px-3 py-1.5 text-[9px] font-black uppercase tracking-widest text-slate-500 hover:text-[#E31E24] hover:bg-white border text-slate-800 transition-all rounded-lg border border-transparent hover:border-slate-200">
+                CIPHER
             </button>
             {% if user != request.user %}
             <button 
                 hx-delete="{% url 'staff_delete' user.pk %}"
                 hx-target="#staff-table-body"
-                hx-confirm="Confirm terminal de-authentication for {{ user.username }}?"
-                class="tally-btn py-1 px-3 bg-rose-600 text-[9px] hover:bg-rose-700">
-                DE-AUTH
+                hx-confirm="PERMANENTLY DE-AUTHORIZE TERMINAL ACCESS FOR {{ user.username|upper }}?"
+                aria-label="Kill Access for {{ user.username }}"
+                class="row-action px-3 py-1.5 text-[9px] font-black uppercase tracking-widest text-rose-500 hover:text-white hover:bg-rose-500 transition-all rounded-lg">
+                KILL
             </button>
             {% endif %}
         </div>
     </td>
 </tr>
 {% empty %}
-<tr>
-    <td colspan="4" class="py-12 text-center text-slate-400 font-bold uppercase tracking-widest text-[10px]">
-        No Staff Personnel Found in Registry
+<tr class="h-64">
+    <td colspan="4" class="text-center">
+        <div class="opacity-20 flex flex-col items-center">
+            <svg class="w-12 h-12 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            <p class="text-slate-500 font-black uppercase tracking-[0.3em] text-[10px] mt-6 italic italic">Registry_Null: No personnels mapped to terminal</p>
+        </div>
     </td>
 </tr>
 {% endfor %}

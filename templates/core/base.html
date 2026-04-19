@@ -1,0 +1,278 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Bharatpur City Hospital{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        alphid: {
+                            red: '#E31E24',
+                            dark: '#0B0E14',
+                            charcoal: '#1E293B'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    {% block extra_head %}{% endblock %}
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Inter:wght@400;700;900&display=swap');
+
+        /* Absolute Scrollbar Suppression */
+        * {
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+
+        ::-webkit-scrollbar {
+            display: none !important;
+        }
+
+        body {
+            background-color: #F8FAFC;
+            color: #1E293B;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            margin: 0;
+        }
+
+        .fixed-navbar {
+            position: fixed !important;
+            top: 0 !important;
+            right: 0 !important;
+            left: 72px !important;
+            /* Sidebar width + gap */
+            z-index: 1000 !important;
+            background-color: #FFFFFF !important;
+            border-bottom: 1px solid #E2E8F0;
+            padding: 0.5rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 56px;
+        }
+
+        .main-content {
+            margin-left: 72px;
+            padding-top: 56px;
+            min-height: 100vh;
+            background-color: #F8FAFC;
+        }
+
+        /* Standard Containers */
+        .glass-card {
+            background: #FFFFFF !important;
+            border: none !important;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+            border-radius: 8px !important;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4, h5, h6, th {
+            color: #0F172A;
+            letter-spacing: 1px;
+        }
+        
+        .uppercase {
+            letter-spacing: 1px;
+        }
+
+        /* Table Hover */
+        tr:hover {
+            background-color: #F8FAFC !important;
+        }
+
+        /* High-Contrast Keyboard Focus States */
+        *:focus-visible {
+            outline: none !important;
+            box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #E31E24 !important;
+            /* Ring configuration */
+            border-radius: 4px;
+            transition: box-shadow 0.1s ease-in-out;
+            z-index: 50;
+        }
+
+        /* Mouse-Free Navigation Focus States (Legacy/Specific UI Components) */
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none !important;
+            border-color: #E31E24 !important;
+            background-color: #FFFFFF !important;
+            color: #1E293B !important;
+            box-shadow: 0 0 0 4px rgba(227, 30, 36, 0.1) !important;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+
+    <style>
+        /* Global Clinical Print-Only Architecture */
+        @media print {
+            @page {
+                size: A4;
+                margin: 0mm !important;
+            }
+
+            /* Hide system headers, sidebars, and UI actions */
+            header,
+            nav,
+            aside,
+            .fixed-navbar,
+            .sidebar-fixed,
+            .no-print,
+            .navbar-actions,
+            #print-btn-top,
+            [class*="action-btn"] {
+                display: none !important;
+            }
+
+            html,
+            body {
+                height: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: white !important;
+                color: black !important;
+                overflow: visible !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .main-content {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                min-height: auto !important;
+                background: transparent !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="antialiased text-[#1E293B] bg-[#F8FAFC]">
+
+    {% include 'core/sidebar.html' %}
+
+    <!-- Fixed Top Navbar -->
+    <header class="fixed-navbar no-print">
+        <div class="flex items-center gap-3">
+            <div>
+                <h1 class="text-sm font-black text-[#0F172A] tracking-tight uppercase">{{ hospital_name|default:"Bharatpur City Hospital"|upper }}</h1>
+                <p style="font-size:9px;color:#64748B;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin:0;">Powered by Alphid</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            {% block navbar_actions %}{% endblock %}
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Universal HMS Operational Protocol -->
+    <script>
+        (function () {
+            window.addEventListener('keydown', function (e) {
+                const key = e.key.toLowerCase();
+                const focused = document.activeElement;
+
+                // 1. Accessibility Translation: Enter/Space to click on focused buttons/links
+                if ((e.key === 'Enter' || e.key === ' ') && (focused.tagName === 'A' || focused.tagName === 'BUTTON' || focused.getAttribute('role') === 'button' || focused.getAttribute('tabindex') === '0')) {
+                    // For Space, prevent the page from scrolling
+                    if (e.key === ' ') e.preventDefault();
+                    focused.click();
+                }
+
+                // 2. Global Protocol: Ctrl/Alt-Key Navigation Matrix
+                if (e.altKey || e.ctrlKey) {
+                    const key = e.key.toLowerCase();
+                    const matrix = {
+                        'd': 'DASH',         // Ctrl+D: Dashboard
+                        'p': 'PATIENTS',     // Ctrl+P: Patient Registry
+                        'e': 'DOCTORS',      // Ctrl+E: Specialist Registry
+                        'a': 'APPTS',        // Ctrl+A: Appointment Ledger
+                        't': 'TICKETS',      // Ctrl+T: Triage Queue
+                        'r': 'PAD',          // Ctrl+R: Prescription Pad
+                        'l': 'LABS',         // Ctrl+L: Lab Registry
+                        'm': 'PHARMACY',     // Ctrl+M: Medicine Inventory
+                        'o': 'POS',          // Ctrl+O: POS Terminal
+                        'b': 'BILLS',        // Ctrl+B: Financial Ledger
+                        's': 'STAFF',        // Ctrl+S: Personnel Management
+                        'u': 'SETUP',        // Ctrl+U: System Settings
+                        'x': 'EXIT'          // Ctrl+X: Terminal Logout
+                    };
+
+                    const targetWord = matrix[key];
+                    if (targetWord) {
+                        e.preventDefault();
+                        e.stopPropagation();
+
+                        // Robust Finder: Search all clickable elements for navigation text
+                        const elements = Array.from(document.querySelectorAll('aside a, aside button, .main-content a, .main-content button'));
+                        const target = elements.find(el =>
+                            el.innerText.toUpperCase().includes(targetWord)
+                        );
+                        if (target) {
+                            target.click();
+                        } else {
+                            console.warn("PROTOCOL_FAIL: UNABLE_TO_LOCATE_ENTITY [" + targetWord + "]");
+                        }
+                    }
+                }
+
+                // 3. Registry Table Navigation Protocol (Global Delegation)
+                const active = document.activeElement;
+                const isRow = active.classList.contains('registry-row');
+                const isAction = active.classList.contains('row-action');
+
+                if (isRow || isAction) {
+                    const row = isRow ? active : active.closest('.registry-row');
+                    const rowTable = row.closest('table');
+                    if (!rowTable) return;
+
+                    const rows = Array.from(rowTable.querySelectorAll('.registry-row'));
+                    const index = rows.indexOf(row);
+
+                    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        const nextIndex = e.key === 'ArrowDown' ? index + 1 : index - 1;
+                        if (rows[nextIndex]) rows[nextIndex].focus();
+                    }
+
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                        const actions = Array.from(row.querySelectorAll('.row-action'));
+                        const actionIndex = actions.indexOf(active);
+
+                        if (isRow && e.key === 'ArrowRight') {
+                            e.preventDefault();
+                            if (actions.length > 0) actions[0].focus();
+                        } else if (isAction) {
+                            e.preventDefault();
+                            const nextActionIndex = e.key === 'ArrowRight' ? actionIndex + 1 : actionIndex - 1;
+                            if (actions[nextActionIndex]) {
+                                actions[nextActionIndex].focus();
+                            } else if (e.key === 'ArrowLeft' && actionIndex === 0) {
+                                row.focus();
+                            }
+                        }
+                    }
+                }
+            }, true);
+        })();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

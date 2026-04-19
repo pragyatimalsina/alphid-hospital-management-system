@@ -1,0 +1,351 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% load currency_tags %}
+
+{% block title %}Subject_Profile: {{ patient.patient_id }} | Bharatpur City Hospital{% endblock %}
+
+{% block extra_css %}
+<style>
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+        animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    .profile-header-card {
+        background: white;
+        border: 1px solid #E2E8F0;
+        border-radius: 0;
+        padding: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .stat-box {
+        border-left: 1px dashed #E2E8F0;
+        padding-left: 1.5rem;
+    }
+
+    .stat-label {
+        font-size: 9px;
+        font-weight: 800;
+        color: #94A3B8;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 2px;
+        display: block;
+    }
+
+    .stat-value {
+        font-size: 14px;
+        font-weight: 900;
+        color: #1E293B;
+        text-transform: uppercase;
+    }
+
+    .tally-tab {
+        padding: 10px 20px;
+        font-size: 10px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #64748B;
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .tally-tab.active {
+        color: #E31E24;
+        border-bottom: 2px solid #E31E24;
+    }
+
+    .timeline-item {
+        position: relative;
+        padding-left: 2rem;
+        padding-bottom: 2rem;
+        border-left: 1px solid #E2E8F0;
+    }
+
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -5px;
+        top: 0;
+        width: 9px;
+        height: 9px;
+        background: #E31E24;
+        border-radius: 50%;
+    }
+
+    .ledger-mini {
+        width: 100%;
+        font-size: 10px;
+        border-collapse: collapse;
+    }
+
+    .ledger-mini th {
+        text-align: left;
+        color: #94A3B8;
+        padding: 8px;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+    .ledger-mini td {
+        padding: 8px;
+        border-bottom: 1px solid #F8FAFC;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bg-slate-50 min-h-screen p-8 fade-in">
+    <!-- Header Protocol -->
+    <div class="max-w-7xl mx-auto mb-8">
+        <div class="flex items-center gap-4 mb-6">
+            <a href="{% url 'patient_list' %}" class="w-8 h-8 flex items-center justify-center bg-white border text-slate-800 text-slate-500 hover:text-slate-900 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </a>
+            <h2 class="text-xs font-black text-slate-500 uppercase tracking-[0.3em] flex-1">Subject_Profile_Protocol // {{ patient.patient_id }}</h2>
+            <button onclick="document.getElementById('assign-test-modal').classList.remove('hidden')" class="bg-[#E31E24] shadow-[0_0_15px_rgba(227,30,36,0.3)] hover:bg-[#C81A1F] text-white px-4 py-2 text-[10px] font-black uppercase tracking-widest rounded transition-all shadow shadow-blue-500/20">
+                + ASSIGN_TEST
+            </button>
+        </div>
+
+        <div class="profile-header-card shadow-sm">
+            <div class="w-24 h-24 bg-slate-50 border border-slate-200 flex items-center justify-center text-4xl font-black text-slate-700">
+                {{ patient.name|slice:":2"|upper }}
+            </div>
+            
+            <div class="flex-1">
+                <h1 class="text-3xl font-black text-[#E31E24] tracking-tighter uppercase mb-1">{{ patient.name }}</h1>
+                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest italic">{{ patient.address }}</p>
+            </div>
+
+            <div class="flex gap-8">
+                <div class="stat-box">
+                    <span class="stat-label">Registry_ID</span>
+                    <span class="stat-value text-[#E31E24]">{{ patient.patient_id }}</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Biometrics</span>
+                    <span class="stat-value">{{ patient.age }}Y / {{ patient.get_gender_display }}</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Contact</span>
+                    <span class="stat-value">{{ patient.phone }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Hub -->
+    <div class="max-w-7xl mx-auto flex border-b border-slate-200 mb-8 bg-white border text-slate-800 px-8">
+        <div class="tally-tab active" onclick="switchSection('timeline')">Medical_Timeline</div>
+        <div class="tally-tab" onclick="switchSection('prescriptions')">Clinical_Pad_History</div>
+        <div class="tally-tab" onclick="switchSection('financials')">Financial_Ledger</div>
+    </div>
+
+    <!-- Content Sections -->
+    <div class="max-w-7xl mx-auto">
+        
+        <!-- SECTION: TIMELINE -->
+        <div id="section-timeline" class="section-content">
+            <div class="grid grid-cols-12 gap-8">
+                <!-- Visual Timeline -->
+                <div class="col-span-8 bg-white border text-slate-800 p-8 border border-slate-200">
+                    <h3 class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-8 border-b border-slate-100 pb-4">Chronological_Visit_Registry</h3>
+                    
+                    <div class="space-y-0">
+                        {% for ticket in tickets %}
+                        <div class="timeline-item">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <span class="text-[9px] font-black text-[#E31E24] uppercase tracking-widest">Visit_Event // {{ ticket.ticket_id }}</span>
+                                    <h4 class="text-sm font-black text-slate-900 uppercase tracking-tight mt-1">Consultation with Dr. {{ ticket.doctor.name }}</h4>
+                                    <p class="text-[10px] text-slate-500 font-bold mt-1 uppercase tracking-tight">Status: <span class="text-slate-900">{{ ticket.status }}</span> | Priority: {{ ticket.priority }}</p>
+                                </div>
+                                <span class="text-[10px] font-mono font-bold text-slate-500">{{ ticket.created_at|date:"d M Y | H:i"|upper }}</span>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-center py-12 text-[10px] font-bold text-slate-600 uppercase italic">No visit history recorded.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Side Stats -->
+                <div class="col-span-4 space-y-6">
+                    <div class="bg-white border text-slate-800 p-6 border border-slate-200">
+                        <h4 class="text-[9px] font-black text-slate-500 uppercase mb-4">Registry_Summary</h4>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-end">
+                                <span class="text-[10px] font-bold text-slate-500">Total Visits</span>
+                                <span class="text-xl font-black text-slate-900">{{ tickets.count }}</span>
+                            </div>
+                            <div class="flex justify-between items-end">
+                                <span class="text-[10px] font-bold text-slate-500">Last Visit</span>
+                                <span class="text-[10px] font-black text-slate-900 uppercase">{{ tickets.first.created_at|date:"d M Y"|default:"N/A"|upper }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION: PRESCRIPTIONS (Hidden by default) -->
+        <div id="section-prescriptions" class="section-content hidden">
+            <div class="bg-white border text-slate-800">
+                <table class="ledger-mini">
+                    <thead>
+                        <tr class="bg-slate-50">
+                            <th class="p-4">Ref_ID</th>
+                            <th class="p-4">Diagnosis_Snapshot</th>
+                            <th class="p-4">Medicines_Dispensed</th>
+                            <th class="p-4">Practitioner</th>
+                            <th class="p-4 text-right">Date_Issued</th>
+                        </tr>
+                    </thead>
+                    <tbody class="uppercase font-bold text-[10px]">
+                        {% for rx in prescriptions %}
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-4 font-black">#RX-{{ rx.id|add:1000 }}</td>
+                            <td class="p-4 text-slate-900 italic">{{ rx.diagnosis }}</td>
+                            <td class="p-4">
+                                <div class="flex flex-wrap gap-2">
+                                    {% for med in rx.medicines.all %}
+                                    <span class="bg-green-50 text-green-700 px-2 py-0.5 rounded text-[8px]">{{ med.medicine.name }}</span>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            <td class="p-4 text-slate-500">DR. {{ rx.doctor.name }}</td>
+                            <td class="p-4 text-right text-slate-500 uppercase font-mono text-[10px]">{{ rx.created_at|date:"d M Y"|upper }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="py-24 text-center text-slate-600 italic uppercase">No clinical documentation found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION: FINANCIALS (Hidden by default) -->
+        <div id="section-financials" class="section-content hidden">
+            <div class="grid grid-cols-12 gap-8">
+                <!-- Ledger Table -->
+                <div class="col-span-8 bg-white border text-slate-800">
+                    <table class="ledger-mini">
+                        <thead>
+                            <tr class="bg-slate-50">
+                                <th class="p-4">Invoice_Ref</th>
+                                <th class="p-4">Revenue_Payload</th>
+                                <th class="p-4">Status_Code</th>
+                                <th class="p-4 text-right">Registry_Stamp</th>
+                            </tr>
+                        </thead>
+                        <tbody class="uppercase font-bold text-[10px]">
+                            {% for bill in bills %}
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-4 font-black">#{{ bill.id|stringformat:"04d" }}</td>
+                                <td class="p-4 font-black text-slate-900">{{ bill.final_amount|to_npr }}</td>
+                                <td class="p-4">
+                                    {% if bill.status == 'Paid' %}
+                                    <span class="text-emerald-600">PAID_RECONCILED</span>
+                                    {% else %}
+                                    <span class="text-rose-500 underline">PENDING_TXN</span>
+                                    {% endif %}
+                                </td>
+                                <td class="p-4 text-right text-slate-500 uppercase font-mono text-[10px]">{{ bill.created_at|date:"d M Y"|upper }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="py-24 text-center text-slate-600 italic uppercase">No financial records found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Financial Health Card -->
+                <div class="col-span-4 bg-[#1A202C] p-8 text-white">
+                    <h4 class="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em] mb-8 border-b border-white/10 pb-4">Financial_Reconciliation</h4>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <span class="stat-label text-slate-500 uppercase tracking-widest text-[8px] font-black block mb-1">Cumulative_Billed</span>
+                            <span class="text-2xl font-black">{{ total_billed|to_npr }}</span>
+                        </div>
+                        <div>
+                            <span class="stat-label text-emerald-500 uppercase tracking-widest text-[8px] font-black block mb-1">Total_Collected</span>
+                            <span class="text-2xl font-black text-emerald-400">{{ total_paid|to_npr }}</span>
+                        </div>
+                        <div class="pt-6 border-t border-white/10">
+                            <span class="stat-label text-rose-400 uppercase tracking-widest text-[8px] font-black block mb-1">Arrears_Balance</span>
+                            <span class="text-3xl font-black text-rose-500">{{ pending_balance|to_npr }}</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-12 p-4 bg-white border text-slate-800/5 border border-white/10 text-[9px] font-bold text-slate-500 italic">
+                        Protocol: Financial snapshot includes all reconciled pharmaceutical and consultation payloads.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchSection(sectionId) {
+        // Hide all
+        document.querySelectorAll('.section-content').forEach(el => el.classList.add('hidden'));
+        // Show target
+        document.getElementById('section-' + sectionId).classList.remove('hidden');
+
+        // Update tabs
+        document.querySelectorAll('.tally-tab').forEach(el => el.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+</script>
+
+<!-- Modal for Assigning Lab Test -->
+<div id="assign-test-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+    <div class="bg-white border text-slate-800 rounded-lg shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden p-6 relative">
+        <button onclick="document.getElementById('assign-test-modal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-500 hover:text-slate-900">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+        <h3 class="text-sm font-black text-[#E31E24] uppercase tracking-widest border-b border-slate-100 pb-4 mb-4">Assign Diagnostics</h3>
+        
+        <form method="POST" action="{% url 'assign_lab_test_terminal' %}">
+            {% csrf_token %}
+            <input type="hidden" name="patient_id" value="{{ patient.id }}">
+            
+            <div class="mb-4">
+                <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Consultation Ticket (Required)</label>
+                <select name="ticket_id" class="w-full bg-slate-50 border border-slate-200 rounded p-2 text-xs font-mono required overflow-hidden" required>
+                    <option value="">-- SELECT TICKET --</option>
+                    {% for t in tickets %}
+                    <option value="{{ t.id }}" {% if forloop.first %}selected{% endif %}>#{{ t.ticket_id }} ({{ t.created_at|date:'d-m-y' }})</option>
+                    {% endfor %}
+                </select>
+                <p class="text-[8px] font-bold text-slate-500 mt-1 uppercase italic">* Links diagnostic fee directly to selected session.</p>
+            </div>
+            
+            <div class="mb-6">
+                <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Master Test Catalog</label>
+                <select name="test_id" class="w-full bg-slate-50 border border-slate-200 rounded p-2 text-xs font-bold uppercase required" required>
+                    <option value="">-- SELECT DIAGNOSTIC TEST --</option>
+                    <option value="{{ lt.id }}">{{ lt.name }} | {{ lt.price|to_npr }}</option>
+                </select>
+            </div>
+            
+            <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
+                <button type="button" onclick="document.getElementById('assign-test-modal').classList.add('hidden')" class="px-4 py-2 border border-slate-200 text-slate-600 text-[10px] font-black uppercase tracking-widest rounded hover:bg-slate-50 transition-colors">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-[#E31E24] shadow-[0_0_15px_rgba(227,30,36,0.3)] text-white text-[10px] font-black uppercase tracking-widest rounded hover:bg-[#C81A1F] transition-colors">Order Test</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

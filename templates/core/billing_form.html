@@ -1,68 +1,86 @@
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Financial Initiation | BioTrack Elite HMS</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-</head>
+{% block title %}{% if is_edit %}Modify Financial Record{% else %}Financial Entry Terminal{% endif %} | Bharatpur City Hospital{% endblock %}
 
-<body class="antialiased text-black bg-[#E3EAEB]">
-    <!-- Sidebar Include -->
-    {% include 'core/sidebar.html' %}
+{% block extra_css %}
+<style>
+    .form-card { background: white; border: 1px solid #E2E8F0; padding: 48px; border-radius: 12px; }
+    .terminal-input { background: #F8FAFC; border: 1px solid #E2E8F0; padding: 12px 16px; font-size: 11px; font-weight: 700; color: #1A202C; outline: none; transition: all 0.2s; border-radius: 8px; width: 100%; }
+    .terminal-input:focus { border-color: #E31E24; background: white; box-shadow: 0 0 0 4px rgba(0,33,71,0.05); }
+    .terminal-label { font-size: 10px; font-weight: 900; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 8px; }
+</style>
+{% endblock %}
 
-    <!-- Main Workspace -->
-    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
-        <!-- Header -->
-        <header class="flex justify-between items-center mb-6 pl-4 bg-[#004040] p-4 border-b border-black text-white">
-            <div>
-                <h1 class="text-xl font-black uppercase tracking-tight">{% if is_edit %}Modify Financial Invoice{% else %}Billing Activation{% endif %}</h1>
-                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Initialize or modify patient billing transaction record</p>
-            </div>
-            <a href="{% url 'billing_list' %}" class="tally-btn-outline" style="border-color:white; color:white;">Back to Ledger</a>
-        </header>
+{% block navbar_actions %}
+<div class="flex items-center gap-4">
+    <a href="{% url 'billing_list' %}" class="px-5 py-2.5 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-[#E31E24] transition-all border border-slate-200 rounded-lg hover:bg-white border text-slate-800 flex items-center gap-2">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+        Return_Financial_Ledger
+    </a>
+</div>
+{% endblock %}
 
-        <div class="px-4">
-            <div class="bg-white border border-black p-6 md:p-8 max-w-4xl mx-auto shadow-none">
-                <form method="POST" class="space-y-4">
-                    {% csrf_token %}
-
-                    <div class="space-y-6">
-                        <div>
-                            <label class="erp-label">Select Subject</label>
-                            <select name="patient" required class="tally-input w-full">
-                                {% for patient in patients %}
-                                <option value="{{ patient.id }}">{{ patient.name }} (ID: {{ patient.patient_id }})</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="erp-label">Total Fee Magnitude ($)</label>
-                            <input type="number" step="0.01" name="amount" required class="tally-input w-full font-mono-numbers"
-                                placeholder="0.00">
-                        </div>
-
-                        <div>
-                            <label class="erp-label">Transaction Annotations (Remarks)</label>
-                            <textarea name="remarks" rows="3" class="tally-input w-full"
-                                placeholder="Service details..."></textarea>
-                        </div>
-                    </div>
-
-                    <div class="pt-4 border-t border-black">
-                        <button type="submit" class="tally-btn w-full py-3 text-sm">
-                            {% if is_edit %}Update Invoice{% else %}Generate Clearance{% endif %}
-                        </button>
-                    </div>
-                </form>
-            </div>
-            <p class="text-center mt-8 text-[9px] font-black text-black/40 uppercase tracking-[0.4em]">BioTrack Protocol: FIN_PAYLOAD_v3</p>
+{% block content %}
+<div class="bg-slate-50 min-h-screen p-8 flex justify-center">
+    <div class="w-full max-w-2xl">
+        <div class="mb-10">
+            <h2 class="text-xl font-black text-slate-900 uppercase tracking-tight italic">FINANCIAL_ENTRY_TERMINAL</h2>
+            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em]">Validated revenue record initialization & mapping protocol</p>
         </div>
-    </main>
-</body>
 
-</html>
+        <div class="form-card shadow-2xl shadow-slate-200/50">
+            <form method="POST" class="space-y-8">
+                {% csrf_token %}
+
+                <div class="space-y-8">
+                    <div>
+                        <label class="terminal-label">Subject_Registry Master Selection</label>
+                        <select name="patient" required class="terminal-input uppercase">
+                            {% for patient in patients %}
+                            <option value="{{ patient.id }}">{{ patient.name|upper }} (#{{ patient.patient_id }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="terminal-label">Total_Settlement_Magnitude (Rs.)</label>
+                        <input type="number" step="0.01" name="amount" required class="terminal-input font-mono text-emerald-600"
+                            placeholder="0.00" value="{{ billing.amount|default:'' }}">
+                    </div>
+
+                    <div>
+                        <label class="terminal-label">Transaction_Annotation_Journal</label>
+                        <textarea name="remarks" rows="4" class="terminal-input resize-none placeholder:text-slate-700"
+                            placeholder="SERVICE_DETAILS_REPORTING...">{{ billing.remarks|default:'' }}</textarea>
+                    </div>
+                </div>
+
+                <div class="pt-10 border-t border-slate-100">
+                    <button type="submit" 
+                        id="billing-submit"
+                        aria-label="Generate Clearance Invoice (Ctrl+Enter)"
+                        class="w-full bg-[#E31E24] text-white py-5 text-[11px] font-black uppercase tracking-[0.4em] hover:bg-slate-800 transition-all shadow-lg shadow-[#E31E24]/20 rounded-lg">
+                        {% if is_edit %}UPDATE_FINANCIAL_RECORD{% else %}GENERATE_CLEARANCE_INVOICE{% endif %}
+                    </button>
+                    <p class="text-center text-[8px] font-black text-slate-600 mt-6 uppercase tracking-[0.4em] italic">Financial Protocol: FIN_PAYLOAD_v9.2 • SECURE_SETTLE</p>
+                </div>
+            </form>
+        </div>
+
+        <script>
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('billing-submit').click();
+                }
+            });
+        </script>
+
+        <div class="mt-16 text-center opacity-30 flex flex-col items-center">
+            <div class="w-px h-12 bg-slate-300 mb-4"></div>
+            <p class="text-[8px] font-black text-slate-500 uppercase tracking-[0.6em]">BioTrack Protocol: FIN_REVENUE_v4.2 • ENCRYPT_ACTIVE</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,56 +1,672 @@
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lab Test Registry | HMS CORE</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-</head>
-<body class="antialiased text-black bg-[#E3EAEB]">
-    {% include 'core/sidebar.html' %}
 
-    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
-        <header class="flex justify-between items-center mb-10 pl-4 bg-[#004040] p-4 border-b border-black text-white">
+{% block title %}Diagnostic_Investigation_Terminal | Bharatpur City Hospital{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ═══════════════════════════════════════════════════════
+       DIAGNOSTIC INVESTIGATION TERMINAL — Design System v5.0
+       Biz Analyst / Tally Aesthetic — Enterprise ERP Grade
+    ════════════════════════════════════════════════════════ */
+
+    :root {
+        --navy:      #E31E24;
+        --navy-dim:  #001530;
+        --blue:      #007BFF;
+        --amber:     #D97706;
+        --emerald:   #059669;
+        --rose:      #DC2626;
+        --slate-50:  #F8FAFC;
+        --slate-100: #F1F5F9;
+        --slate-200: #E2E8F0;
+        --slate-400: #94A3B8;
+        --slate-600: #475569;
+        --slate-900: #0F172A;
+    }
+
+    /* ── Terminal Container ─────────────────────────────── */
+    .lab-terminal { background: var(--slate-50); min-height: 100vh; }
+
+    /* ── Stat Cards ─────────────────────────────────────── */
+    .stat-card {
+        background: white;
+        border: 1px solid var(--slate-200);
+        padding: 20px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        position: relative;
+        overflow: hidden;
+    }
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        width: 3px;
+    }
+    .stat-card.pending::before  { background: var(--amber); }
+    .stat-card.done::before     { background: var(--emerald); }
+    .stat-card.total::before    { background: var(--navy); }
+    .stat-card .stat-label {
+        font-size: 8px; font-weight: 900; text-transform: uppercase;
+        letter-spacing: 0.15em; color: var(--slate-400);
+    }
+    .stat-card .stat-value {
+        font-size: 28px; font-weight: 900; color: var(--slate-900);
+        line-height: 1; font-variant-numeric: tabular-nums;
+    }
+    .stat-card .stat-sub {
+        font-size: 8px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: 0.1em; color: var(--slate-400);
+    }
+
+    /* ── Task Board Table ───────────────────────────────── */
+    .task-board {
+        width: 100%; border-collapse: collapse;
+        background: white;
+        border: 1px solid var(--slate-200);
+    }
+    .task-board th {
+        text-align: left; padding: 12px 16px;
+        background: var(--slate-50);
+        border-bottom: 2px solid var(--slate-200);
+        border-right: 1px solid var(--slate-100);
+        font-size: 8px; font-weight: 900;
+        text-transform: uppercase; letter-spacing: 0.12em;
+        color: var(--slate-400);
+        white-space: nowrap;
+    }
+    .task-board td {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--slate-100);
+        border-right: 1px solid var(--slate-50);
+        vertical-align: middle;
+    }
+    .task-board tbody tr {
+        transition: background 0.12s;
+        cursor: default;
+    }
+    .task-board tbody tr:hover { background: #F8FAFC; }
+
+    /* ── Status Badges ──────────────────────────────────── */
+    .badge {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 3px 10px;
+        font-size: 8px; font-weight: 900;
+        text-transform: uppercase; letter-spacing: 0.1em;
+        border: 1px solid; border-radius: 2px;
+        white-space: nowrap;
+    }
+    .badge-pending  { color: #B45309; background: #FFFBEB; border-color: #FCD34D; }
+    .badge-complete { color: #065F46; background: #ECFDF5; border-color: #6EE7B7; }
+    .badge-dot {
+        width: 5px; height: 5px; border-radius: 50%;
+        background: currentColor; display: inline-block;
+        animation: pulse-dot 1.4s ease-in-out infinite;
+    }
+    .badge-complete .badge-dot { animation: none; }
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
+    }
+
+    /* ── Patient Link ───────────────────────────────────── */
+    .patient-link {
+        color: var(--blue); text-decoration: none;
+        font-weight: 900; transition: color 0.15s;
+    }
+    .patient-link:hover { color: #0056b3; text-decoration: underline; }
+
+    /* ── Archive Btn ────────────────────────────────────── */
+    .btn-archive {
+        padding: 6px 14px;
+        background: var(--navy); color: white;
+        font-size: 8px; font-weight: 900;
+        text-transform: uppercase; letter-spacing: 0.12em;
+        border: none; cursor: pointer;
+        transition: background 0.15s;
+        white-space: nowrap;
+    }
+    .btn-archive:hover { background: var(--navy-dim); }
+    .btn-done-tag {
+        padding: 6px 14px;
+        background: var(--slate-100); color: var(--slate-400);
+        font-size: 8px; font-weight: 900;
+        text-transform: uppercase; letter-spacing: 0.12em;
+        display: inline-block;
+    }
+
+    /* ── Result Modal ───────────────────────────────────── */
+    .modal-overlay {
+        position: fixed; inset: 0;
+        background: rgba(0,0,0,0.55);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        display: none; align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+        background: white;
+        border: 2px solid var(--slate-200);
+        width: 100%; max-width: 540px;
+        box-shadow: 0 32px 64px rgba(0,0,0,0.2);
+        animation: modal-in 0.2s ease;
+    }
+    @keyframes modal-in {
+        from { transform: translateY(12px); opacity: 0; }
+        to   { transform: translateY(0);    opacity: 1; }
+    }
+    .modal-header {
+        padding: 16px 24px;
+        background: var(--navy);
+        border-bottom: 2px solid #003070;
+        display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-header h3 {
+        font-size: 10px; font-weight: 900;
+        color: white; text-transform: uppercase; letter-spacing: 0.2em;
+    }
+    .modal-close {
+        background: none; border: none; color: rgba(255,255,255,0.6);
+        cursor: pointer; font-size: 18px; line-height: 1;
+        transition: color 0.15s;
+    }
+    .modal-close:hover { color: white; }
+    .modal-body { padding: 24px; }
+    .modal-meta {
+        background: var(--slate-50);
+        border: 1px solid var(--slate-200);
+        padding: 12px 16px; margin-bottom: 20px;
+    }
+    .modal-field label {
+        display: block; font-size: 8px; font-weight: 900;
+        text-transform: uppercase; letter-spacing: 0.12em;
+        color: var(--slate-400); margin-bottom: 6px;
+    }
+    .modal-field textarea {
+        width: 100%; box-sizing: border-box;
+        border: 1px solid var(--slate-200);
+        padding: 10px 12px; font-size: 11px;
+        font-weight: 600; color: var(--slate-900);
+        resize: vertical; min-height: 120px;
+        outline: none; font-family: 'JetBrains Mono', 'Courier New', monospace;
+        transition: border-color 0.15s;
+    }
+    .modal-field textarea:focus { border-color: var(--blue); }
+    .modal-footer {
+        padding: 16px 24px;
+        border-top: 1px solid var(--slate-200);
+        display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+        background: var(--slate-50);
+    }
+    .btn-cancel {
+        padding: 8px 18px;
+        border: 1px solid var(--slate-200);
+        background: white; color: var(--slate-600);
+        font-size: 8px; font-weight: 900;
+        text-transform: uppercase; letter-spacing: 0.12em;
+        cursor: pointer; transition: all 0.15s;
+    }
+    .btn-cancel:hover { background: var(--slate-100); }
+    .btn-commit {
+        padding: 8px 20px;
+        background: var(--emerald); color: white;
+        border: none; font-size: 8px; font-weight: 900;
+        text-transform: uppercase; letter-spacing: 0.12em;
+        cursor: pointer; transition: background 0.15s;
+    }
+    .btn-commit:hover { background: #047857; }
+
+    /* ── Results Preview Inline ─────────────────────────── */
+    .results-preview {
+        font-size: 9px; font-weight: 600;
+        color: var(--slate-600); font-family: monospace;
+        max-width: 240px; line-height: 1.5;
+        white-space: pre-wrap; word-break: break-word;
+    }
+
+    /* ── Search bar ─────────────────────────────────────── */
+    .search-pill {
+        background: white; border: 1px solid var(--slate-200);
+        display: flex; align-items: center; gap: 8px;
+        padding: 0 14px; height: 36px;
+    }
+    .search-pill input {
+        border: none; outline: none; background: transparent;
+        font-size: 10px; font-weight: 700; font-family: inherit;
+        text-transform: uppercase; letter-spacing: 0.08em;
+        color: var(--slate-900); width: 220px;
+    }
+    .search-pill input::placeholder { color: var(--slate-400); }
+
+    /* ── Filter Tab Buttons ─────────────────────────────── */
+    .filter-tab {
+        padding: 6px 16px; cursor: pointer;
+        font-size: 8px; font-weight: 900;
+        text-transform: uppercase; letter-spacing: 0.12em;
+        border: 1px solid var(--slate-200);
+        background: white; color: var(--slate-400);
+        transition: all 0.15s;
+    }
+    .filter-tab.active,
+    .filter-tab:hover {
+        background: var(--navy); color: white;
+        border-color: var(--navy);
+    }
+
+    /* ── Success Toast ─────────────────────────────────── */
+    #toast {
+        position: fixed; bottom: 32px; right: 32px;
+        background: #065F46; color: white;
+        padding: 12px 20px; border-left: 4px solid #34D399;
+        font-size: 10px; font-weight: 900;
+        text-transform: uppercase; letter-spacing: 0.1em;
+        z-index: 9999; display: none;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        animation: toast-in 0.3s ease;
+    }
+    @keyframes toast-in {
+        from { transform: translateX(20px); opacity: 0; }
+        to   { transform: translateX(0); opacity: 1; }
+    }
+
+    /* ── Empty State ────────────────────────────────────── */
+    .empty-state {
+        text-align: center; padding: 80px 20px;
+        color: var(--slate-400);
+    }
+    .empty-state svg { opacity: 0.25; margin-bottom: 16px; }
+    .empty-state p {
+        font-size: 9px; font-weight: 900;
+        text-transform: uppercase; letter-spacing: 0.3em;
+    }
+</style>
+{% endblock %}
+
+{% block navbar_actions %}
+<div class="flex items-center gap-3 no-print">
+    <!-- Live Search -->
+    <form method="GET" class="flex items-center gap-2">
+        <div class="search-pill">
+            <svg class="w-3 h-3 text-slate-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input type="text" name="q" id="lab-search-input"
+                   value="{{ query|default:'' }}"
+                   placeholder="Search patient, test name...">
+        </div>
+        <!-- Status filter -->
+        <select name="status" id="status-filter"
+                class="bg-white border text-slate-800 px-3 py-2 text-[8px] font-black uppercase tracking-widest outline-none focus:border-[#E31E24] cursor-pointer">
+            <option value="">ALL_STATUS</option>
+            <option value="Pending"   {% if status_filter == 'Pending'   %}selected{% endif %}>PENDING</option>
+            <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>COMPLETED</option>
+        </select>
+        <button type="submit" class="bg-slate-900 text-slate-900 px-4 py-2 text-[8px] font-black uppercase tracking-widest hover:bg-black transition-colors">
+            FILTER
+        </button>
+        {% if query or status_filter %}
+        <a href="{% url 'lab_test_list' %}" class="text-[8px] font-black text-rose-500 uppercase tracking-widest hover:underline whitespace-nowrap">
+            ✕ RESET
+        </a>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="lab-terminal p-8">
+
+    <!-- ░░░ PAGE HEADER ░░░ -->
+    <div class="mb-8 flex items-end justify-between border-b-2 border-slate-900 pb-4">
+        <div>
+            <p class="text-[8px] font-black text-[#E31E24] uppercase tracking-[0.4em] mb-1">Clinical_Module_v5.0 • Secure_Encrypted</p>
+            <h1 class="text-3xl font-black text-[#E31E24] tracking-tighter uppercase italic">
+                Diagnostic_Investigation_Terminal
+            </h1>
+            <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">
+                Requisition → Analysis → Result_Archival Lifecycle Management
+            </p>
+        </div>
+        <div class="text-right hidden md:block">
+            <p class="text-[8px] font-black text-slate-500 uppercase tracking-widest">Protocol_Sync</p>
+            <p class="text-[11px] font-mono font-black text-[#E31E24]">LAB_ACTIVE</p>
+        </div>
+    </div>
+
+    <!-- ░░░ STATS BAR ░░░ -->
+    <div class="grid grid-cols-3 gap-4 mb-8">
+        <div class="stat-card pending">
+            <span class="stat-label">Awaiting_Analysis</span>
+            <span class="stat-value" id="count-pending">{{ stats.total_pending }}</span>
+            <span class="stat-sub">Pending investigations</span>
+        </div>
+        <div class="stat-card done">
+            <span class="stat-label">Completed_Today</span>
+            <span class="stat-value" id="count-done">{{ stats.completed_today }}</span>
+            <span class="stat-sub">Results archived today</span>
+        </div>
+        <div class="stat-card total">
+            <span class="stat-label">Total_Investigations</span>
+            <span class="stat-value">{{ tests|length }}</span>
+            <span class="stat-sub">In current filter view</span>
+        </div>
+    </div>
+
+    <!-- ░░░ TASK BOARD ░░░ -->
+    <div class="bg-white border text-slate-800 shadow-xl shadow-slate-100/50 overflow-hidden">
+
+        <!-- Board Header -->
+        <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
             <div>
-                <h2 class="text-xl font-black uppercase tracking-tight">Lab Test Master Registry</h2>
-                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Suggested Diagnostic Investigations</p>
+                <p class="text-[10px] font-black text-slate-900 uppercase tracking-widest">Investigation_Task_Board</p>
+                <p class="text-[8px] font-bold text-slate-500 uppercase tracking-widest">Live clinical work queue — click Archive to enter results</p>
             </div>
-            <a href="{% url 'lab_test_create' %}" class="tally-btn-success">+ ADD NEW TEST</a>
-        </header>
-
-        <div class="px-4">
-            <div class="bg-white border-2 border-black">
-                <table class="ledger-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 30%;">Test Name</th>
-                            <th>Clinical Description</th>
-                            <th style="width: 20%;">Date Created</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for test in tests %}
-                        <tr>
-                            <td class="font-bold uppercase">{{ test.name }}</td>
-                            <td class="italic text-black/70">{{ test.description|default:"No description provided" }}</td>
-                            <td class="font-mono-numbers text-[10px]">{{ test.created_at|date:"Y-m-d H:i" }}</td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="3" class="px-6 py-20 text-center">
-                                <p class="text-black/40 font-bold uppercase tracking-widest text-xs italic">Registry is empty. No suggested tests recorded.</p>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            <div class="mt-6">
-                <a href="{% url 'settings' %}" class="tally-btn-outline">← BACK TO SETTINGS</a>
+            <div class="flex items-center gap-2">
+                <span class="badge badge-pending"><span class="badge-dot"></span>{{ stats.total_pending }} Pending</span>
+                <span class="badge badge-complete"><span class="badge-dot"></span>{{ stats.completed_today }} Done Today</span>
             </div>
         </div>
-    </main>
-</body>
-</html>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+            <table class="task-board" id="task-table">
+                <thead>
+                    <tr>
+                        <th style="width: 90px">Inv_Ref</th>
+                        <th>Investigation</th>
+                        <th>Subject_Profile</th>
+                        <th>Attending_Doctor</th>
+                        <th style="width: 110px">Status</th>
+                        <th>Results_Summary</th>
+                        <th style="width: 130px;" class="text-right">Operation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for test in tests %}
+                    <tr class="test-row" data-status="{{ test.status }}" id="row-{{ test.id }}">
+
+                        <!-- Ref ID -->
+                        <td>
+                            <span class="text-[9px] font-black font-mono text-slate-500 uppercase">
+                                INV-{{ test.id|stringformat:"05d" }}
+                            </span>
+                        </td>
+
+                        <!-- Investigation Name -->
+                        <td>
+                            <span class="text-[11px] font-black text-slate-900 uppercase tracking-tight">
+                                {{ test.test_name }}
+                            </span>
+                        </td>
+
+                        <!-- Subject Profile -->
+                        <td>
+                            <div class="flex flex-col gap-0.5">
+                                {% if test.prescription.patient %}
+                                <a href="{% url 'patient_detail' test.prescription.patient.id %}#history"
+                                   class="patient-link text-[10px] uppercase tracking-tight">
+                                    {{ test.prescription.patient.name }}
+                                </a>
+                                <span class="text-[8px] font-bold text-slate-500 font-mono">
+                                    {{ test.prescription.patient.patient_id }}
+                                </span>
+                                {% else %}
+                                <span class="text-[10px] font-black text-slate-500 uppercase">Walk-In Patient</span>
+                                {% endif %}
+                            </div>
+                        </td>
+
+                        <!-- Doctor -->
+                        <td>
+                            <span class="text-[10px] font-black text-slate-600 uppercase italic">
+                                Dr. {{ test.prescription.doctor.name }}
+                            </span>
+                        </td>
+
+                        <!-- Status Badge -->
+                        <td id="status-{{ test.id }}">
+                            {% if test.status == 'Pending' %}
+                            <span class="badge badge-pending">
+                                <span class="badge-dot"></span>Pending
+                            </span>
+                            {% else %}
+                            <span class="badge badge-complete">
+                                <span class="badge-dot"></span>Completed
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Results Summary Preview -->
+                        <td id="results-cell-{{ test.id }}">
+                            {% if test.results_summary %}
+                            <p class="results-preview">{{ test.results_summary|truncatechars:80 }}</p>
+                            {% else %}
+                            <span class="text-[8px] font-bold text-slate-600 uppercase tracking-widest italic">
+                                —&nbsp;Null_Archive
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Action -->
+                        <td class="text-right">
+                            {% if test.status == 'Pending' %}
+                            <button class="btn-archive"
+                                    data-test-id="{{ test.id }}"
+                                    data-test-name="{{ test.test_name|escapejs }}"
+                                    data-patient-name="{% if test.prescription.patient %}{{ test.prescription.patient.name|escapejs }}{% else %}Walk-In{% endif %}"
+                                    onclick="openArchiveModal(this)"
+                                    id="btn-{{ test.id }}">
+                                Archive_Results
+                            </button>
+                            {% else %}
+                            <div class="flex flex-col items-end gap-1">
+                                <span class="btn-done-tag">✓ Done</span>
+                                {% if test.completed_at %}
+                                <span class="text-[7px] font-bold text-slate-500 font-mono uppercase">
+                                    {{ test.completed_at|date:"d M H:i" }}
+                                </span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="p-0 border-0">
+                            <div class="empty-state">
+                                <svg class="w-20 h-20 mx-auto text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                          d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                                </svg>
+                                <p>Queue_Null — No investigations match current filter</p>
+                                <a href="{% url 'lab_test_list' %}" class="inline-block mt-4 text-[8px] font-black text-[#E31E24] uppercase tracking-widest hover:underline">
+                                    ← Clear Filters
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ░░░ FOOTER STAMP ░░░ -->
+    <div class="mt-10 text-center">
+        <p class="text-[7px] font-black text-slate-600 uppercase tracking-[0.5em] italic">
+            HMS_CORE • Diagnostic_Investigation_Terminal • Protocol LAB_v5.0 • Staff-Locked Access
+        </p>
+    </div>
+
+</div><!-- /lab-terminal -->
+
+
+<!-- ═══════════════════════════════════════════════════════
+     RESULT ARCHIVAL MODAL
+════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="archive-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <h3>Archive_Results — <span id="modal-test-name" class="text-[#E31E24]"></span></h3>
+            <button class="modal-close" onclick="closeArchiveModal()" aria-label="Close">✕</button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="modal-body">
+
+            <!-- Subject meta -->
+            <div class="modal-meta">
+                <p class="text-[8px] font-black text-slate-500 uppercase tracking-widest mb-1">Subject_Profile</p>
+                <p class="text-[12px] font-black text-slate-900 uppercase" id="modal-patient-name">—</p>
+                <p class="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-1" id="modal-test-label"></p>
+            </div>
+
+            <!-- Results textarea -->
+            <div class="modal-field">
+                <label for="results-input">Clinical_Results_Summary</label>
+                <textarea id="results-input"
+                          placeholder="Enter full investigation results, values, reference ranges, and clinical notes here...&#10;&#10;Example:&#10;HbA1c: 7.2% (Ref: &lt;5.7%)&#10;Fasting Glucose: 145 mg/dL&#10;Interpretation: Poor glycaemic control. Recommend dietary review."></textarea>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeArchiveModal()">Cancel</button>
+            <button class="btn-commit" id="commit-btn" onclick="submitResults()">
+                ✓&nbsp; Commit_To_Archive
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast"></div>
+
+<!-- CSRF -->
+{% csrf_token %}
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+/* ═══════════════════════════════════════════════════
+   Result Archival Engine — Diagnostic Terminal v5.0
+═══════════════════════════════════════════════════ */
+let activeTestId  = null;
+const csrfToken   = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+/* ── Open Modal ─────────────────────────────────── */
+function openArchiveModal(btn) {
+    const testId      = btn.dataset.testId;
+    const testName    = btn.dataset.testName;
+    const patientName = btn.dataset.patientName;
+
+    activeTestId = testId;
+    document.getElementById('modal-test-name').textContent    = testName;
+    document.getElementById('modal-patient-name').textContent = patientName;
+    document.getElementById('modal-test-label').textContent   = 'Investigation: ' + testName;
+    document.getElementById('results-input').value            = '';
+    document.getElementById('archive-modal').classList.add('open');
+    setTimeout(() => document.getElementById('results-input').focus(), 200);
+}
+
+/* ── Close Modal ────────────────────────────────── */
+function closeArchiveModal() {
+    document.getElementById('archive-modal').classList.remove('open');
+    activeTestId = null;
+}
+
+/* ── Submit Results ─────────────────────────────── */
+function submitResults() {
+    const results = document.getElementById('results-input').value.trim();
+    if (!results) {
+        document.getElementById('results-input').style.borderColor = '#DC2626';
+        document.getElementById('results-input').focus();
+        return;
+    }
+    document.getElementById('results-input').style.borderColor = '';
+
+    const btn = document.getElementById('commit-btn');
+    btn.disabled    = true;
+    btn.textContent = '⟳ Archiving...';
+
+    fetch(`/lab-tests/${activeTestId}/archive/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': csrfToken,
+        },
+        body: `results_summary=${encodeURIComponent(results)}`
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === 'success') {
+            /* Update row in-place — no page reload */
+            const statusCell  = document.getElementById(`status-${activeTestId}`);
+            const resultsCell = document.getElementById(`results-cell-${activeTestId}`);
+            const actionBtn   = document.getElementById(`btn-${activeTestId}`);
+            const row         = document.getElementById(`row-${activeTestId}`);
+
+            if (statusCell) {
+                statusCell.innerHTML = '<span class="badge badge-complete"><span class="badge-dot"></span>Completed</span>';
+            }
+            if (resultsCell) {
+                resultsCell.innerHTML = `<p class="results-preview">${results.substring(0, 80)}${results.length > 80 ? '...' : ''}</p>`;
+            }
+            if (actionBtn) {
+                actionBtn.outerHTML = '<span class="btn-done-tag">✓ Done</span>';
+            }
+            if (row) { row.dataset.status = 'Completed'; }
+
+            /* Update stat counters */
+            const pendingEl = document.getElementById('count-pending');
+            const doneEl    = document.getElementById('count-done');
+            if (pendingEl) pendingEl.textContent = Math.max(0, parseInt(pendingEl.textContent) - 1);
+            if (doneEl)    doneEl.textContent    = parseInt(doneEl.textContent) + 1;
+
+            closeArchiveModal();
+            showToast('Results archived successfully for: ' + data.message.split(' results archived')[0]);
+        } else {
+            showToast('Error: ' + (data.message || 'Archive failed.'), true);
+        }
+    })
+    .catch(() => {
+        showToast('Network error — please retry.', true);
+    })
+    .finally(() => {
+        btn.disabled    = false;
+        btn.textContent = '✓  Commit_To_Archive';
+    });
+}
+
+/* ── Toast ──────────────────────────────────────── */
+function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent   = msg;
+    t.style.display = 'block';
+    t.style.background    = isError ? '#7F1D1D' : '#065F46';
+    t.style.borderColor   = isError ? '#FCA5A5' : '#34D399';
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.style.display = 'none'; }, 4000);
+}
+
+/* ── ESC closes modal ───────────────────────────── */
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeArchiveModal();
+});
+
+/* ── Click backdrop to close ────────────────────── */
+document.getElementById('archive-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeArchiveModal();
+});
+
+/* ── Auto-submit filter on status change ────────── */
+document.getElementById('status-filter').addEventListener('change', function() {
+    this.closest('form').submit();
+});
+</script>
+{% endblock %}

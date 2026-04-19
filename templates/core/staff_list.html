@@ -1,129 +1,123 @@
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Staff Directory | HMS</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #E3EAEB;
-        }
-        .tally-header h2 { font-size: 22px; font-weight: 900; color: #000000; margin-bottom: 8px; text-transform: uppercase; letter-spacing: -1px; }
-        .tally-header p { font-size: 14px; color: #000000; margin-bottom: 28px; font-weight: 700; font-style: italic; }
-        .tally-input { border: 1px solid #000; padding: 8px 12px; font-weight: 700; text-transform: uppercase; font-size: 12px; }
-        .ledger-table { width: 100%; border-collapse: collapse; background: white; border: 1px solid #000; }
-        .ledger-table th { text-align: left; padding: 16px; border-bottom: 1px solid #000; font-size: 10px; text-transform: uppercase; font-weight: 900; }
-        .ledger-table td { padding: 16px; border-bottom: 1px solid #000; font-size: 12px; }
-    </style>
-</head>
+{% block title %}Personnel Directory Master | Bharatpur City Hospital{% endblock %}
 
-<body class="antialiased text-black bg-[#E3EAEB]">
-    <!-- Sidebar Include -->
-    {% include 'core/sidebar.html' %}
+{% block extra_css %}
+<style>
+    .ledger-table { width: 100%; border-collapse: collapse; background: white; border: 1px solid #E2E8F0; }
+    .ledger-table th { background: #F8FAFC; border: 1px solid #E2E8F0; padding: 12px 16px; text-align: left; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #1E293B; }
+    .ledger-table td { padding: 12px 16px; border: 1px solid #E2E8F0; font-weight: 500; color: #475569; vertical-align: middle; }
+    .ledger-table tr:nth-child(even) { background-color: #F9FAFB; }
+    
+    .status-pill { padding: 2px 8px; font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid transparent; }
+    .status-active { background: #F0FDF4; color: #16A34A; border-color: #BBF7D0; }
+    .status-inactive { background: #F1F5F9; color: #64748B; border-color: #E2E8F0; }
+    .role-pill { background: #FFFFFF; color: #1A202C; border: 1px solid #E2E8F0; padding: 2px 6px; font-size: 9px; font-weight: 800; text-transform: uppercase; }
 
-    <!-- Main Workspace -->
-    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
-        <!-- Header -->
-        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 pl-4 bg-[#004040] p-6 border-b-4 border-black">
-            <div>
-                <h2 class="text-2xl font-black text-white uppercase tracking-tighter">Personnel Directory</h2>
-                <p class="text-emerald-400 text-[10px] mt-1 uppercase tracking-[0.3em] font-black">Authorized Operations Staff Registry</p>
-            </div>
-            <div class="flex items-center gap-4 mt-4 md:mt-0">
-                <a href="/admin/auth/user/add/" class="bg-white text-black border-2 border-black px-6 py-2.5 text-[10px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                    + Provision Access Key
-                </a>
-                <form action="{% url 'staff_list' %}" method="GET" class="relative">
-                    {% if role %}<input type="hidden" name="role" value="{{ role }}">{% endif %}
-                    <div class="flex items-center">
-                        <input type="text" name="q" value="{{ query|default:'' }}" placeholder="SEARCH REGISTRY..."
-                            class="tally-input w-64 pr-10 border-2 border-black">
-                        <svg class="w-4 h-4 text-black absolute right-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                        </svg>
-                    </div>
-                </form>
-            </div>
-        </header>
+    .filter-input { border: 1px solid #E2E8F0; font-size: 11px; font-weight: 700; color: #1A202C; background: #FFFFFF; outline: none; padding: 6px 12px; border-radius: 6px; }
+</style>
+{% endblock %}
 
-        <!-- Table Area -->
-        <div class="px-4">
-            {% if messages %}
-            <div class="mb-6 space-y-2">
-                {% for message in messages %}
-                <div class="p-4 bg-slate-100 border border-black text-black text-sm font-bold uppercase tracking-tight">
-                    {{ message }}
-                </div>
-                {% endfor %}
-            </div>
-            {% endif %}
-
-            <div class="overflow-x-auto">
-                <table class="ledger-table">
-                    <thead>
-                        <tr>
-                            <th>Staff Member</th>
-                            <th>Role</th>
-                            <th>Status</th>
-                            <th class="text-right">Joined Date</th>
-                        </tr>
-                    </thead>
-                    <tbody class="text-black">
-                        {% for stf in staff_members %}
-                        <tr>
-                            <td>
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 border-2 border-black bg-white flex items-center justify-center font-black text-xs shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-                                        {{ stf.name|slice:":2"|upper }}
-                                    </div>
-                                    <div>
-                                        <p class="font-black text-black uppercase tracking-tight">{{ stf.name }}</p>
-                                        {% if stf.user %}
-                                        <p class="text-[9px] text-[#002B5B] font-black uppercase tracking-widest italic">KEY: {{ stf.user.username }}</p>
-                                        {% else %}
-                                        <p class="text-[9px] text-rose-600 font-black uppercase tracking-widest italic">UNPROVISIONED</p>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="bg-white border border-black text-black px-2 py-0.5 font-black uppercase text-[9px]">
-                                    {{ stf.get_role_display }}
-                                </span>
-                            </td>
-                            <td>
-                                {% if stf.is_active %}
-                                <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-700 font-black text-[9px] uppercase tracking-wider">Active</span>
-                                {% else %}
-                                <span class="px-2 py-0.5 bg-slate-100 text-slate-500 border border-slate-500 font-black text-[9px] uppercase tracking-wider">Inactive</span>
-                                {% endif %}
-                            </td>
-                            <td class="text-right text-black font-mono-numbers text-xs uppercase tracking-wider">
-                                {{ stf.created_at|date:"M d, Y" }}
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="4" class="px-6 py-20 text-center">
-                                <p class="text-black/40 font-bold uppercase tracking-widest text-xs italic">No personnel records found.</p>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+{% block navbar_actions %}
+<div class="flex items-center gap-4">
+    <div class="flex items-center gap-4 border-r border-slate-100 pr-4">
+        <div class="text-right">
+            <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest leading-none mb-1">Total_Staff</p>
+            <p class="text-xs font-black text-slate-900">{{ staff_members|length }}</p>
         </div>
-    </main>
-</body>
+    </div>
+    <a href="/admin/auth/user/add/" class="bg-[#E31E24] rounded-lg text-white px-4 py-2 text-[9px] font-black uppercase tracking-widest hover:bg-slate-800 transition-all border border-transparent">
+        + Provision_New_Access
+    </a>
+</div>
+{% endblock %}
 
-</html>
-</body>
+{% block content %}
+<div class="bg-slate-50 min-h-screen p-6">
+    <div class="mt-4 mb-8 flex justify-between items-end">
+        <div>
+            <h2 class="text-lg font-black text-slate-900 uppercase tracking-tight italic">PERSONNEL_DIRECTORY_MASTER</h2>
+            <p class="text-[9px] text-slate-500 font-bold uppercase tracking-[0.2em]">Authorized medical & administrative operations staff</p>
+        </div>
+    </div>
 
-</html>
+    <!-- High-Density Filter Bar -->
+    <div class="bg-white border text-slate-800 p-4 mb-8 flex items-center justify-between rounded-lg shadow-sm">
+        <form action="{% url 'staff_list' %}" method="GET" class="flex items-center gap-6">
+            {% if role %}<input type="hidden" name="role" value="{{ role }}">{% endif %}
+            <div class="flex flex-col gap-1">
+                <label class="text-[9px] font-black text-slate-500 uppercase tracking-widest font-bold">Status_Filter</label>
+                <select name="status" class="filter-input">
+                    <option value="">ALL_OPERATIONAL_STATUS</option>
+                    <option value="active">STATUS_ACTIVE</option>
+                    <option value="inactive">STATUS_INACTIVE</option>
+                </select>
+            </div>
+            <div class="flex flex-col gap-1">
+                <label class="text-[9px] font-black text-slate-500 uppercase tracking-widest font-bold">Search_Registry</label>
+                <input type="text" name="q" placeholder="Personnel Query..." class="filter-input w-64" value="{{ query|default:'' }}" id="search-input">
+            </div>
+            <button type="submit" class="self-end bg-slate-100 text-slate-500 px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-200 transition-all">Apply_Protocol</button>
+        </form>
+    </div>
+
+    <!-- Personnel Ledger -->
+    <div class="bg-white border text-slate-800 overflow-hidden border border-slate-200 rounded-lg shadow-sm">
+        <table class="ledger-table">
+            <thead>
+                <tr>
+                    <th style="width: 300px;">Staff_Member_ID_Profile</th>
+                    <th>Assigned_Clinical_Role</th>
+                    <th>Operational_Status</th>
+                    <th class="text-right">Registry_Joined_Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stf in staff_members %}
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td>
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 bg-slate-50 flex items-center justify-center font-black text-[10px] text-slate-500 border border-slate-200">
+                                {{ stf.name|slice:":2"|upper }}
+                            </div>
+                            <div>
+                                <p class="font-black text-slate-900 uppercase tracking-tight">{{ stf.name|upper }}</p>
+                                <p class="text-[9px] text-slate-500 font-bold uppercase tracking-widest italic">
+                                    {% if stf.user %}{{ stf.user.username|upper }}{% else %}ACCESS_PROVISION_PENDING{% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="role-pill">{{ stf.get_role_display|upper }}</span>
+                    </td>
+                    <td>
+                        {% if stf.is_active %}
+                        <span class="status-pill status-active">ACTIVE_SERVICE</span>
+                        {% else %}
+                        <span class="status-pill status-inactive">DEACTIVATED</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-right font-mono text-[10px] text-slate-500">
+                        {{ stf.created_at|date:"d M Y"|upper }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="px-6 py-24 text-center">
+                        <p class="text-[10px] font-black text-slate-600 uppercase tracking-[0.5em] italic">No personnel records detected in registry.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Footer Protocol -->
+    <div class="mt-12 text-center opacity-30 flex flex-col items-center">
+        <div class="w-px h-12 bg-slate-300 mb-4"></div>
+        <p class="text-[8px] font-black text-slate-500 uppercase tracking-[0.6em]">BioTrack Protocol: STAFF_MANIFEST_v2.0</p>
+    </div>
+</div>
+{% endblock %}

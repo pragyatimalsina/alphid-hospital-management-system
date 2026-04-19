@@ -1,0 +1,185 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% load currency_tags %}
+
+{% block title %}Invoice Detail #{{ bill.id }} | Bharatpur City Hospital{% endblock %}
+
+{% block extra_css %}
+<style>
+    .invoice-container { background: white; border: 1px solid #E2E8F0; border-radius: 20px; overflow: hidden; }
+    .invoice-header { background: #E31E24; color: white; padding: 48px; position: relative; }
+    .invoice-header::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: radial-gradient(circle at top right, rgba(255,255,255,0.05) 0%, transparent 70%); pointer-events: none; }
+    .invoice-body { padding: 48px; }
+    
+    .label-meta { font-size: 10px; font-weight: 900; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.2em; }
+    .value-meta { font-size: 15px; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: -0.02em; }
+    
+    .invoice-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .invoice-table th { 
+        font-size: 10px; font-weight: 900; color: #64748B; 
+        text-transform: uppercase; letter-spacing: 0.15em; 
+        border-bottom: 2px solid #F1F5F9; padding: 16px 12px; 
+        text-align: left; background: #F8FAFC;
+    }
+    .invoice-table td { 
+        padding: 20px 12px; border-bottom: 1px solid #F8FAFC; 
+        font-size: 13px; font-weight: 600; color: #334155; 
+    }
+    
+    .summary-box { background: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 16px; padding: 32px; }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .summary-row:last-child { margin-bottom: 0; padding-top: 20px; border-top: 2px solid #E2E8F0; }
+    
+    @media print {
+        .navbar, .sidebar, .no-print, header, nav, aside { display: none !important; }
+        .main-content { margin: 0 !important; padding: 0 !important; }
+        .invoice-container { border: none !important; box-shadow: none !important; }
+        body { background: white !important; }
+    }
+</style>
+{% endblock %}
+
+{% block navbar_actions %}
+<div class="flex items-center gap-3 no-print">
+    <button onclick="window.print()" class="bg-[#E31E24] text-white px-6 py-2.5 text-[10px] font-black uppercase tracking-widest hover:bg-slate-800 transition-all rounded-lg shadow-lg shadow-[#E31E24]/20 flex items-center gap-2">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2-2v4a2 2 0 002 2h2"></path></svg>
+        Execute_Print
+    </button>
+    <a href="{% url 'billing_list' %}" class="bg-white border text-slate-800 text-slate-500 px-6 py-2.5 text-[10px] font-black uppercase tracking-widest hover:text-[#E31E24] transition-all rounded-lg">
+        Return_Ledger
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="p-8 bg-slate-50 min-h-screen">
+    <div class="max-w-4xl mx-auto">
+        
+        <!-- INVOICE ARCHITECTURE -->
+        <div class="invoice-container shadow-2xl shadow-slate-200/60">
+            
+            <!-- HEADER: Institutional Branding -->
+            <div class="invoice-header flex justify-between items-start">
+                <div class="flex items-center gap-6">
+                    {% if config.BRAND_MARK_UPLOAD %}
+                        <img src="{{ config.BRAND_MARK_UPLOAD.url }}" class="w-20 h-20 object-contain rounded-lg">
+                    {% else %}
+                        <div class="w-20 h-20 bg-white border text-slate-800/10 rounded-lg flex items-center justify-center font-black text-4xl italic text-slate-900/20">H</div>
+                    {% endif %}
+                    <div>
+                        <h1 class="text-2xl font-black tracking-tighter uppercase italic">{{ config.OFFICIAL_NAME|default:"BHARATPUR CITY HOSPITAL" }}</h1>
+                        <p class="text-[10px] font-bold text-slate-900/50 uppercase tracking-[0.2em] mt-1">{{ config.ADDRESS_LINE|default:"CHITWAN, NEPAL" }}</p>
+                        <div class="flex gap-4 mt-4">
+                            <div>
+                                <p class="text-[8px] font-black text-slate-900/30 uppercase tracking-widest">PAN/VAT_REGISTRY</p>
+                                <p class="text-[11px] font-mono font-bold">{{ config.PAN_VAT_REGISTRY|default:"000000000" }}</p>
+                            </div>
+                            <div>
+                                <p class="text-[8px] font-black text-slate-900/30 uppercase tracking-widest">CONTACT_PRIMARY</p>
+                                <p class="text-[11px] font-mono font-bold">{{ config.CONTACT_PRIMARY|default:"+977-XXXXXXXX" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span class="inline-block px-3 py-1 bg-white border text-slate-800/10 rounded-full text-[9px] font-black tracking-[0.3em] uppercase mb-4">Official_Receipt</span>
+                    <h2 class="text-4xl font-black tracking-tighter">#{{ bill.id|stringformat:"05d" }}</h2>
+                    <p class="text-[10px] font-mono font-bold text-slate-900/40 mt-1 uppercase">{{ bill.created_at|date:"d M Y"|upper }} // {{ bill.created_at|date:"H:i" }} HRS</p>
+                </div>
+            </div>
+
+            <div class="invoice-body">
+                <!-- METADATA GRID -->
+                <div class="grid grid-cols-3 gap-12 mb-20 bg-slate-50/50 p-8 rounded-2xl border border-slate-100">
+                    <div>
+                        <p class="label-meta mb-3"># Subject_Identity</p>
+                        <p class="value-meta">{{ bill.patient.name }}</p>
+                        <p class="text-[10px] font-black text-[#E31E24] font-mono mt-1 uppercase">REG_ID: {{ bill.patient.patient_id }}</p>
+                    </div>
+                    <div>
+                        <p class="label-meta mb-3"># Reconciliation_Status</p>
+                        {% if bill.status == 'Paid' %}
+                            <span class="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-lg text-[10px] font-black uppercase tracking-widest">
+                                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>Paid_Reconciled
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center gap-2 px-4 py-1.5 bg-rose-50 text-rose-600 border border-rose-100 rounded-lg text-[10px] font-black uppercase tracking-widest">
+                                <span class="w-1.5 h-1.5 bg-rose-500 rounded-full animate-pulse"></span>Pending_Settlement
+                            </span>
+                        {% endif %}
+                    </div>
+                    {% if bill.ticket %}
+                    <div>
+                        <p class="label-meta mb-3"># Reference_Source</p>
+                        <p class="value-meta">TICKET #{{ bill.ticket.ticket_id }}</p>
+                        <p class="text-[10px] font-black text-slate-500 font-mono mt-1 uppercase">OPD_VITAL_RECORD_SYNC</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- ITEM_LEDGER -->
+                <div class="mb-16">
+                    <p class="label-meta mb-6">Service_Payload_Ledger</p>
+                    <table class="w-full invoice-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;">Description</th>
+                                <th class="text-center">Unit_Cost</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-right">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td class="uppercase">{{ item.description }}</td>
+                                <td class="text-center font-mono">{{ item.unit_price|to_npr }}</td>
+                                <td class="text-center font-mono">{{ item.quantity|stringformat:"02d" }}</td>
+                                <td class="text-right font-mono font-bold text-slate-900">{{ item.total|to_npr }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td class="uppercase">Standard_Clinical_Consultation</td>
+                                <td class="text-center font-mono">{{ bill.total_amount|to_npr }}</td>
+                                <td class="text-center font-mono">01</td>
+                                <td class="text-right font-mono font-bold text-slate-900">{{ bill.total_amount|to_npr }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- FINANCIAL_SUMMARY -->
+                <div class="flex justify-end p-8 bg-slate-50/30 rounded-3xl border border-slate-100/50">
+                    <div class="w-96 summary-box shadow-xl shadow-slate-200/40">
+                        <div class="summary-row">
+                            <span class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Subtotal_Base</span>
+                            <span class="text-sm font-black text-slate-700 font-mono">{{ subtotal|to_npr }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Service_Tax (0%)</span>
+                            <span class="text-sm font-black text-slate-700 font-mono text-rose-400">{{ tax|to_npr }}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="text-xs font-black text-[#E31E24] uppercase tracking-[0.4em] italic">Grand_Total</span>
+                            <span class="text-2xl font-black text-[#E31E24] font-mono leading-none tracking-tighter">{{ grand_total|to_npr }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if bill.remarks %}
+                <div class="mt-16 pt-10 border-t border-slate-100">
+                    <p class="label-meta mb-4">Transaction_Annotation</p>
+                    <p class="text-sm font-medium text-slate-500 italic leading-relaxed">{{ bill.remarks }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- FOOTER: System Attribution -->
+        <div class="mt-12 text-center no-print">
+            <p class="text-[8px] font-black text-slate-600 uppercase tracking-[0.4em] italic">HMS_CORE_v5.1.0 • SECURE_FIN_PAYLOAD</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

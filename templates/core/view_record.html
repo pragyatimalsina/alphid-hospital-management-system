@@ -1,0 +1,113 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Session Summary - RX-{{ record.id|stringformat:"06d" }} | Bharatpur City Hospital{% endblock %}
+
+{% block content %}
+<div class="bg-slate-50 min-h-screen p-6">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header Section -->
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h2 class="text-xl font-black text-slate-900 uppercase tracking-tight italic">Session_Summary</h2>
+                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em] mt-1">Clinical Record: RX-{{ record.id|stringformat:"06d" }}</p>
+            </div>
+            <a href="{% url 'prescription_list' %}" class="bg-white border text-slate-800 text-slate-900 px-4 py-2 text-[9px] font-black uppercase tracking-widest hover:bg-slate-50 transition-all rounded shadow-sm text-decoration-none">
+                &larr; Back_to_Archive
+            </a>
+        </div>
+
+        <!-- Read-Only Record Card -->
+        <div class="bg-white border text-slate-800 rounded-lg shadow-sm overflow-hidden mb-8">
+            <!-- Patient & Meta Details (Header) -->
+            <div class="bg-white border-b border-slate-200 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em] mb-1">Subject_Profile</h3>
+                    <p class="text-lg font-black text-slate-900 uppercase">{{ record.patient.name }}</p>
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-widest mt-1">ID: {{ record.patient.patient_id }} • Age: {{ record.patient.age }}</p>
+                </div>
+                
+                <div class="md:text-left md:border-l md:border-slate-200 md:pl-6">
+                    <h3 class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em] mb-1">Attending_Specialist</h3>
+                    <p class="text-sm font-black text-[#E31E24] uppercase">Dr. {{ record.doctor.name }}</p>
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.1em] mt-1 italic">{{ record.doctor.specialization }}</p>
+                </div>
+                
+                <div class="md:text-right md:border-l md:border-slate-200 md:pl-6">
+                    <h3 class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em] mb-1">Temporal_Stamp</h3>
+                    <p class="text-sm font-bold text-slate-900 font-mono">{{ record.created_at|date:"d M Y" }}</p>
+                    <p class="text-[10px] font-bold text-slate-500 font-mono mt-1">{{ record.created_at|date:"H:i A" }}</p>
+                </div>
+            </div>
+
+            <!-- Clinical Assessment & Orders (Body) -->
+            <div class="p-6">
+                <!-- Diagnosis -->
+                <div class="mb-8">
+                    <h4 class="text-[10px] font-black text-slate-900 border-b border-slate-200 pb-2 mb-4 uppercase tracking-[0.2em]">Clinical_Diagnosis</h4>
+                    <p class="text-sm font-medium text-slate-700 leading-relaxed">{{ record.diagnosis|default:"No primary diagnosis recorded." }}</p>
+                </div>
+                
+                <!-- Prescribed Medicines -->
+                <div class="mb-8">
+                    <h4 class="text-[10px] font-black text-slate-900 border-b border-slate-200 pb-2 mb-4 uppercase tracking-[0.2em]">Pharmaceutical_Orders</h4>
+                    {% if medicines %}
+                    <div class="border border-slate-100 rounded overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50">
+                                    <th class="p-3 text-[9px] font-black uppercase text-slate-500 tracking-widest border-b border-slate-100">Medicine</th>
+                                    <th class="p-3 text-[9px] font-black uppercase text-slate-500 tracking-widest border-b border-slate-100">Dosage</th>
+                                    <th class="p-3 text-[9px] font-black uppercase text-slate-500 tracking-widest border-b border-slate-100">Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in medicines %}
+                                <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50 transition-colors">
+                                    <td class="p-3 text-[11px] font-bold text-slate-900 uppercase">{{ item.medicine.name }}</td>
+                                    <td class="p-3 text-[11px] font-medium text-slate-600">{{ item.dosage }}</td>
+                                    <td class="p-3 text-[11px] font-medium text-slate-600">{{ item.duration }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-[11px] italic text-slate-500 font-medium bg-slate-50 p-3 rounded">No pharmaceutical items prescribed.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Lab Tests -->
+                <div class="mb-8">
+                    <h4 class="text-[10px] font-black text-slate-900 border-b border-slate-200 pb-2 mb-4 uppercase tracking-[0.2em]">Diagnostic_Investigations</h4>
+                    {% if tests %}
+                    <div class="flex flex-col gap-2">
+                        {% for test in tests %}
+                        <div class="flex items-center gap-3 p-3 bg-[#E31E24]/10/30 border border-[#E31E24]/30 rounded text-sm text-indigo-900">
+                            <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full inline-block"></span>
+                            <span class="font-bold uppercase tracking-wide text-[11px]">{{ test.test_name }}</span>
+                            {% if test.status == 'Completed' %}
+                            <span class="ml-auto text-[9px] font-bold text-emerald-600 uppercase tracking-widest border border-emerald-200 bg-emerald-50 px-2 py-0.5 rounded">Completed</span>
+                            {% else %}
+                            <span class="ml-auto text-[9px] font-bold text-amber-600 uppercase tracking-widest border border-amber-200 bg-amber-50 px-2 py-0.5 rounded">Pending</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-[11px] italic text-slate-500 font-medium bg-slate-50 p-3 rounded">No lab investigations ordered.</p>
+                    {% endif %}
+                </div>
+
+                {% if record.notes %}
+                <!-- Consult Notes -->
+                <div>
+                    <h4 class="text-[10px] font-black text-slate-900 border-b border-slate-200 pb-2 mb-4 uppercase tracking-[0.2em]">Clinical_Notes</h4>
+                    <div class="bg-slate-50 p-4 rounded border border-slate-100 text-sm font-medium text-slate-700 whitespace-pre-wrap leading-relaxed">{{ record.notes }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

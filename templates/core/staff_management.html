@@ -1,83 +1,93 @@
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Staff Management | HMS PRO</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+
+{% block title %}Personnel Access Registry | Bharatpur City Hospital{% endblock %}
+
+{% block extra_head %}
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #E3EAEB; }
-        .ledger-table { width: 100%; border-collapse: collapse; background: white; border: 2px solid #000; box-shadow: 8px 8px 0px 0px rgba(0,0,0,1); }
-        .ledger-table th { text-align: left; padding: 16px; border-bottom: 2px solid #000; font-size: 10px; text-transform: uppercase; font-weight: 900; background: #E3EAEB; letter-spacing: 0.1em; }
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
-        .modal.open { display: flex; }
-        .modal-content { background: #fff; border: 4px solid #000; box-shadow: 20px 20px 0px 0px rgba(0,0,0,0.4); width: 100%; max-width: 500px; position: relative; }
-        #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 11000; }
-        .toast { background: #002B5B; color: #fff; padding: 12px 24px; border: 2px solid #000; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; box-shadow: 4px 4px 0px 0px rgba(0,0,0,1); margin-top: 8px; animation: slideIn 0.3s ease; }
-        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
-    </style>
-</head>
-<body class="antialiased text-black" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+{% endblock %}
 
-    {% include 'core/sidebar.html' %}
+{% block extra_css %}
+<style>
+    .ledger-table { width: 100%; border-collapse: collapse; background: white; border: 1px solid #E2E8F0; }
+    .ledger-table th { text-align: left; padding: 12px 16px; border-bottom: 1px solid #E2E8F0; font-size: 10px; text-transform: uppercase; font-weight: 900; background: #F8FAFC; color: #94A3B8; letter-spacing: 0.1em; }
+    .ledger-table td { padding: 12px 16px; border-bottom: 1px solid #F1F5F9; font-size: 11px; }
+    .ledger-table tr:last-child td { border-bottom: none; }
+    .ledger-table tr:hover { background-color: #F8FAFC; }
 
-    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
-        
-        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 pl-6 bg-[#004040] p-8 border-b-4 border-black">
-            <div>
-                <h2 class="text-3xl font-black text-white uppercase tracking-tighter italic">ACCESS_PROTOCOL_MANAGEMENT</h2>
-                <p class="text-emerald-400 text-[10px] mt-2 uppercase tracking-[0.4em] font-black italic">Superuser Permission Level Required</p>
-            </div>
-            <div class="flex items-center gap-6 mt-6 md:mt-0">
-                <button onclick="openModal()" class="bg-white text-black border-4 border-black px-8 py-3 text-xs font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-1 active:translate-y-1">
-                    + PROVISION_ACCESS
-                </button>
-            </div>
-        </header>
+    /* Slide-over Slide Animation */
+    .modal { 
+        position: fixed; inset: 0; background: rgba(15,23,42,0.1); 
+        z-index: 10000; display: none; align-items: stretch; justify-content: flex-end; 
+        backdrop-filter: blur(2px); transition: all 0.3s ease;
+    }
+    .modal.open { display: flex; }
+    .modal-content { 
+        background: #fff; width: 440px; max-width: 90vw; border-left: 1px solid #E2E8F0;
+        box-shadow: -20px 0 60px rgba(15,23,42,0.05); display: flex; flex-direction: column;
+        transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .modal.open .modal-content { transform: translateX(0); }
 
-        <div class="px-6 mb-8">
-            <div class="bg-white border-2 border-black p-4 inline-flex items-center gap-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                <span class="text-[10px] font-black uppercase tracking-widest text-[#002B5B]">Filter_Registry:</span>
+    #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 11000; }
+    .toast { background: #1A202C; color: #fff; padding: 10px 20px; border: 1px solid #2D3748; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; margin-top: 8px; animation: slideIn 0.3s ease; }
+    @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+</style>
+{% endblock %}
+
+{% block navbar_actions %}
+<div class="flex items-center gap-4">
+    <button onclick="openModal()" class="bg-[#E31E24] text-white px-4 py-2 text-[10px] font-black uppercase tracking-widest hover:bg-slate-800 transition-all border border-transparent rounded-lg">
+        + Provision_Access
+    </button>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-slate-50 min-h-screen p-6" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    <div class="flex flex-col md:flex-row justify-between items-end mb-8 mt-4 gap-4">
+        <div>
+            <h2 class="text-lg font-black text-slate-900 uppercase tracking-tight italic">PERSONNEL_ACCESS_REGISTRY</h2>
+            <p class="text-[9px] text-slate-500 font-bold uppercase tracking-[0.2em]">Live system access authorization records</p>
+        </div>
+
+        <div class="w-full md:w-auto">
+            <div class="bg-white border text-slate-800 px-4 py-2 flex items-center gap-4 w-full md:w-80 rounded-lg shadow-sm">
+                <svg class="w-3 h-3 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 <input type="text" 
                     name="q" 
-                    placeholder="Search by Username/Email..." 
-                    class="bg-transparent border-none outline-none text-xs font-bold w-64 uppercase tracking-wider"
+                    placeholder="Search Registry..." 
+                    class="bg-transparent border-none outline-none text-[10px] font-bold w-full uppercase tracking-wider text-slate-600"
                     hx-get="{% url 'staff_management' %}"
                     hx-trigger="keyup changed delay:500ms"
                     hx-target="#staff-table-body">
             </div>
         </div>
+    </div>
 
-        <div class="px-6">
-            <div class="overflow-x-auto">
-                <table class="ledger-table">
-                    <thead>
-                        <tr>
-                            <th class="p-4 border-r-2 border-black">Staff Member / Access Key</th>
-                            <th class="p-4 border-r-2 border-black">Initialization Date</th>
-                            <th class="p-4 border-r-2 border-black">Last Terminal Session</th>
-                            <th class="p-4 text-right">Operational Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="staff-table-body" 
-                        class="bg-white"
-                        hx-get="{% url 'staff_management' %}"
-                        hx-trigger="staffCreated from:body, staffUpdated from:body"
-                        hx-swap="innerHTML">
-                        {% include 'core/partials/staff_table_partial.html' %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </main>
+    <div class="bg-white border text-slate-800 overflow-hidden rounded-lg shadow-sm">
+        <table class="ledger-table">
+            <thead>
+                <tr>
+                    <th class="border-r border-slate-100">Staff Member / Access Key</th>
+                    <th class="border-r border-slate-100">Initialization Date</th>
+                    <th class="border-r border-slate-100">Last Terminal Session</th>
+                    <th class="text-right">Operational Actions</th>
+                </tr>
+            </thead>
+            <tbody id="staff-table-body" 
+                hx-get="{% url 'staff_management' %}"
+                hx-trigger="staffCreated from:body, staffUpdated from:body"
+                hx-swap="innerHTML">
+                {% include 'core/partials/staff_table_partial.html' %}
+            </tbody>
+        </table>
+    </div>
 
     <!-- Provisioning Modal -->
     <div id="staffModal" class="modal">
-        <div class="modal-content animate-pop">
+        <div class="modal-content">
             <div id="modal-form-container">
                 {% include 'core/partials/staff_form_modal.html' %}
             </div>
@@ -86,46 +96,46 @@
 
     <!-- Toast Notifications -->
     <div id="toast-container"></div>
+</div>
+{% endblock %}
 
-    <script>
-        function openModal() { 
-            document.getElementById('staffModal').classList.add('open'); 
-        }
-        function closeModal() { 
-            document.getElementById('staffModal').classList.remove('open');
-            // Optional: Clear container after a delay to avoid flicker
-            setTimeout(() => {
-                document.getElementById('modal-form-container').innerHTML = '<div class="p-20 text-center font-black uppercase text-xs tracking-widest">Loading_Module...</div>';
-            }, 300);
-        }
+{% block extra_js %}
+<script>
+    function openModal() { 
+        document.getElementById('staffModal').classList.add('open'); 
+    }
+    function closeModal() { 
+        document.getElementById('staffModal').classList.remove('open');
+        setTimeout(() => {
+            document.getElementById('modal-form-container').innerHTML = '<div class="p-20 text-center font-black uppercase text-xs tracking-widest">Loading_Module...</div>';
+        }, 300);
+    }
 
-        // Close modal on click outside
-        window.onclick = function(event) {
-            let modal = document.getElementById('staffModal');
-            if (event.target == modal) closeModal();
-        }
+    window.onclick = function(event) {
+        let modal = document.getElementById('staffModal');
+        if (event.target == modal) closeModal();
+    }
 
-        document.body.addEventListener('staffCreated', function() {
-            closeModal();
-            showToast("Staff Access Provisioned Successfully.");
-        });
+    document.body.addEventListener('staffCreated', function() {
+        closeModal();
+        showToast("Staff Access Provisioned Successfully.");
+    });
 
-        document.body.addEventListener('staffUpdated', function() {
-            closeModal();
-            showToast("Personnel Registry Updated.");
-        });
+    document.body.addEventListener('staffUpdated', function() {
+        closeModal();
+        showToast("Personnel Registry Updated.");
+    });
 
-        function showToast(message) {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = 'toast';
-            toast.textContent = message;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-    </script>
-</body>
-</html>
+    function showToast(message) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'toast rounded-lg shadow-xl';
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+</script>
+{% endblock %}

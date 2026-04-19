@@ -1,88 +1,96 @@
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prescription Pad | HMS CORE</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-    <style>
-        .pad-wrapper {
-            max-width: 850px;
-            margin: auto;
-            background: #FFFFFF;
-            border: 2px solid #000000;
-            padding: 40px;
-            box-shadow: none;
-        }
-        .pad-header {
-            border-bottom: 2px solid #000000;
-            padding-bottom: 20px;
-            margin-bottom: 30px;
-            display: flex;
-            justify-content: space-between;
-        }
-        .rx-symbol {
-            font-size: 48px;
-            font-family: 'Times New Roman', serif;
-            font-weight: bold;
-            line-height: 1;
-        }
-        .ledger-input {
-            width: 100%;
-            border: 1px solid #000000;
-            padding: 8px;
-            font-family: 'Courier New', Courier, monospace;
-            font-weight: bold;
-            outline: none;
-            background: #FAFAFA;
-        }
-        .ledger-input:focus {
-            background-color: #F1F5F9;
-            border-color: #000000;
-        }
-    </style>
-</head>
-<body class="antialiased text-black bg-[#E3EAEB]">
-    {% include 'core/sidebar.html' %}
 
-    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
-        <header class="flex justify-between items-center mb-10 pl-4 bg-[#004040] p-4 border-b border-black text-white">
-            <div>
-                <h2 class="text-xl font-black uppercase tracking-tight">Clinical Documentation Terminal</h2>
-                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Subject Diagnosis & Treatment Archive</p>
+{% block title %}Clinical Pad Terminal | Bharatpur City Hospital{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-card { 
+        background: white; 
+        border: 1px solid #E2E8F0; 
+        border-radius: 24px; 
+        overflow: hidden; 
+        box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.05);
+    }
+    .terminal-input { background: #F8FAFC; border: 2px solid #F1F5F9; padding: 16px 20px; font-size: 11px; font-weight: 900; color: #E31E24; outline: none; border-radius: 12px; transition: all 0.2s ease; width: 100%; font-family: 'Inter', sans-serif; }
+    .terminal-input:focus { border-color: #E31E24; background: white; box-shadow: 0 0 0 5px rgba(0,33,71,0.05); }
+    .terminal-label { font-size: 10px; font-weight: 900; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.15em; display: block; margin-bottom: 12px; }
+    
+    .rx-symbol { font-size: 64px; font-family: 'Inter', sans-serif; font-weight: 900; line-height: 1; color: #E31E24; opacity: 0.05; user-select: none; }
+    
+    .ledger-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .ledger-table th { 
+        background: #F8FAFC; border-bottom: 2px solid #F1F5F9; 
+        padding: 16px 20px; text-align: left; 
+        font-size: 10px; font-weight: 900; 
+        text-transform: uppercase; letter-spacing: 0.15em; 
+        color: #64748B; 
+    }
+    .ledger-table td { 
+        border-bottom: 1px solid #F1F5F9; padding: 12px 20px; 
+        vertical-align: middle;
+        transition: all 0.2s ease;
+    }
+    .ledger-table tr:hover td { background: #F0F7FF; }
+</style>
+{% endblock %}
+
+{% block navbar_actions %}
+<div class="flex items-center gap-4">
+    <a href="{% url 'prescription_list' %}" class="px-5 py-2.5 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-[#E31E24] transition-all border border-slate-200 rounded-lg hover:bg-white border text-slate-800 flex items-center gap-2">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+        Return_Clinical_Registry
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-slate-50 min-h-screen p-8 flex justify-center">
+    <div class="w-full max-w-5xl">
+        <div class="mb-10 flex justify-between items-end border-b border-slate-200 pb-8">
+            <div class="relative">
+                <div class="absolute -left-12 top-0 w-1 h-12 bg-[#E31E24] rounded-full"></div>
+                <h2 class="text-2xl font-black text-[#E31E24] uppercase tracking-tighter italic leading-none mb-2">CLINICAL_PAD_INTERFACE</h2>
+                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.3em]">Verified subject diagnosis & treatment archive protocol // v9.2.elite</p>
             </div>
-            <a href="{% url 'prescription_list' %}" class="tally-btn-outline" style="border-color:white; color:white;">BACK TO REGISTRY</a>
-        </header>
+            <div class="rx-symbol flex items-baseline gap-2">
+                <span class="text-xs font-black uppercase tracking-[0.4em] opacity-40">PROTOCOL_MODALITY</span>
+                ℞
+            </div>
+        </div>
 
-        <div class="px-4 pb-20">
-            <form method="POST" id="prescriptionForm" class="pad-wrapper">
-                {% csrf_token %}
-                
-                <div class="pad-header">
-                    <div>
-                        <h1 class="text-2xl font-black tracking-tighter uppercase italic">PRESCRIPTION_PAD</h1>
-                        <p class="text-[10px] font-black text-black/40 uppercase tracking-widest mt-1">HMS CORE PROTOCOL v5.0</p>
-                    </div>
-                    <div class="text-right">
-                        <div class="rx-symbol text-[#004040]">℞</div>
-                    </div>
+        <div class="form-card border-0 shadow-2xl shadow-blue-900/10">
+            <div class="bg-[#E31E24] px-12 py-10 border-b border-white/10 flex justify-between items-center relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-white border text-slate-800/5 rounded-full transform translate-x-32 -translate-y-32"></div>
+                <div class="relative z-10">
+                    <h3 class="text-[10px] font-black text-[#E31E24] uppercase tracking-[0.4em] mb-1">Session_Protocol_Init</h3>
+                    <p class="text-xl font-black text-slate-900 uppercase tracking-wider">Clinical_Treatment_Journal_Pad</p>
                 </div>
+                <div class="relative z-10 w-16 h-16 rounded-2xl bg-white border text-slate-800/10 flex items-center justify-center text-[#E31E24] border border-white/10 backdrop-blur-sm shadow-inner shadow-white/5">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </div>
+            </div>
+            <div class="p-12">
+            <form method="POST" id="prescriptionForm" class="space-y-12">
+                {% csrf_token %}
 
-                <div class="grid grid-cols-2 gap-8 mb-10">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
                     <div>
-                        <label class="erp-label block mb-2">Subject (Patient)</label>
-                        <select name="patient" required class="ledger-input">
+                        <label class="terminal-label">Ticket_Code (Optional)</label>
+                        <input type="text" name="ticket_code" class="terminal-input uppercase" placeholder="E.G. TCK-0001">
+                    </div>
+                    <div>
+                        <label class="terminal-label">Subject_Registry Master Selection</label>
+                        <select name="patient" required class="terminal-input uppercase">
                             <option value="">-- SELECT SUBJECT --</option>
                             {% for patient in patients %}
-                            <option value="{{ patient.id }}">{{ patient.name }} ({{ patient.patient_id }})</option>
+                            <option value="{{ patient.id }}">{{ patient.name|upper }} (#{{ patient.patient_id }})</option>
                             {% endfor %}
                         </select>
                     </div>
                     <div>
-                        <label class="erp-label block mb-2">Attending Specialist (Doctor)</label>
-                        <select name="doctor" required class="ledger-input">
+                        <label class="terminal-label">Attending_Specialist_ID</label>
+                        <select name="doctor" required class="terminal-input uppercase">
                             <option value="">-- SELECT SPECIALIST --</option>
                             {% for doctor in doctors %}
                             <option value="{{ doctor.id }}">DR. {{ doctor.name|upper }}</option>
@@ -91,114 +99,163 @@
                     </div>
                 </div>
 
-                <div class="mb-10">
-                    <label class="erp-label block mb-2">Primary Diagnosis / Clinical Observations</label>
-                    <textarea name="diagnosis" required class="ledger-input h-24" placeholder="Enter clinical assessment..."></textarea>
+                <div>
+                    <label class="terminal-label">Primary_Diagnosis / Clinical_Protocol_Annotations</label>
+                    <textarea name="diagnosis" required class="terminal-input h-32 resize-none placeholder:text-slate-700" placeholder="ENTER CLINICAL ASSESSMENT DATA..."></textarea>
                 </div>
 
-                <!-- Medicines Table -->
-                <div class="mb-10">
-                    <h4 class="text-[11px] font-black uppercase tracking-widest mb-4 border-b border-black pb-1">Recommended Pharmacotherapy</h4>
-                    <table class="ledger-table mb-4" id="medicineTable">
-                        <thead>
-                            <tr>
-                                <th style="width: 40%;">Medicine Name</th>
-                                <th>Dosage (e.g. 1-0-1)</th>
-                                <th>Duration (e.g. 5 Days)</th>
-                                <th class="text-center">X</th>
-                            </tr>
-                        </thead>
-                        <tbody id="medicineBody">
-                            <!-- Rows added dynamically -->
-                        </tbody>
-                    </table>
-                    <button type="button" onclick="addMedicineRow()" class="tally-btn-outline w-full py-1 text-[9px]">+ ATTACH MEDICINE</button>
-                </div>
-
-                <!-- Tests Table -->
-                <div class="mb-10">
-                    <h4 class="text-[11px] font-black uppercase tracking-widest mb-4 border-b border-black pb-1">Diagnostic Investigations</h4>
-                    <table class="ledger-table mb-4" id="testTable">
-                        <thead>
-                            <tr>
-                                <th style="width: 85%;">Investigation / Test Name</th>
-                                <th class="text-center">X</th>
-                            </tr>
-                        </thead>
-                        <tbody id="testBody">
-                            <!-- Rows added dynamically -->
-                        </tbody>
-                    </table>
-                    <button type="button" onclick="addTestRow()" class="tally-btn-outline w-full py-1 text-[9px]">+ ATTACH INVESTIGATION</button>
-                </div>
-
-                <div class="mb-12">
-                    <label class="erp-label block mb-2">Additional Clinical Notes</label>
-                    <textarea name="notes" class="ledger-input h-16" placeholder="Lifestyle advice, follow-up instructions, etc."></textarea>
-                </div>
-
-                <div class="flex justify-between items-end border-t-2 border-dashed border-black pt-10 mt-10">
-                    <div class="text-[9px] font-bold text-black/30 w-1/2">
-                        This document is a formal medical record. Unauthorized modification is subject to administrative reconciliation. Verified by Secure_HM_v5.
+                <!-- Medicines Section -->
+                <div class="space-y-8">
+                    <div class="flex justify-between items-center border-b-2 border-slate-100 pb-4">
+                        <div class="flex flex-col">
+                            <h4 class="text-[12px] font-black uppercase tracking-[0.3em] text-[#E31E24] flex items-center gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                Pharmacotherapy_Protocol
+                            </h4>
+                            <span class="text-[9px] font-bold text-slate-500 uppercase mt-1">Resource allocation & clinical dosing matrix</span>
+                        </div>
+                        <button type="button" onclick="addMedicineRow()" class="px-6 py-2.5 bg-[#E31E24] text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-lg shadow-blue-900/20 flex items-center gap-2">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"/></svg>
+                            Attach_Resource
+                        </button>
                     </div>
-                    <div class="text-right">
-                        <button type="submit" class="tally-btn px-10 py-4 bg-[#004040]">FINALIZE & ISSUE ℞</button>
+                    <div class="overflow-hidden border-2 border-slate-100 rounded-2xl bg-white border text-slate-800 shadow-sm">
+                        <table class="ledger-table" id="medicineTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 45%;">Resource_Name</th>
+                                    <th>Dosage_Vector</th>
+                                    <th class="text-center">Temporal_Duration</th>
+                                    <th class="text-right w-24">Action_Mtrx</th>
+                                </tr>
+                            </thead>
+                            <tbody id="medicineBody"></tbody>
+                        </table>
                     </div>
+                </div>
+
+                <!-- Investigations Section -->
+                <div class="space-y-8">
+                    <div class="flex justify-between items-center border-b-2 border-slate-100 pb-4">
+                        <div class="flex flex-col">
+                            <h4 class="text-[12px] font-black uppercase tracking-[0.3em] text-[#E31E24] flex items-center gap-3">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#E31E24]"></span>
+                                Diagnostic_Investigation_Protocol
+                            </h4>
+                            <span class="text-[9px] font-bold text-slate-500 uppercase mt-1">Laboratory inquiry & clinical pathology requests</span>
+                        </div>
+                        <button type="button" onclick="addTestRow()" class="px-6 py-2.5 bg-[#E31E24] text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-lg shadow-blue-900/20 flex items-center gap-2">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"/></svg>
+                            Attach_Investigation
+                        </button>
+                    </div>
+                    <div class="overflow-hidden border-2 border-slate-100 rounded-2xl bg-white border text-slate-800 shadow-sm">
+                        <table class="ledger-table" id="testTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 85%;">Investigation_Nomenclature</th>
+                                    <th class="text-right w-24">Action_Mtrx</th>
+                                </tr>
+                            </thead>
+                            <tbody id="testBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="terminal-label">Supplementary_Clinical_Intelligence</label>
+                    <textarea name="notes" class="terminal-input h-20 resize-none placeholder:text-slate-700" placeholder="LIFESTYLE_ADVICE / FOLLOW_UP_COORDINATES..."></textarea>
+                </div>
+
+                <div class="pt-12 border-t-2 border-slate-100 flex flex-col md:flex-row justify-between items-center gap-10">
+                    <div class="flex items-center gap-4 text-slate-600 group">
+                        <div class="w-12 h-12 rounded-lg bg-slate-50 flex items-center justify-center group-hover:bg-[#E31E24] group-hover:text-white transition-all transform group-hover:rotate-12">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        </div>
+                        <div>
+                            <p class="text-[9px] font-black uppercase tracking-[0.5em] text-slate-500">BioTrack Protocol Authenticated</p>
+                            <p class="text-[8px] font-bold text-slate-600 uppercase tracking-widest mt-0.5">CLINICAL_ARCHIVE_v9.2 • SECURE_PAD</p>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full md:w-auto bg-[#E31E24] text-white px-16 py-6 text-[11px] font-black uppercase tracking-[0.5em] hover:bg-black transition-all shadow-2xl shadow-blue-900/30 rounded-2xl active:translate-y-1 transform hover:-translate-y-1">
+                        FINALIZE_AND_ISSUE_℞
+                    </button>
                 </div>
             </form>
         </div>
-    </main>
+    </div>
+</div>
 
-    <script>
-        function addMedicineRow() {
-            const tbody = document.getElementById('medicineBody');
-            const rowId = Date.now();
-            const tr = document.createElement('tr');
-            tr.id = `med-${rowId}`;
-            tr.innerHTML = `
-                <td>
-                    <select name="medicine[]" class="ledger-input text-xs" required>
-                        <option value="">-- PICK MEDICINE --</option>
-                        {% for m in medicines %}
-                        <option value="{{ m.id }}">{{ m.name }}</option>
-                        {% endfor %}
-                    </select>
-                </td>
-                <td><input type="text" name="dosage[]" class="ledger-input text-xs" placeholder="1-0-1" required></td>
-                <td><input type="text" name="duration[]" class="ledger-input text-xs" placeholder="5 DAYS" required></td>
-                <td class="text-center"><button type="button" onclick="removeRow('med-${rowId}')" class="text-red-600 font-bold">DEL</button></td>
-            `;
-            tbody.appendChild(tr);
-        }
+<!-- Templates -->
+<template id="medicineRowTemplate">
+    <tr class="hover:bg-slate-50/50 transition-colors group">
+        <td class="p-4">
+            <select name="medicine[]" class="terminal-input border-0 bg-transparent uppercase text-[11px] font-black focus:ring-0" required>
+                <option value="">-- PICK RESOURCE --</option>
+                {% for m in medicines %}
+                <option value="{{ m.id }}">{{ m.name|upper }}</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td class="p-4"><input type="text" name="dosage[]" class="terminal-input border-0 bg-transparent uppercase text-[11px] font-black tracking-widest placeholder:text-slate-700 focus:ring-0" placeholder="1-0-1" required></td>
+        <td class="p-4 text-center"><input type="text" name="duration[]" class="terminal-input border-0 bg-transparent uppercase text-[11px] font-black tracking-widest placeholder:text-slate-700 text-center focus:ring-0" placeholder="5 DAYS" required></td>
+        <td class="text-right p-4">
+            <button type="button" class="remove-btn group-hover:bg-rose-50 px-4 py-2 text-slate-600 hover:text-rose-600 font-black text-[9px] uppercase tracking-widest transition-all rounded-lg opacity-0 group-hover:opacity-100 flex items-center gap-2 justify-end ml-auto">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                PURGE_ROW
+            </button>
+        </td>
+    </tr>
+</template>
 
-        function addTestRow() {
-            const tbody = document.getElementById('testBody');
-            const rowId = Date.now();
-            const tr = document.createElement('tr');
-            tr.id = `test-${rowId}`;
-            tr.innerHTML = `
-                <td>
-                    <select name="test[]" class="ledger-input text-xs" required>
-                        <option value="">-- PICK INVESTIGATION --</option>
-                        {% for t in suggested_tests %}
-                        <option value="{{ t.name }}">{{ t.name|upper }}</option>
-                        {% endfor %}
-                    </select>
-                </td>
-                <td class="text-center"><button type="button" onclick="removeRow('test-${rowId}')" class="text-red-600 font-bold">DEL</button></td>
-            `;
-            tbody.appendChild(tr);
-        }
+<template id="testRowTemplate">
+    <tr class="hover:bg-slate-50/50 transition-colors group">
+        <td class="p-4">
+            <select name="test[]" class="terminal-input border-0 bg-transparent uppercase text-[11px] font-black focus:ring-0" required>
+                <option value="">-- PICK INVESTIGATION --</option>
+                {% for t in suggested_tests %}
+                <option value="{{ t.name }}">{{ t.name|upper }}</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td class="text-right p-4">
+            <button type="button" class="remove-btn group-hover:bg-rose-50 px-4 py-2 text-slate-600 hover:text-rose-600 font-black text-[9px] uppercase tracking-widest transition-all rounded-lg opacity-0 group-hover:opacity-100 flex items-center gap-2 justify-end ml-auto">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                PURGE_ROW
+            </button>
+        </td>
+    </tr>
+</template>
+{% endblock %}
 
-        function removeRow(id) {
-            document.getElementById(id).remove();
-        }
+{% block extra_js %}
+<script>
+    function addMedicineRow() {
+        const tbody = document.getElementById('medicineBody');
+        const template = document.getElementById('medicineRowTemplate');
+        const clone = template.content.cloneNode(true);
+        const row = clone.querySelector('tr');
+        const rowId = 'med-' + Date.now();
+        row.id = rowId;
+        row.querySelector('.remove-btn').onclick = () => row.remove();
+        tbody.appendChild(row);
+    }
 
-        // Initialize with default rows
-        window.onload = () => {
-            addMedicineRow();
-            addTestRow();
-        };
-    </script>
-</body>
-</html>
+    function addTestRow() {
+        const tbody = document.getElementById('testBody');
+        const template = document.getElementById('testRowTemplate');
+        const clone = template.content.cloneNode(true);
+        const row = clone.querySelector('tr');
+        const rowId = 'test-' + Date.now();
+        row.id = rowId;
+        row.querySelector('.remove-btn').onclick = () => row.remove();
+        tbody.appendChild(row);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        if (document.getElementById('medicineBody').children.length === 0) addMedicineRow();
+        if (document.getElementById('testBody').children.length === 0) addTestRow();
+    });
+</script>
+{% endblock %}
+

@@ -1,125 +1,193 @@
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Appointments | HMS CORE</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-</head>
-<body class="antialiased text-black bg-[#E3EAEB]">
-    {% include 'core/sidebar.html' %}
 
-    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
-        <header class="flex justify-between items-center mb-6 pl-4 bg-[#004040] p-4 border-b border-black text-white">
-            <div>
-                <h2 class="text-xl font-black uppercase tracking-tight">Appointment Ledger</h2>
-                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Scheduled Consultations Registry</p>
-            </div>
-            <a href="{% url 'appointment_form' %}" class="tally-btn-success">+ BOOK APPOINTMENT</a>
-        </header>
+{% block title %}Medical Slot Optimization | Bharatpur City Hospital{% endblock %}
 
-        <!-- Search & Filter Bar -->
-        <div class="px-4 mb-6">
-            <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-0 border border-black bg-white">
-                <div class="p-2 border-r border-black flex items-center gap-2">
-                    <span class="text-[10px] font-black uppercase text-black/40 px-2 leading-none">Search:</span>
-                    <input type="text" name="q" value="{{ query|default:'' }}" placeholder="NAME OR ID..." class="bg-transparent border-none outline-none text-xs w-full uppercase font-bold">
+{% block extra_css %}
+<style>
+    .ledger-table { width: 100%; border-collapse: collapse; background: white; border: 1px solid #E2E8F0; }
+    .ledger-table th { text-align: left; padding: 12px; border: 1px solid #E2E8F0; font-size: 10px; text-transform: uppercase; font-weight: 700; background: #F8FAFC; color: #1E293B; letter-spacing: 0.1em; }
+    .ledger-table td { padding: 12px; border: 1px solid #E2E8F0; font-weight: 500; color: #475569; }
+    
+    .registry-row { cursor: pointer; transition: all 0.2s; }
+    .registry-row:hover { background-color: #F8FAFC; border-left: 4px solid #E31E24; }
+    .ledger-table tr:nth-child(even) { background-color: #F9FAFB; }
+
+    @keyframes pulse-blue {
+        0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+        70% { box-shadow: 0 0 0 6px rgba(59, 130, 246, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+    }
+
+    .status-pill { padding: 4px 10px; font-size: 8px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; border-radius: 4px; }
+    .pill-scheduled { background: #E0F2FE; color: #0369A1; animation: pulse-blue 2s infinite; }
+    .pill-completed { background: #DCFCE7; color: #166534; }
+    .pill-cancelled { background: #FEF2F2; color: #EF4444; }
+
+    /* Modal Backdrop */
+    .modal-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px);
+        display: none; justify-content: center; align-items: center; z-index: 2000;
+        animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
+{% endblock %}
+
+{% block navbar_actions %}
+<div class="flex items-center gap-4">
+    <form method="GET" action="{% url 'appointment_list' %}" class="bg-white border text-slate-800 rounded-lg px-4 py-2 flex items-center gap-4 w-full md:w-80">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Search Appointments..." id="search-input"
+            class="bg-transparent border-none outline-none text-[10px] font-bold w-full uppercase tracking-wider text-slate-600">
+    </form>
+    <a href="{% url 'appointment_form' %}" class="bg-[#E31E24] rounded-lg text-white px-4 py-2 text-[9px] font-black uppercase tracking-widest hover:bg-slate-800 transition-all border border-transparent">
+        + Book_Appointment
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-slate-50 min-h-screen p-6">
+    <div class="flex items-end justify-between mb-8">
+        <div>
+            <h2 class="text-lg font-black text-slate-900 uppercase tracking-tight italic">Medical_Slot_Optimization</h2>
+            <p class="text-[9px] text-slate-500 font-bold uppercase tracking-[0.2em]">Scheduled consultations & clinic traffic management</p>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION AREA -->
+    {% if messages %}
+    <div class="mb-6 space-y-2">
+        {% for message in messages %}
+        <div class="p-4 {% if message.tags == 'success' %}bg-emerald-50 border-emerald-500 text-emerald-800{% else %}bg-rose-50 border-rose-500 text-rose-800{% endif %} border-l-4 text-[10px] font-black uppercase tracking-widest flex items-center gap-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            PROTOCOL: {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="bg-white border text-slate-800 rounded-lg shadow-sm overflow-hidden">
+        <table class="ledger-table">
+            <thead>
+                <tr>
+                    <th class="border-r border-slate-100">Ref_Number</th>
+                    <th class="border-r border-slate-100">Subject_Profile</th>
+                    <th class="border-r border-slate-100">Clinical_Expert</th>
+                    <th class="border-r border-slate-100">Temporal_Slot</th>
+                    <th class="border-r border-slate-100">Status_Code</th>
+                    <th class="text-right">Operations_Terminal</th>
+                </tr>
+            </thead>
+            <tbody class="text-[11px]">
+                {% for appt in appointments %}
+                <tr class="registry-row border-b border-slate-100 focus:outline-none" 
+                    onclick="if(!event.target.closest('.row-action')){ window.location='{% url 'appointment_detail' appt.pk %}' }">
+                    <td class="p-3 border-r border-slate-100 text-center">
+                        <span class="font-mono font-black text-slate-900 text-xs">#{{ appt.id|stringformat:"05d" }}</span>
+                    </td>
+                    <td class="p-3">
+                        <span class="font-bold text-slate-900 uppercase tracking-tight text-[11px]">{{ appt.patient_name|default:" WALK_IN_SUBJECT" }}</span>
+                        {% if appt.patient %}
+                        <br>
+                        <span class="text-[8px] font-mono text-slate-500 uppercase tracking-widest">ID: {{ appt.patient.patient_id }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="p-3">
+                        <span class="font-black text-slate-500 uppercase tracking-widest italic text-[9px]">Dr. {{ appt.doctor.name }}</span>
+                    </td>
+                    <td class="p-3">
+                        <div class="flex flex-col">
+                            <span class="text-[10px] font-black text-slate-700 font-mono">{{ appt.date|date:"d M Y"|upper }}</span>
+                            <span class="text-[9px] font-bold text-slate-500 uppercase tracking-widest">{{ appt.time_slot }}</span>
+                        </div>
+                    </td>
+                    <td class="p-3">
+                        <span id="badge-{{ appt.id }}" class="status-pill 
+                            {% if appt.status == 'Scheduled' %}pill-scheduled
+                            {% elif appt.status == 'Completed' %}pill-completed
+                            {% else %}pill-cancelled{% endif %}">
+                            {{ appt.status }}
+                        </span>
+                    </td>
+                    <td class="p-3 text-right">
+                        <div class="flex items-center justify-end gap-1">
+                            <button type="button" 
+                                    onclick="openRescheduleModal('{{ appt.id }}', '{{ appt.date|date:'Y-m-d' }}', '{{ appt.time_slot }}')"
+                                    class="row-action px-3 py-1.5 text-[9px] font-black uppercase tracking-widest text-[#E31E24] border border-slate-200 hover:bg-[#E31E24] hover:text-white transition-all rounded">
+                                Modify
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="h-48 text-center"><td colspan="6" class="text-slate-600 font-black tracking-widest italic">Ledger Null: No active slots detected.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- RESCHEDULE MODAL -->
+<div id="reschedule-modal" class="modal-overlay">
+    <div class="bg-white border text-slate-800 w-[400px] border-4 border-[#E31E24] p-8 shadow-2xl">
+        <h3 class="text-xs font-black text-[#E31E24] uppercase tracking-[0.3em] mb-6 border-b-2 border-slate-100 pb-4">Slot_Reschedule_Protocol</h3>
+        <form id="reschedule-form" method="POST" action="">
+            {% csrf_token %}
+            <div class="space-y-6">
+                <div>
+                    <label class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2 block">Temporal_Date</label>
+                    <input type="date" id="modal-date" name="date" class="w-full border-2 border-slate-100 p-2 text-xs font-bold focus:border-[#E31E24] outline-none">
                 </div>
-                <div class="p-2 border-r border-black flex items-center gap-2">
-                    <span class="text-[10px] font-black uppercase text-black/40 px-2 leading-none">Doctor:</span>
-                    <select name="doctor" class="bg-transparent border-none outline-none text-xs w-full uppercase font-bold">
-                        <option value="">ALL SPECIALISTS</option>
-                        {% for doc in doctors %}
-                        <option value="{{ doc.id }}" {% if selected_doctor == doc.id|stringformat:"i" %}selected{% endif %}>DR. {{ doc.name|upper }}</option>
-                        {% endfor %}
+                <div>
+                    <label class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2 block">Temporal_Shift</label>
+                    <select id="modal-slot" name="time_slot" class="w-full border-2 border-slate-100 p-2 text-xs font-bold focus:border-[#E31E24] outline-none">
+                        <option value="09:00 AM - 10:00 AM">09:00 AM - 10:00 AM</option>
+                        <option value="10:00 AM - 11:00 AM">10:00 AM - 11:00 AM</option>
+                        <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+                        <option value="14:00 PM - 15:00 PM">14:00 PM - 15:00 PM</option>
+                        <option value="15:00 PM - 16:00 PM">15:00 PM - 16:00 PM</option>
                     </select>
                 </div>
-                <div class="p-2 border-r border-black flex items-center gap-2">
-                    <span class="text-[10px] font-black uppercase text-black/40 px-2 leading-none">Date:</span>
-                    <input type="date" name="date" value="{{ selected_date|default:'' }}" class="bg-transparent border-none outline-none text-xs w-full font-bold">
+                <div class="flex gap-2 pt-4">
+                    <button type="submit" class="flex-1 bg-[#E31E24] text-white py-3 text-[10px] font-black uppercase tracking-widest hover:bg-slate-800 transition-all">Execute Update</button>
+                    <button type="button" onclick="closeRescheduleModal()" class="px-6 py-3 border-2 border-slate-100 text-slate-500 text-[10px] font-black uppercase tracking-widest hover:bg-slate-50">Abort</button>
                 </div>
-                <div class="p-2">
-                    <button type="submit" class="tally-btn w-full py-2 bg-[#002B5B]">APPLY PARAMS</button>
-                </div>
-            </form>
-        </div>
-
-        <div class="px-4">
-            <div class="overflow-x-auto">
-                <table class="ledger-table">
-                    <thead>
-                        <tr>
-                            <th>Ref Number</th>
-                            <th>Subject (Patient)</th>
-                            <th>Clinical Specialist</th>
-                            <th>Slot Date</th>
-                            <th>Temporal Slot</th>
-                            <th>Status Code</th>
-                            <th class="text-right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for appt in appointments %}
-                        <tr>
-                            <td class="font-mono-numbers">#{{ appt.id|stringformat:"05d" }}</td>
-                            <td>
-                                <div class="font-bold text-black uppercase">{{ appt.patient.name }}</div>
-                                <div class="text-[9px] text-black/60 font-black uppercase">{{ appt.patient.patient_id }}</div>
-                            </td>
-                            <td class="font-bold text-black uppercase">DR. {{ appt.doctor.name }}</td>
-                            <td class="font-mono-numbers text-black">{{ appt.date|date:"d-m-Y" }}</td>
-                            <td class="font-mono-numbers text-black">{{ appt.time_slot }}</td>
-                            <td>
-                                <span class="text-[10px] font-black px-2 py-0.5 border border-black 
-                                    {% if appt.status == 'Scheduled' %}bg-blue-50 text-blue-800 border-blue-200
-                                    {% elif appt.status == 'Completed' %}bg-emerald-50 text-emerald-800 border-emerald-200
-                                    {% elif appt.status == 'Cancelled' %}bg-red-50 text-red-800 border-red-200
-                                    {% endif %}">
-                                    {{ appt.status|upper }}
-                                </span>
-                            </td>
-                            <td class="text-right">
-                                <div class="flex items-center justify-end gap-2">
-                                    {% if appt.status == 'Scheduled' %}
-                                    <a href="{% url 'appointment_checkin' appt.id %}" class="tally-btn py-1 px-3 bg-emerald-600">IN-PATIENT_CI</a>
-                                    {% endif %}
-                                    <button class="tally-btn-outline" style="padding: 4px 8px;">Modify</button>
-                                </div>
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="7" class="px-6 py-20 text-center">
-                                <p class="text-black/40 font-bold uppercase tracking-widest text-xs italic">Temporal slots are empty. No scheduled visits found.</p>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
             </div>
-        </div>
-    </main>
+        </form>
+    </div>
+</div>
 
-    <style>
-        .tally-btn-success {
-            background-color: #008080;
-            color: #FFFFFF;
-            border: 1px solid #000000;
-            padding: 5px 12px;
-            font-weight: 800;
-            text-transform: uppercase;
-            font-size: 10px;
-            letter-spacing: 0.05em;
-            cursor: pointer;
-            display: inline-block;
-            text-decoration: none;
+<script>
+    function openRescheduleModal(id, date, slot) {
+        const modal = document.getElementById('reschedule-modal');
+        const form = document.getElementById('reschedule-form');
+        const dateInput = document.getElementById('modal-date');
+        const slotSelect = document.getElementById('modal-slot');
+        
+        form.action = `/appointments/${id}/reschedule/`;
+        dateInput.value = date;
+        slotSelect.value = slot;
+        
+        modal.style.display = 'flex';
+    }
+
+    function closeRescheduleModal() {
+        document.getElementById('reschedule-modal').style.display = 'none';
+    }
+
+    // Interactive Row Management
+    document.addEventListener('keydown', function(e) {
+        const active = document.activeElement;
+        if (active.classList.contains('registry-row')) {
+            if (e.key === 'Enter') active.click();
+            if (e.key === 'ArrowDown') { e.preventDefault(); active.nextElementSibling?.focus(); }
+            if (e.key === 'ArrowUp') { e.preventDefault(); active.previousElementSibling?.focus(); }
         }
-        .tally-btn-success:hover {
-            background-color: #000000;
-            color: #FFFFFF;
-        }
-    </style>
-</body>
-</html>
+    });
+</script>
+{% endblock %}

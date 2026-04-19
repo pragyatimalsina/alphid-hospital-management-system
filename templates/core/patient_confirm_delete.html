@@ -1,38 +1,59 @@
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Delete Patient | HMS</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-</head>
-<body class="antialiased flex items-center justify-center p-6 min-h-screen bg-[#E3EAEB] font-sans">
-    <div class="w-full max-w-md">
-        <div class="bg-white border-4 border-black p-10 shadow-none text-center">
-            <div class="w-16 h-16 bg-rose-600 border-4 border-black text-white flex items-center justify-center mx-auto mb-6">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                </svg>
-            </div>
-            <h2 class="text-2xl font-black text-black mb-3 uppercase tracking-tighter">DELETE SUBJECT?</h2>
-            <p class="text-black/60 text-xs font-bold mb-2 italic">PURGE_REQUEST_INITIATED_FOR:</p>
-            <p class="text-lg font-black text-black mb-1 uppercase">{{ patient.name }}</p>
-            <p class="text-[10px] font-black text-black/40 mb-8 uppercase tracking-widest">{{ patient.patient_id }} &bull; AGE {{ patient.age }} &bull; {{ patient.get_gender_display }}</p>
-            <p class="text-[10px] text-white font-black mb-8 bg-rose-600 border border-black px-4 py-3 uppercase tracking-widest">⚠️ CRITICAL: PURGE_NON_REVERSIBLE. ALL ASSOCIATED TRANSCRIPTS AND LEDGERS WILL BE VOIDED.</p>
-            <div class="flex flex-col gap-3">
-                <form method="POST" class="w-full">
-                    {% csrf_token %}
-                    <button type="submit" class="tally-btn w-full bg-rose-600 py-4 text-xs">
-                        EXECUTE PERMANENT PURGE
-                    </button>
-                </form>
-                <a href="{% url 'patient_list' %}" class="tally-btn-outline w-full py-4 text-xs text-center">
-                    ABORT OPERATION
-                </a>
-            </div>
+
+{% block title %}Confirm Deletion: {{ patient.name }} | Bharatpur City Hospital{% endblock %}
+
+{% block content %}
+<div class="bg-slate-50 min-h-screen flex items-center justify-center p-8">
+    <div class="bg-white border text-slate-800 w-full max-w-lg p-12 text-center rounded-2xl shadow-2xl shadow-slate-200/50">
+        <div class="w-24 h-24 bg-rose-50 text-rose-500 mx-auto flex items-center justify-center mb-8 rounded-2xl border border-rose-100 shadow-sm shadow-rose-100/50">
+            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+        </div>
+        
+        <h2 class="text-2xl font-black text-slate-900 mb-3 uppercase tracking-tight italic">Purge_Subject_Registry</h2>
+        <p class="text-slate-500 text-[11px] font-black uppercase tracking-[0.2em] mb-4 italic">PURGE_REQUEST_INITIATED_FOR:</p>
+        
+        <div class="bg-slate-50 border border-slate-100 p-6 rounded-lg mb-8">
+            <p class="text-xl font-black text-slate-900 mb-1 uppercase tracking-tight">{{ patient.name }}</p>
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest">{{ patient.patient_id }} &bull; AGE {{ patient.age }} &bull; {{ patient.get_gender_display|upper }}</p>
+        </div>
+
+        <div class="p-4 bg-rose-50 border border-rose-100 text-rose-600 text-[10px] font-black uppercase tracking-widest rounded-lg mb-10 shadow-sm shadow-rose-50">
+            ⚠️ CRITICAL: PURGE_NON_REVERSIBLE. ALL ASSOCIATED TRANSCRIPTS AND LEDGERS WILL BE VOIDED FROM THE SYSTEM ARCHIVE.
+        </div>
+        
+        <form method="POST" id="confirmForm" class="flex flex-col gap-4">
+            {% csrf_token %}
+            <button type="submit" 
+                aria-label="Confirm Permanent Purge (Ctrl+Enter)"
+                class="w-full bg-rose-500 text-white py-4 text-[11px] font-black uppercase tracking-[0.2em] hover:bg-rose-600 transition-all shadow-lg shadow-rose-100 rounded-lg">
+                EXECUTE_PERMANENT_PURGE (Ctrl+Enter)
+            </button>
+            <a href="{% url 'patient_list' %}" 
+                aria-label="Abort and Return (Esc)"
+                class="w-full py-4 bg-slate-50 border border-slate-200 text-slate-500 text-[11px] font-black uppercase tracking-[0.2em] hover:text-slate-900 hover:bg-slate-100 transition-all rounded-lg text-center">
+                ABORT_OPERATION (Esc)
+            </a>
+        </form>
+
+        <script>
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('confirmForm').submit();
+                }
+                if (e.key === 'Escape') {
+                    window.location.href = "{% url 'patient_list' %}";
+                }
+            });
+        </script>
+
+        <div class="mt-12 flex flex-col items-center opacity-20">
+            <div class="w-12 h-px bg-slate-400 mb-4"></div>
+            <p class="text-[8px] font-black text-slate-500 uppercase tracking-[0.5em]">SYSTEM_SECURITY_PROTOCOL_v9.2</p>
         </div>
     </div>
-</body>
-</html>
+</div>
+{% endblock %}

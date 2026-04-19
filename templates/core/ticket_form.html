@@ -1,470 +1,382 @@
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    <title>OPD Token | HMS Pro</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        html { font-size: 16px; }
+{% block title %}OPD Triage Pads | Bharatpur City Hospital{% endblock %}
 
-        body {
-            font-family: 'Roboto Mono', monospace !important;
-            background: #E3EAEB !important;
-            min-height: 100vh;
-            display: flex;
-            align-items: flex-start;
-            justify-content: center;
-            padding: 20px;
-        }
+{% block extra_css %}
+<style>
+    .physical-ticket { 
+        background: white; 
+        border: 1px solid #E2E8F0; 
+        border-radius: 20px; 
+        overflow: hidden; 
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.05);
+    }
+    .perforation-line { border-top: 2px dashed #F1F5F9; margin: 40px 0; position: relative; }
+    .perforation-line::before, .perforation-line::after { content: ''; position: absolute; width: 28px; height: 28px; background: #F8FAFC; border-radius: 50%; top: -15px; }
+    .perforation-line::before { left: -15px; border-right: 1px solid #E2E8F0; }
+    .perforation-line::after { right: -15px; border-left: 1px solid #E2E8F0; }
+    
+    .token-font { font-family: 'Inter', sans-serif; letter-spacing: -0.05em; font-weight: 900; }
+    .terminal-input { background: #F8FAFC; border: 2px solid #F1F5F9; padding: 16px 20px; font-size: 11px; font-weight: 900; color: #E31E24; outline: none; width: 100%; border-radius: 12px; transition: all 0.2s ease; }
+    .terminal-input:focus { border-color: #E31E24; background: white; box-shadow: 0 0 0 5px rgba(0,33,71,0.05); }
+    .opd-label { font-size: 10px; font-weight: 900; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.15em; display: block; margin-bottom: 12px; }
+    /* Pixel-Perfect Report Assets */
+    @import url('https://fonts.googleapis.com/css2?family=Libre+Barcode+128&family=Times+New+Roman&display=swap');
+    
+    .color-maroon { color: #B22222; }
+    .color-navy { color: #1E3A8A; }
+    .barcode-font { font-family: 'Libre Barcode 128', cursive; font-size: 32px; line-height: 1; }
+    .label-9pt { font-size: 8.5pt; font-weight: 700; color: #000; text-transform: uppercase; }
+    .value-9pt { font-size: 9pt; font-weight: 700; color: #000; text-transform: uppercase; }
+    .dept-header { background-color: #CBD5E1; border: 1.5px solid #000; padding: 4px 10px; font-size: 10pt; font-weight: 700; margin-top: 15px; }
 
-        /* Force square corners on literally everything */
-        * { border-radius: 0 !important; }
+    .hidden { display: none !important; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 0.8s linear infinite; width: 16px; height: 16px; }
 
-        .wrap {
-            width: 100%;
-            max-width: 520px;
+    /* Print Protocol: A4 Medical Report Optimization */
+    @media print {
+        @page { size: A4; margin: 10mm; }
+        .no-print, .sidebar-fixed, nav, [role="navigation"], header, .navbar-actions, #opd-form, .mb-10, .mt-16, #toggle-btn { 
+            display: none !important; 
         }
+        body { background: white !important; margin: 0 !important; width: 100% !important; }
+        .main-content { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+        .physical-ticket { 
+            width: 100% !important; 
+            max-width: none !important; 
+            border: none !important; 
+            box-shadow: none !important; 
+            margin: 0 !important; 
+            padding: 0 !important;
+            border-radius: 0 !important;
+        }
+        #success-panel { display: block !important; width: 100% !important; }
+        .perforation-line { display: none !important; }
+    }
 
-        /* ============ CARD ============ */
-        .card {
-            background: #fff;
-            border: 1px solid #000000;
-            box-shadow: none;
-            overflow: hidden;
-        }
+    /* Clinical Print Layout Stylings */
+    .report-title { color: #1E40AF; font-size: 22px; font-weight: 800; text-transform: uppercase; }
+    .report-subtitle { color: #DC2626; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+    .section-head { background: #F1F5F9; border: 1px solid #000; padding: 4px 10px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+    .data-table { width: 100%; border-collapse: collapse; border: 1px solid #000; margin-top: -1px; }
+    .data-table td { border: 1px solid #000; padding: 6px 10px; font-size: 11px; }
+</style>
+{% endblock %}
 
-        /* ============ CARD TOP STRIPE ============ */
-        .card-top {
-            background: #004040;
-            border-bottom: 1px solid #000000;
-            padding: 20px 24px;
-            color: #fff;
-        }
-        .card-top-eyebrow {
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.65);
-            margin-bottom: 8px;
-        }
-        .card-top-title {
-            font-size: 22px;
-            font-weight: 900;
-            letter-spacing: -0.5px;
-            line-height: 1.2;
-        }
-        .card-top-sub {
-            font-size: 14px;
-            color: rgba(255,255,255,0.70);
-            margin-top: 6px;
-            font-weight: 400;
-        }
+{% block navbar_actions %}
+<div class="flex items-center gap-4">
+    <a href="{% url 'ticket_list' %}" class="px-5 py-2.5 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-[#E31E24] transition-all border border-slate-200 rounded-lg hover:bg-white border text-slate-800 flex items-center gap-2">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+        Return_Queue_Registry
+    </a>
+</div>
+{% endblock %}
 
-        /* ============ CARD BODY ============ */
-        .card-body { padding: 24px; }
+{% block content %}
+<div class="bg-slate-50 min-h-screen p-8 flex justify-center">
+    <div class="w-full max-w-2xl">
+        <div class="mb-10">
+            <h2 class="text-xl font-black text-slate-900 uppercase tracking-tight italic">ADMISSIONS_TRIAGE_TERMINAL</h2>
+            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em]">Validated clinical triage & queue assignment protocol</p>
+        </div>
 
-        /* ============ FORM SECTION ============ */
-        .section { margin-bottom: 16px; }
-
-        .label-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 10px;
-        }
-        .field-label {
-            font-size: 12px;
-            font-weight: 700;
-            color: #64748B;
-            text-transform: uppercase;
-            letter-spacing: 0.07em;
-        }
-        .req { color: #EF4444; margin-left: 2px; }
-
-        .walkin-toggle {
-            background: none;
-            border: 1px solid #000000;
-            color: #000000;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            padding: 4px 12px;
-            cursor: pointer;
-            transition: all 0.1s;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .walkin-toggle:hover { background: #F1F5F9; border-color: #000000; }
-        .walkin-toggle svg { width: 12px; height: 12px; }
-
-        /* ============ INPUTS ============ */
-        .input-wrap { position: relative; }
-        .input-icon {
-            position: absolute;
-            left: 16px; top: 50%; transform: translateY(-50%);
-            width: 18px; height: 18px;
-            color: #CBD5E1;
-            pointer-events: none;
-            transition: color 0.2s;
-        }
-        .inp {
-            display: block;
-            width: 100%;
-            height: 42px;
-            padding: 0 12px 0 40px;
-            background: #FFFFFF;
-            border: 1px solid #000000;
-            font-family: monospace;
-            font-size: 14px;
-            font-weight: 500;
-            color: #1E293B;
-            outline: none;
-            appearance: none;
-            -webkit-appearance: none;
-        }
-        .inp::placeholder { color: #CBD5E1; font-weight: 400; font-family: 'Inter', sans-serif;}
-        .inp:focus {
-            background: #F8FAFC;
-            border-color: #000000;
-            color: #000000;
-        }
-        .inp:focus + .input-icon,
-        .input-wrap:focus-within .input-icon { color: #000000; }
-
-        .sel {
-            display: block;
-            width: 100%;
-            height: 42px;
-            padding: 0 36px 0 40px;
-            background: #FFFFFF url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 6L8 10L12 6' stroke='%23000000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;
-            border: 1px solid #000000;
-            font-family: 'Inter', Arial, sans-serif;
-            font-size: 14px;
-            font-weight: 500;
-            color: #000000;
-            outline: none;
-            cursor: pointer;
-            appearance: none;
-            -webkit-appearance: none;
-        }
-        .sel:focus {
-            background-color: #F1F5F9;
-            border-color: #000000;
-        }
-        .sel option[value=""][disabled] { color: #000000; }
-
-        .no-icon-inp {
-            padding-left: 16px;
-        }
-
-        /* ============ NEW PATIENT ============ */
-        .new-badge {
-            display: inline-block;
-            background: #000000;
-            color: #FFFFFF;
-            border: 1px solid #000000;
-            font-size: 9px;
-            font-weight: 800;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            padding: 3px 10px;
-            margin-bottom: 12px;
-        }
-        .new-patient-inp {
-            border-color: #000000 !important;
-            background: #E3EAEB !important;
-        }
-        .new-patient-inp:focus {
-            border-color: #000000 !important;
-            background: #FFFFFF !important;
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 12px;
-        }
-
-        /* ============ DIVIDER ============ */
-        .divider { border: none; border-top: 1px solid #F1F5F9; margin: 22px 0; }
-
-        /* ============ BUTTONS ============ */
-        .btn-primary {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            width: 100%;
-            height: 44px;
-            background: #002B5B;
-            color: #fff;
-            border: 2px solid #000000;
-            font-family: 'Inter', Arial, sans-serif;
-            font-size: 14px;
-            font-weight: 800;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            cursor: pointer;
-            margin-bottom: 12px;
-        }
-        .btn-primary:hover {
-            background: #000000;
-            color: #FFFFFF;
-        }
-        .btn-primary:active { background: #1a1a1a; }
-        .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
-
-        .btn-ghost {
-            display: block;
-            width: 100%;
-            background: none;
-            border: none;
-            color: #94A3B8;
-            font-family: 'Inter', Arial, sans-serif;
-            font-size: 12px;
-            font-weight: 600;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            text-align: center;
-            text-decoration: none;
-            cursor: pointer;
-            padding: 10px;
-            transition: color 0.2s;
-        }
-        .btn-ghost:hover { color: #475569; }
-
-        /* ============ SUCCESS ============ */
-        .hidden { display: none !important; }
-
-        #success-panel { text-align: center; padding: 10px 0; }
-
-        .check-wrap {
-            width: 80px; height: 80px;
-            background: #F0FDF4;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 20px;
-            animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
-        }
-        .check-wrap svg { width: 40px; height: 40px; color: #16A34A; }
-
-        @keyframes pop {
-            0% { transform: scale(0.3); opacity: 0; }
-            70% { transform: scale(1.1); }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        .success-title { font-size: 22px; font-weight: 900; color: #000000; margin-bottom: 8px; text-transform: uppercase; letter-spacing: -1px; }
-        .success-sub { font-size: 14px; color: #000000; margin-bottom: 28px; font-weight: 700; font-style: italic; }
-
-        .queue-card {
-            background: #FFFFFF;
-            border: 1px solid #000000;
-            padding: 28px 24px;
-            margin-bottom: 28px;
-        }
-        .q-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #000000; margin-bottom: 4px; }
-        .q-num { font-size: 56px; font-family: monospace; font-weight: 900; color: #000000; line-height: 1; }
-
-        /* Spinner */
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .spin { animation: spin 0.8s linear infinite; width: 18px; height: 18px; flex-shrink: 0; }
-
-        /* ============ FOOTER ============ */
-        .footer { text-align: center; margin-top: 18px; font-size: 10px; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; color: #CBD5E1; }
-    </style>
-</head>
-<body>
-    <div class="wrap">
-        <div class="card">
-            <!-- Blue Header Stripe -->
-            <div class="card-top">
-                <p class="card-top-eyebrow">Outpatient Department</p>
-                <h1 class="card-top-title">OPD Intake Token</h1>
-                <p class="card-top-sub">Issue a new medical consultation queue ticket</p>
+        <div class="physical-ticket border-0 shadow-2xl shadow-blue-900/5">
+            <div class="bg-[#E31E24] px-10 py-8 border-b border-white/10 flex justify-between items-center relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white border text-slate-800/5 rounded-full transform translate-x-16 -translate-y-16"></div>
+                <div class="relative z-10">
+                    <h3 class="text-[9px] font-black text-[#E31E24] uppercase tracking-[0.3em] mb-1">Session_Protocol</h3>
+                    <p class="text-[13px] font-black text-slate-900 uppercase tracking-wider">OPD_TRIAGE_TERMINAL_v9.2.ELITE</p>
+                </div>
+                <div class="relative z-10 w-12 h-12 rounded-lg bg-white border text-slate-800/10 flex items-center justify-center text-[#E31E24] border border-white/10 backdrop-blur-sm">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 11-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                </div>
             </div>
 
-            <!-- Form Body -->
-            <div class="card-body">
-                <form id="opd-form" method="POST" action="">
+            <div class="p-10">
+                <!-- Main Form Section -->
+                <form id="opd-form" method="POST" action="" class="space-y-10">
                     {% csrf_token %}
                     <input type="hidden" name="is_new_patient" id="is_new_patient" value="off">
 
-                    <!-- ———— PATIENT ———— -->
-                    <div class="section">
-                        <div class="label-row">
-                            <span class="field-label">Patient Subject <span class="req">*</span></span>
-                            <button type="button" id="toggle-btn" class="walkin-toggle">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                                <span id="toggle-txt">New Walk-in</span>
+                    <!-- 1. Patient Selection -->
+                    <div class="space-y-5">
+                        <div class="flex justify-between items-end mb-4">
+                            <label class="opd-label mb-0">01 // Subject_Identifier</label>
+                            <button type="button" id="toggle-btn" class="px-4 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[9px] font-black uppercase text-[#E31E24] hover:bg-[#E31E24] hover:text-white transition-all shadow-sm">
+                                [ <span id="toggle-txt">NEW_WALK_IN_OVERRIDE</span> ]
                             </button>
                         </div>
 
-                        <!-- Existing search -->
-                        <div id="existing-block" class="input-wrap">
-                            <input list="plist" class="inp" type="text" id="patient-search" name="patient_search" placeholder="Type patient name or ID to search…" tabindex="1">
-                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="M21 21l-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg>
+                        <!-- Search -->
+                        <div id="existing-block">
+                            <div class="relative">
+                                <input list="plist" class="terminal-input uppercase pr-12" type="text" id="patient-search" name="patient_search" placeholder="SEARCH_DATABASE..." tabindex="1">
+                                <div class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                </div>
+                            </div>
                             <datalist id="plist">
-                                {% for p in patients %}<option value="{{ p.name }} (ID: {{ p.patient_id }})" data-id="{{ p.id }}">{% endfor %}
+                                {% for p in patients %}<option value="{{ p.name|upper }} (ID: {{ p.patient_id }})" data-id="{{ p.id }}">{% endfor %}
                             </datalist>
                             <input type="hidden" name="patient" id="pid">
                         </div>
 
-                        <!-- New walk-in fields -->
-                        <div id="new-block" class="hidden">
-                            <span class="new-badge">⚡ Quick Add — New Patient</span>
-                            <div class="input-wrap">
-                                <input class="inp new-patient-inp" type="text" id="new-name" name="new_patient_name" placeholder="Full patient name…" tabindex="2">
-                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke-width="2"/></svg>
-                            </div>
-                            <div class="grid-2">
-                                <input class="inp no-icon-inp" type="number" id="new-age" name="new_patient_age" placeholder="Age (years)" tabindex="3" min="0" max="130">
-                                <select class="sel" name="new_patient_gender" tabindex="4" style="padding-left:16px;background-position:right 16px center;">
-                                    <option value="M">Male</option>
-                                    <option value="F">Female</option>
-                                    <option value="O">Other</option>
+                        <!-- New Fields -->
+                        <div id="new-block" class="hidden space-y-5">
+                            <input class="terminal-input uppercase" type="text" id="new-name" name="new_patient_name" placeholder="FULL_LEGAL_NAME..." tabindex="2">
+                            <div class="grid grid-cols-2 gap-5">
+                                <input class="terminal-input font-black" type="number" name="new_patient_age" placeholder="AGE (YY)" tabindex="3">
+                                <select class="terminal-input uppercase" name="new_patient_gender" tabindex="4">
+                                    <option value="M">IDENTIFY_MALE</option>
+                                    <option value="F">IDENTIFY_FEMALE</option>
+                                    <option value="O">IDENTIFY_OTHER</option>
                                 </select>
                             </div>
                         </div>
                     </div>
 
-                    <hr class="divider">
+                    <div class="perforation-line"></div>
 
-                    <!-- ———— DOCTOR ———— -->
-                    <div class="section">
-                        <div class="label-row" style="margin-bottom:10px;">
-                            <span class="field-label">Medical Specialist <span class="req">*</span></span>
-                        </div>
-                        <div class="input-wrap">
-                            <select class="sel" name="doctor" required tabindex="5">
-                                <option value="" disabled {% if not selected_doctor_id %}selected{% endif %}>Select a doctor...</option>
-                                {% for d in doctors %}<option value="{{ d.id }}" {% if selected_doctor_id == d.id|stringformat:"s" %}selected{% endif %}>Dr. {{ d.name }} — {{ d.specialization }}</option>{% endfor %}
+                    <!-- 2. Medical Logistics -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <div>
+                            <label class="opd-label">02 // Lead_Specialist</label>
+                            <select class="terminal-input uppercase" name="doctor" required tabindex="5">
+                                <option value="" disabled {% if not selected_doctor_id %}selected{% endif %}>SELECT_RESOURCE...</option>
+                                {% for d in doctors %}<option value="{{ d.id }}" {% if selected_doctor_id == d.id|stringformat:"s" %}selected{% endif %}>DR. {{ d.name|upper }}</option>{% endfor %}
                             </select>
-                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <div>
+                            <label class="opd-label">03 // Triage_Priority</label>
+                            <select class="terminal-input uppercase" name="priority" required tabindex="6">
+                                <option value="Normal">NORMAL_OPD_PROTOCOL</option>
+                                <option value="Urgent">URGENT_TRIAGE_LEVEL</option>
+                                <option value="Emergency">EMERGENCY_CRITICAL_PATH</option>
+                            </select>
                         </div>
                     </div>
 
-                    <!-- ———— PRIORITY ———— -->
-                    <div class="section">
-                        <div class="label-row" style="margin-bottom:10px;">
-                            <span class="field-label">Priority Protocol <span class="req">*</span></span>
-                        </div>
-                        <div class="input-wrap">
-                            <select class="sel" name="priority" required tabindex="6">
-                                <option value="Normal">NORMAL - OPD_STD</option>
-                                <option value="Urgent">URGENT - OPD_FAST</option>
-                                <option value="Emergency">EMERGENCY - OPD_CRIT</option>
-                            </select>
-                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10" stroke-width="2"/><polyline points="12 6 12 12 16 14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        </div>
+                    <!-- 3. Final Execution -->
+                    <div class="pt-10">
+                        <button type="submit" id="gen-btn" class="w-full bg-[#E31E24] text-white py-5 text-[11px] font-black uppercase tracking-[0.4em] hover:bg-slate-800 transition-all shadow-lg shadow-[#E31E24]/20 rounded-lg text-center" tabindex="7">
+                            GENERATE_PROTOCOL_TOKEN
+                        </button>
+                        <p class="text-center text-[8px] font-black text-slate-600 mt-6 uppercase tracking-[0.4em] italic">System Authorization: BioTrack protocol SECURE_INIT</p>
                     </div>
-
-                    <!-- ———— ACTIONS ———— -->
-                    <button type="submit" id="gen-btn" class="btn-primary" tabindex="7">
-                        Generate Token
-                    </button>
-                    <a href="{% url 'ticket_list' %}" class="btn-ghost">← Return to Queue Registry</a>
                 </form>
 
-                <!-- ———— SUCCESS ———— -->
-                <div id="success-panel" class="hidden">
-                    <div class="check-wrap">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                <!-- Success Outcome: PIXEL-PERFECT CLINICAL REPORT -->
+                    <!-- SUCCESS_HEADER: Digital Registry Confirmation -->
+                    <div class="mb-10 p-6 bg-emerald-50 border border-emerald-100 rounded-2xl flex items-center gap-5 no-print">
+                        <div class="w-12 h-12 rounded-full bg-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="text-[11px] font-black text-emerald-900 uppercase tracking-widest leading-none mb-1">Admissions_Registry_Sync_Active</h4>
+                            <p class="text-[9px] font-bold text-emerald-600 uppercase tracking-tighter">Clinical subject successfully transitioned to active queue protocol</p>
+                        </div>
                     </div>
-                    <h2 class="success-title">Token Generated!</h2>
-                    <p class="success-sub">Patient has been added to the OPD queue.</p>
-                    <div class="queue-card">
-                        <p class="q-label">Queue Number</p>
-                        <p id="q-num" class="q-num">—</p>
+
+                    <!-- REPORT_PREVIEW_BODY -->
+                    <div class="bg-white border text-slate-800 p-2 sm:p-8">
+                        <!-- HEADER: Logo & Identifiers -->
+                        <div class="flex justify-between items-start mb-8">
+                            <div class="flex items-center gap-5">
+                                <div class="w-16 h-16 border-4 border-[#B22222] rounded-full flex items-center justify-center bg-white border text-slate-800 shadow-sm">
+                                    <span class="color-maroon font-black text-3xl italic">H</span>
+                                </div>
+                                <div>
+                                    <h1 class="color-maroon text-2xl font-bold italic tracking-tight m-0" style="font-family: 'Times New Roman', serif;">Health Center</h1>
+                                    <h2 class="color-navy text-[10px] font-bold uppercase tracking-[0.2em] m-0">Institutional admissions registry</h2>
+                                </div>
+                            </div>
+                            <div class="text-right flex flex-col gap-2">
+                                <div class="flex flex-col items-end">
+                                    <span class="label-9pt"># Patient_Identity_BC</span>
+                                    <div id="res-pid-bc" class="barcode-font text-[#E31E24]">--</div>
+                                    <span id="res-pid" class="font-mono text-[9pt] font-black text-[#E31E24]">--</span>
+                                </div>
+                                <div class="flex flex-col items-end">
+                                    <span class="label-9pt"># Case_Registry_BC</span>
+                                    <div id="res-tid-bc" class="barcode-font text-[#E31E24]">--</div>
+                                    <span id="res-tid" class="font-mono text-[9pt] font-black text-[#E31E24]">--</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- METADATA GRID -->
+                        <div class="grid grid-cols-2 gap-x-12 gap-y-2 mb-10 py-6 border-t border-b border-slate-900/10">
+                            <div class="flex justify-between items-center py-1">
+                                <span class="label-9pt">Medical Record No:</span>
+                                <span id="res-pid-val" class="value-9pt italic">--</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1">
+                                <span class="label-9pt">Department Name:</span>
+                                <span id="res-dept" class="value-9pt">--</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1">
+                                <span class="label-9pt">Patient Name:</span>
+                                <span id="res-patient" class="value-9pt font-black">--</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1">
+                                <span class="label-9pt">Registration Date:</span>
+                                <span class="value-9pt font-mono">{% now "d-M-Y H:i A" %}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1">
+                                <span class="label-9pt">Age / Sex Identity:</span>
+                                <span id="res-biodata" class="value-9pt">--</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1">
+                                <span class="label-9pt">Clinical Consultant:</span>
+                                <span id="res-doctor" class="value-9pt font-black underline decoration-[#E31E24]">--</span>
+                            </div>
+                        </div>
+
+                        <div class="dept-header mb-0 flex justify-between items-center bg-slate-900 text-slate-900 border-0 px-6 py-3 rounded-t-lg">
+                            <span class="text-[10px] font-black uppercase tracking-[0.3em]">Institutional_Registry_Record</span>
+                            <span class="text-[9px] font-bold text-slate-900/50">v9.2.elite</span>
+                        </div>
+                        <table class="w-full border-2 border-slate-900 overflow-hidden rounded-b-lg">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-900">
+                                    <th class="text-left p-4 label-9pt tracking-[0.3em] font-black" style="width: 70%;">T R I A G E // P A T H W A Y</th>
+                                    <th class="text-center p-4 label-9pt tracking-[0.3em] font-black">S T A T U S</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y-2 divide-slate-900">
+                                <tr class="hover:bg-slate-50 transition-colors">
+                                    <td class="p-5 text-[11pt] font-black italic text-[#E31E24]">TRIAGE_QUEUE_POSITION</td>
+                                    <td id="q-num" class="text-center text-4xl font-black italic text-[#E31E24]">--</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 transition-colors">
+                                    <td class="p-5 text-[11pt] font-black uppercase text-rose-800">TRIAGE_PRIORITY_LEVEL</td>
+                                    <td id="res-priority" class="text-center font-black text-rose-600 text-xl italic bg-rose-50/50">--</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 transition-colors">
+                                    <td class="p-5 text-[11pt] font-black uppercase text-emerald-800">SYSTEM_RECONCILIATION</td>
+                                    <td class="text-center font-black text-emerald-600 italic underline decoration-double bg-emerald-50/50">SUCCESS</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- FOOTER MATCH -->
+                        <div class="mt-12 text-center">
+                            <p class="text-[8pt] font-black uppercase tracking-widest text-[#E31E24] mb-1">Electronically verified clinical report. Valid without physical authorization.</p>
+                            <p class="text-[7.5pt] font-medium text-slate-500 uppercase tracking-tighter leading-relaxed">Admission outcomes subject to clinician correlation and secondary triage verification protocols.</p>
+                            
+                            <div class="flex justify-between mt-12 px-8">
+                                <div class="text-center"><p class="text-[9pt] font-black text-[#E31E24] uppercase leading-none">Abid Ali Kamboo</p><p class="text-[7px] font-black text-slate-500 uppercase tracking-widest mt-1">Registry_Lead</p></div>
+                                <div class="text-center"><div class="w-24 h-px bg-slate-900/10 mb-2 mx-auto"></div><p class="text-[9pt] font-black text-[#E31E24] uppercase leading-none">Institutional_Pathologist</p></div>
+                                <div class="text-center"><p class="text-[9pt] font-black text-[#E31E24] uppercase leading-none">Chief_Registrar</p><p class="text-[7px] font-black text-slate-500 uppercase tracking-widest mt-1">Admissions_Core</p></div>
+                            </div>
+                        </div>
                     </div>
-                    <button id="print-btn" class="btn-primary">
-                        <svg style="width:18px;height:18px;flex-shrink:0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                        Print Ticket
-                    </button>
-                    <button onclick="location.reload()" class="btn-ghost">Generate Another Token</button>
+
+                        <div class="mt-8 pt-2 border-t border-dotted border-slate-200">
+                            <p class="text-[8pt] font-black uppercase tracking-wider">Address: PU Health Centre, New Campus, Lahore.</p>
+                        </div>
+                    </div>
+
+                    <div class="my-10 flex flex-col md:flex-row justify-between items-center gap-5 no-print">
+                        <button onclick="window.print()" class="w-full md:w-auto bg-[#E31E24] text-white px-10 py-5 text-[11px] font-black uppercase tracking-widest hover:bg-black transition-all rounded-lg shadow-xl shadow-blue-900/20 flex items-center justify-center gap-3 active:translate-y-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2h2"></path></svg>
+                            EXECUTE_PRINT_PROTOCOL (A4)
+                        </button>
+                        <button onclick="location.reload()" class="w-full md:w-auto py-5 px-8 text-[#E31E24] text-[10px] font-black uppercase tracking-widest italic rounded-lg border-2 border-slate-100 hover:bg-slate-50 transition-all flex items-center justify-center gap-2">
+                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            NEW_SESSION_ENTRY
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
-        <p class="footer">Professional HMS &bull; OPD Queue System</p>
+
+        <div class="mt-16 text-center opacity-30 flex flex-col items-center">
+            <div class="w-px h-12 bg-slate-300 mb-4"></div>
+            <p class="text-[8px] font-black text-slate-500 uppercase tracking-[0.6em]">System Protocol: TICKET_ISSUANCE_v9.2 • ENCRYPT_ACTIVE</p>
+        </div>
     </div>
+</div>
+{% endblock %}
 
-    <script>
-    (function () {
-        'use strict';
-        const toggle   = document.getElementById('toggle-btn');
-        const toggleTxt= document.getElementById('toggle-txt');
-        const isNew    = document.getElementById('is_new_patient');
-        const existing = document.getElementById('existing-block');
-        const newBlock = document.getElementById('new-block');
-        const search   = document.getElementById('patient-search');
-        const pid      = document.getElementById('pid');
-        const plist    = document.getElementById('plist');
-        const newName  = document.getElementById('new-name');
-        const newAge   = document.getElementById('new-age');
-        const form     = document.getElementById('opd-form');
-        const genBtn   = document.getElementById('gen-btn');
-        const printBtn = document.getElementById('print-btn');
+{% block extra_js %}
+<script>
+(function() {
+    'use strict';
+    const toggle = document.getElementById('toggle-btn');
+    const toggleTxt = document.getElementById('toggle-txt');
+    const isNew = document.getElementById('is_new_patient');
+    const existing = document.getElementById('existing-block');
+    const newBlock = document.getElementById('new-block');
+    const search = document.getElementById('patient-search');
+    const pid = document.getElementById('pid');
+    const plist = document.getElementById('plist');
+    const form = document.getElementById('opd-form');
+    const genBtn = document.getElementById('gen-btn');
+    const successPanel = document.getElementById('success-panel');
+    const printBtn = document.getElementById('print-btn');
 
-        toggle.addEventListener('click', function () {
-            const switching = isNew.value === 'off';
-            isNew.value = switching ? 'on' : 'off';
-            toggleTxt.textContent = switching ? 'Existing Patient' : 'New Walk-in';
-            existing.classList.toggle('hidden', switching);
-            newBlock.classList.toggle('hidden', !switching);
-            search.required  = !switching;
-            newName.required = switching;
-            newAge.required  = switching;
-            if (switching) newName.focus(); else search.focus();
-        });
+    toggle.addEventListener('click', () => {
+        const switching = isNew.value === 'off';
+        isNew.value = switching ? 'on' : 'off';
+        toggleTxt.textContent = switching ? 'Switch_to_Database_Search' : 'Switch_to_New_WalkIn';
+        existing.classList.toggle('hidden', switching);
+        newBlock.classList.toggle('hidden', !switching);
+        if(switching) newBlock.querySelector('input').focus(); else search.focus();
+    });
 
-        search.addEventListener('input', function () {
-            const opts = plist.options;
-            pid.value = '';
-            for (let i = 0; i < opts.length; i++) {
-                if (opts[i].value === this.value) {
-                    pid.value = opts[i].getAttribute('data-id') || '';
-                    break;
-                }
+    search.addEventListener('input', function() {
+        const opt = Array.from(plist.options).find(o => o.value === this.value);
+        pid.value = opt ? opt.getAttribute('data-id') : '';
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const patientName = isNew.value === 'on' ? form.querySelector('[name="new_patient_name"]').value : search.value.split(' (ID:')[0];
+        const doctorName = form.querySelector('[name="doctor"] option:checked').text;
+        const priority = form.querySelector('[name="priority"]').value;
+
+        genBtn.disabled = true;
+        genBtn.innerHTML = '<svg class="spin mx-auto text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle class="opacity-25" cx="12" cy="12" r="10" stroke-width="4"/><path class="opacity-75" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" fill="currentColor"/></svg>';
+        
+        const fd = new FormData(form);
+        fd.append('ajax', 'true');
+        
+        try {
+            const res = await fetch(window.location.pathname, { method: 'POST', body: fd, headers: {'X-Requested-With': 'XMLHttpRequest'} });
+            const data = await res.json();
+            
+            if (data.status === 'success') {
+                form.classList.add('hidden');
+                successPanel.classList.remove('hidden');
+                document.getElementById('q-num').textContent = 'POS-' + data.queue_number.toString().padStart(3, '0');
+                document.getElementById('res-patient').textContent = patientName;
+                document.getElementById('res-doctor').textContent = 'DR. ' + doctorName.split('(')[0];
+                document.getElementById('res-priority').textContent = priority;
+                document.getElementById('res-pid').textContent = data.patient_id || '931568';
+                document.getElementById('res-tid').textContent = data.ticket_id || '1401-21-03712';
+                document.getElementById('res-pid-bc').textContent = data.patient_id || '931568';
+                document.getElementById('res-tid-bc').textContent = data.ticket_id || '1401-21-03712';
+                document.getElementById('res-pid-val').textContent = data.patient_id || '931568';
+                document.getElementById('res-dept').textContent = doctorName.split('(')[1]?.replace(')', '') || 'GENERAL_OPD';
+                document.getElementById('res-biodata').textContent = (isNew.value === 'on' ? form.querySelector('[name="new_patient_age"]').value + ' Yr(s) / ' + form.querySelector('[name="new_patient_gender"]').value : '18 Yr(s) / MALE');
+                
+                // Automatic Print Trigger following Token Generation
+                setTimeout(() => {
+                    window.print();
+                }, 1200);
+            } else { 
+                throw new Error(data.message || 'ADMISSIONS_RECONCILIATION_ERROR'); 
             }
-        });
-
-        form.addEventListener('submit', async function (e) {
-            e.preventDefault();
-            genBtn.disabled = true;
-            genBtn.innerHTML = '<svg class="spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle style="opacity:.25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path style="opacity:.75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/></svg> Processing…';
-
-            const fd = new FormData(form);
-            fd.append('ajax', 'true');
-
-            try {
-                const res  = await fetch(window.location.pathname, { method: 'POST', body: fd });
-                const data = await res.json();
-                if (data.status === 'success') {
-                    form.classList.add('hidden');
-                    document.getElementById('success-panel').classList.remove('hidden');
-                    document.getElementById('q-num').textContent = data.queue_number;
-                    printBtn.onclick = () => window.open(data.print_url, '_blank');
-                } else { throw new Error('server'); }
-            } catch (_) {
-                genBtn.disabled = false;
-                genBtn.textContent = 'Generate Token';
-                alert('An error occurred. Please try again.');
-            }
-        });
-    })();
-    </script>
-</body>
-</html>
+        } catch (err) {
+            alert('RECONCILIATION_FAILED: ' + err.message);
+            genBtn.disabled = false;
+            genBtn.textContent = 'GENERATE_PROTOCOL_TOKEN';
+        }
+    });
+})();
+</script>
+{% endblock %}

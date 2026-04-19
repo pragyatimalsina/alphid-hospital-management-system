@@ -1,185 +1,288 @@
 {% load static %}
-<!-- HMS White Professional Sidebar -->
+<!-- HMS Biz Analyst Compact Sidebar -->
 <style>
-    .sidebar-item {
-        color: #FFFFFF;
-        text-decoration: none;
-    }
-
-    .sidebar-item:hover {
-        background-color: #004040;
-        color: #FFFFFF;
-    }
-
-    .sidebar-item.active {
-        background-color: #FFFFFF;
-        color: #000000;
-        font-weight: 800;
-        border-left: 4px solid #000000;
-    }
-
     .sidebar-fixed {
         position: fixed;
         left: 0;
         top: 0;
         bottom: 0;
-        width: 80px;
-        background-color: #002B5B;
-        border-right: 1px solid #000000;
+        width: 64px;
+        background-color: #F1F5F9;
+        /* Alphid Light Gray */
         z-index: 2000;
         display: flex;
         flex-direction: column;
         align-items: center;
         padding: 0;
         box-shadow: none !important;
+        border-right: 1px solid #E2E8F0;
+        justify-content: flex-start;
+        
+        /* Scrollable Infrastructure */
+        height: 100vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: thin !important; /* Firefox support */
+    }
+
+    /* Subtle Scrollbar Matrix for Sidebar */
+    .sidebar-fixed::-webkit-scrollbar {
+        width: 3px !important;
+        display: block !important;
+    }
+    .sidebar-fixed::-webkit-scrollbar-track {
+        background: transparent !important;
+    }
+    .sidebar-fixed::-webkit-scrollbar-thumb {
+        background: #E2E8F0 !important;
+        border-radius: 10px !important;
+    }
+    .sidebar-fixed::-webkit-scrollbar-thumb:hover {
+        background: #CBD5E1 !important;
+    }
+
+    .sidebar-item {
+        width: 100%;
+        height: 50px;
+        /* Compact height */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #1E293B;
+        /* Deep Slate */
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border-left: 3px solid transparent;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .sidebar-item:hover {
+        background-color: rgba(227, 30, 36, 0.1);
+        color: #E31E24;
+    }
+
+    .sidebar-item.active {
+        background-color: rgba(227, 30, 36, 0.1);
+        /* Subtle red highlight */
+        color: #E31E24;
+        /* Alphid Red */
+        border-left: 3px solid #E31E24;
+        /* Vertical red bar */
+        box-shadow: 0px 4px 20px rgba(239, 68, 68, 0.2);
+    }
+
+    .sidebar-logo {
+        width: 100%;
+        height: 56px;
+        background-color: #F1F5F9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        color: #E31E24;
+        text-decoration: none;
+        font-size: 0.65rem;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid #E2E8F0;
+        text-transform: uppercase;
     }
 </style>
 
-<aside class="sidebar-fixed border-r border-black">
+<aside class="sidebar-fixed">
     <div class="flex flex-col items-center w-full">
         <!-- Logo -->
-        <a href="{% url 'dashboard' %}" 
-           class="w-full h-14 bg-[#004040] flex items-center justify-center font-black text-white text-2xl border-b border-black">
-            HMS
+        <a href="{% url 'dashboard' %}" class="sidebar-logo" title="Bharatpur City Hospital">
+            <img src="https://alphid.com/branding/logo.png" alt="Alphid Logo" class="h-8 w-auto object-contain">
         </a>
 
-        <nav class="flex flex-col w-full">
+        <nav class="flex flex-col w-full mt-2 space-y-3" role="navigation" aria-label="Main Navigation">
             <!-- Dashboard -->
-            <a href="{% url 'dashboard' %}" 
-               class="w-full h-14 flex flex-col items-center justify-center border-b border-black sidebar-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
-               title="Operational Dashboard">
-                <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+            <a href="{% url 'dashboard' %}"
+                class="sidebar-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                title="Dashboard" aria-label="Navigate to Dashboard" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page" {% endif %}>
+                <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z">
+                    </path>
                 </svg>
-                <span class="text-[8px] uppercase font-black tracking-tighter">Dash</span>
+                <span class="text-[8px] uppercase font-semibold tracking-wider">Dash</span>
             </a>
 
             <!-- Patients -->
-            <a href="{% url 'patient_list' %}" 
-               class="w-full h-12 flex flex-col items-center justify-center border-b border-black sidebar-item {% if 'patient' in request.path %}active{% endif %}"
-               title="Patient Registry">
-                <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            <a href="{% url 'patient_list' %}" class="sidebar-item {% if 'patient' in request.path %}active{% endif %}"
+                title="Patients" aria-label="View Biometric Subject Registry" {% if 'patient' in request.path %}aria-current="page" {% endif %}>
+                <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                    </path>
                 </svg>
-                <span class="text-[8px] uppercase font-black tracking-tighter">Patients</span>
+                <span class="text-[8px] uppercase font-semibold tracking-wider">Patients</span>
             </a>
 
             <!-- Doctors -->
-            <a href="{% url 'doctor_list' %}" 
-               class="w-full h-12 flex flex-col items-center justify-center border-b border-black sidebar-item {% if 'doctor' in request.path %}active{% endif %}"
-               title="Medical Staff">
-                <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+            <a href="{% url 'doctor_list' %}" class="sidebar-item {% if 'doctor' in request.path %}active{% endif %}"
+                title="Doctors" aria-label="View Clinical Practitioners" {% if 'doctor' in request.path %}aria-current="page" {% endif %}>
+                <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1">
+                    </path>
                 </svg>
-                <span class="text-[8px] uppercase font-black tracking-tighter">Doctors</span>
+                <span class="text-[8px] uppercase font-semibold tracking-wider">Doctors</span>
             </a>
 
-            <!-- Appointments -->
-            <a href="{% url 'appointment_list' %}" 
-               class="w-full h-12 flex flex-col items-center justify-center border-b border-black sidebar-item {% if 'appointment' in request.path %}active{% endif %}"
-               title="Scheduling Ledger">
-                <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            <!-- Appointments Registry -->
+            <a href="{% url 'appointment_list' %}"
+                class="sidebar-item {% if 'appointment' in request.path %}active{% endif %}"
+                title="Appointments Registry" aria-label="View Appointments Ledger" {% if 'appointment' in request.path %}aria-current="page" {% endif %}>
+                <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                    </path>
                 </svg>
-                <span class="text-[8px] uppercase font-black tracking-tighter">Appts</span>
+                <span class="text-[8px] uppercase font-semibold tracking-wider">Appts</span>
             </a>
 
             <!-- Tickets -->
-            <a href="{% url 'ticket_list' %}" 
-               class="w-full h-12 flex flex-col items-center justify-center border-b border-black sidebar-item {% if 'ticket' in request.path %}active{% endif %}"
-               title="OPD Queue">
-                <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path>
+            <a href="{% url 'ticket_list' %}" class="sidebar-item {% if 'ticket' in request.path %}active{% endif %}"
+                title="Tickets" aria-label="View Admissions Triage Queue" {% if 'ticket' in request.path %}aria-current="page" {% endif %}>
+                <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z">
+                    </path>
                 </svg>
-                <span class="text-[8px] uppercase font-black tracking-tighter">Tickets</span>
+                <span class="text-[8px] uppercase font-semibold tracking-wider">Tickets</span>
             </a>
 
             <!-- Prescriptions -->
-            <a href="{% url 'prescription_list' %}" 
-               class="w-full h-12 flex flex-col items-center justify-center border-b border-black sidebar-item {% if 'prescription' in request.path %}active{% endif %}"
-               title="Clinical ℞ Pad">
-                <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            <a href="{% url 'prescription_list' %}"
+                class="sidebar-item {% if 'prescription' in request.path %}active{% endif %}" title="Prescriptions"
+                aria-label="View Clinical RX Pad Registry" {% if 'prescription' in request.path %}aria-current="page" {% endif %}>
+                <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                    </path>
                 </svg>
-                <span class="text-[8px] uppercase font-black tracking-tighter">℞ Pad</span>
+                <span class="text-[8px] uppercase font-semibold tracking-wider">℞ Pad</span>
             </a>
 
-            <!-- Lab Registry -->
-            <a href="{% url 'lab_test_list' %}" 
-               class="w-full h-12 flex flex-col items-center justify-center border-b border-black sidebar-item {% if 'lab-test' in request.path %}active{% endif %}"
-               title="Diagnostic Master">
-                <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14v1m0 3v1m0-10V7m0-4V3"></path>
-                </svg>
-                <span class="text-[8px] uppercase font-black tracking-tighter">Labs</span>
+            <!-- Lab Diagnostic Terminal -->
+            <a href="{% url 'lab_terminal' %}"
+                class="sidebar-item {% if 'lab-terminal' in request.path %}active{% endif %}" title="Lab Terminal"
+                aria-label="Launch Diagnostic Investigation Terminal" {% if 'lab-terminal' in request.path %}aria-current="page" {% endif %}>
+                <div class="relative">
+                    <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z">
+                        </path>
+                    </svg>
+                    {% if total_pending > 0 %}
+                    <span class="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+                        <span
+                            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+                    </span>
+                    {% endif %}
+                </div>
+                <span class="text-[8px] uppercase font-semibold tracking-wider">LABS</span>
             </a>
 
             <!-- Pharmacy -->
-            <a href="{% url 'medicine_list' %}" 
-               class="w-full h-12 flex flex-col items-center justify-center border-b border-black sidebar-item {% if 'medicine' in request.path and 'pos' not in request.path %}active{% endif %}"
-               title="Inventory">
-                <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+            <a href="{% url 'pharmacy_terminal' %}"
+                class="sidebar-item {% if 'pharmacy' in request.path and 'pos' not in request.path %}active{% endif %}"
+                title="Pharmacy" aria-label="View Pharmaceutical Inventory" {% if 'pharmacy' in request.path and 'pos'         not in request.path %}aria-current="page" {% endif %}>
+                <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z">
+                    </path>
                 </svg>
-                <span class="text-[8px] uppercase font-black tracking-tighter">Pharmacy</span>
+                <span class="text-[8px] uppercase font-semibold tracking-wider">Pharmacy</span>
             </a>
 
             <!-- POS -->
-            <a href="{% url 'pharmacy_pos' %}" 
-               class="w-full h-12 flex flex-col items-center justify-center border-b border-black sidebar-item {% if 'pos' in request.path %}active{% endif %}"
-               title="Sales Terminal">
-                <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            <a href="{% url 'pharmacy_pos' %}" class="sidebar-item {% if 'pos' in request.path %}active{% endif %}"
+                title="POS System" aria-label="Launch Pharmacy POS Terminal" {% if 'pos' in request.path %}aria-current="page" {% endif %}>
+                <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z">
+                    </path>
                 </svg>
-                <span class="text-[8px] uppercase font-black tracking-tighter">POS</span>
+                <span class="text-[8px] uppercase font-semibold tracking-wider">POS</span>
             </a>
 
             <!-- Billing -->
-            <a href="{% url 'billing_list' %}" 
-               class="w-full h-12 flex flex-col items-center justify-center border-b border-black sidebar-item {% if 'billing' in request.path %}active{% endif %}"
-               title="Financial Ops">
-                <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+            <a href="{% url 'billing_list' %}" class="sidebar-item {% if 'billing' in request.path %}active{% endif %}"
+                title="Billing" aria-label="View Financial Billing Records" {% if 'billing' in request.path %}aria-current="page" {% endif %}>
+                <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z">
+                    </path>
                 </svg>
-                <span class="text-[8px] uppercase font-black tracking-tighter">Bills</span>
+                <span class="text-[8px] uppercase font-semibold tracking-wider">Bills</span>
             </a>
 
             <!-- Staff Management (Superuser Only) -->
             {% if user.is_superuser %}
-            <a href="{% url 'staff_management' %}" 
-               class="w-full h-12 flex flex-col items-center justify-center border-b border-black sidebar-item {% if 'user-management' in request.path %}active{% endif %}"
-               title="Account Control">
-                <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+            <a href="{% url 'staff_management' %}"
+                class="sidebar-item {% if 'user-management' in request.path %}active{% endif %}"
+                title="Staff Management" aria-label="Navigate to Administrative Staff Portal" {% if 'user-management' in         request.path %}aria-current="page" {% endif %}>
+                <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                    </path>
                 </svg>
-                <span class="text-[8px] uppercase font-black tracking-tighter text-emerald-400">Staff MGMT</span>
+                <span class="text-[8px] uppercase font-semibold tracking-wider text-emerald-400">Staff</span>
             </a>
             {% endif %}
+
+            <!-- System Operations (Setup & Exit) -->
+            <div class="border-t border-slate-200/60 mt-8 pt-4 w-full flex flex-col items-center space-y-3">
+                {% if user.is_staff or user.is_superuser %}
+                <div class="relative group w-full">
+                    <button class="sidebar-item w-full" title="ADMIN_COMMAND_CENTER">
+                        <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                            </path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        <span class="text-[8px] uppercase font-bold tracking-wider">Setup</span>
+                    </button>
+
+                    <!-- Flyout Menu (Pop-right) -->
+                    <div
+                        class="absolute left-16 bottom-0 w-56 bg-white border border-slate-200 shadow-2xl rounded-tr-2xl rounded-br-2xl hidden group-hover:block transition-all z-[3000] overflow-hidden">
+                        <div class="px-5 py-4 bg-slate-50 border-b border-slate-100">
+                            <span
+                                class="text-[9px] font-black uppercase tracking-[0.2em] text-[#0F172A]">Admin_Command_Center</span>
+                        </div>
+                        <div class="p-2 space-y-1">
+                            <a href="{% url 'settings' %}"
+                                class="flex items-center gap-3 px-4 py-3 text-[10px] font-bold text-slate-600 hover:bg-slate-50 hover:text-[#E31E24] transition-all rounded-lg uppercase">
+                                <span class="w-1.5 h-1.5 bg-slate-400 rounded-full"></span>
+                                SYSTEM_CONFIGURATION
+                            </a>
+                            <a href="{% url 'institution_identity_manager' %}"
+                                class="flex items-center gap-3 px-4 py-3 text-[10px] font-bold text-slate-600 hover:bg-slate-50 hover:text-[#E31E24] transition-all rounded-lg uppercase">
+                                <span class="w-1.5 h-1.5 bg-[#E31E24] rounded-full"></span>
+                                HOSPITAL_PROFILE_MANAGER
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Logout -->
+                <a href="{% url 'logout' %}" class="sidebar-item" title="Logout">
+                    <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3 3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                        </path>
+                    </svg>
+                    <span class="text-[8px] uppercase font-semibold tracking-wider text-red-400">Exit</span>
+                </a>
+            </div>
         </nav>
-    </div>
-
-    <!-- Bottom Actions -->
-    <div class="mt-auto w-full">
-        <!-- Settings -->
-        <a href="{% url 'settings' %}" 
-           class="w-full h-12 flex flex-col items-center justify-center border-t border-black sidebar-item {% if 'settings' in request.path %}active{% endif %}"
-           title="System Config">
-            <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-            </svg>
-            <span class="text-[8px] uppercase font-black tracking-tighter">Setup</span>
-        </a>
-
-        <!-- Logout -->
-        <a href="{% url 'logout' %}" 
-           class="w-full h-12 flex flex-col items-center justify-center border-t border-black sidebar-item"
-           title="Exit System">
-            <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
-            </svg>
-            <span class="text-[8px] uppercase font-black tracking-tighter">Exit</span>
-        </a>
     </div>
 </aside>

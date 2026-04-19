@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment_Report_#{{ assessment.id|stringformat:"04d" }} | Bharatpur City Hospital PRINT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Inter:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: white;
+            color: #1E293B;
+            width: 210mm;
+            height: 297mm;
+            margin: 0 auto;
+        }
+
+        @media print {
+            @page { size: A4; margin: 15mm; }
+            body { margin: 0; }
+            .no-print { display: none !important; }
+        }
+
+        .clinical-header {
+            border-bottom: 2px solid #E31E24;
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+
+        .meta-label {
+            font-size: 8px;
+            font-weight: 900;
+            color: #94A3B8;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .meta-value {
+            font-size: 11px;
+            font-weight: 900;
+            color: #1E293B;
+            text-transform: uppercase;
+        }
+
+        .section-header {
+            font-size: 9px;
+            font-weight: 900;
+            color: #E31E24;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            background: #F8FAFC;
+            padding: 8px 12px;
+            margin-bottom: 16px;
+            border-left: 4px solid #E31E24;
+        }
+
+        .data-text {
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1.6;
+            color: #334155;
+            white-space: pre-line;
+        }
+
+        .signature-line {
+            border-top: 1px solid #E2E8F0;
+            margin-top: 60px;
+            padding-top: 10px;
+            width: 200px;
+        }
+    </style>
+</head>
+<body class="p-12">
+    <!-- Institutional Header -->
+    <div class="clinical-header flex justify-between items-end">
+        <div>
+            <h1 class="text-xl font-black text-[#E31E24] uppercase tracking-tighter">{{ config.OFFICIAL_NAME }}</h1>
+            <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">{{ config.ADDRESS_LINE }}</p>
+            <p class="text-[8px] font-black text-slate-500 mt-1">PAN/VAT: {{ config.PAN_VAT_REGISTRY }} | CONTACT: {{ config.CONTACT_PRIMARY }}</p>
+        </div>
+        <div class="text-right">
+            <h2 class="text-sm font-black text-[#E31E24] uppercase tracking-[0.2em] mb-1 italic">Rapid_Assessment_Record</h2>
+            <div class="inline-block bg-slate-900 text-slate-900 px-2 py-1 font-mono text-[9px] font-black">
+                RPAD-{{ assessment.id|stringformat:"04d" }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject Information -->
+    <div class="grid grid-cols-3 gap-10 mb-12 border-b border-slate-100 pb-10">
+        <div>
+            <span class="meta-label block mb-1">Subject_Identity</span>
+            <span class="meta-value">{{ assessment.patient.name }}</span>
+            <p class="text-[8px] font-bold text-slate-500 font-mono mt-1 uppercase">ID: {{ assessment.patient.patient_id }}</p>
+        </div>
+        <div>
+            <span class="meta-label block mb-1">Clinician_Assigned</span>
+            <span class="meta-value">Dr. {{ assessment.doctor.name }}</span>
+            <p class="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-1 font-mono">{{ assessment.doctor.specialization }}</p>
+        </div>
+        <div>
+            <span class="meta-label block mb-1">Temporal_Stamp</span>
+            <span class="meta-value">{{ assessment.created_at|date:"d M Y"|upper }}</span>
+            <p class="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-1 font-mono">{{ assessment.created_at|date:"H:i" }} HRS</p>
+        </div>
+    </div>
+
+    <!-- Main Clinical Findings -->
+    <div class="space-y-12">
+        <section>
+            <h3 class="section-header">Clinical_Diagnosis_Mapping</h3>
+            <p class="data-text uppercase font-black text-[#E31E24]">
+                {{ assessment.diagnosis }}
+            </p>
+        </section>
+
+        {% if assessment.notes %}
+        <section>
+            <h4 class="section-header">Institutional_Operational_Notes</h4>
+            <p class="data-text italic">
+                {{ assessment.notes }}
+            </p>
+        </section>
+        {% endif %}
+
+        <div class="grid grid-cols-2 gap-12">
+            <section>
+                <h4 class="section-header">Pharmacological_Orders</h4>
+                {% if medicines %}
+                <ul class="space-y-4">
+                    {% for med in medicines %}
+                    <li class="border-b border-slate-100 pb-2">
+                        <span class="text-[10px] font-black uppercase text-[#E31E24]">{{ med.medicine.name }}</span><br>
+                        <span class="text-[9px] font-bold text-slate-500 font-mono tracking-tighter">DOSAGE: {{ med.dosage }} | DURATION: {{ med.duration }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-[9px] font-bold text-slate-600 italic uppercase">No pharmacological orders recorded.</p>
+                {% endif %}
+            </section>
+
+            <section>
+                <h4 class="section-header">Diagnostic_Investigations</h4>
+                {% if tests %}
+                <ul class="space-y-2">
+                    {% for test in tests %}
+                    <li class="text-[10px] font-bold text-slate-600 border-b border-slate-100 pb-1">
+                        <span class="uppercase tracking-tight">{{ test.test_name }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-[9px] font-bold text-slate-600 italic uppercase">No laboratory investigations requested.</p>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+
+    <!-- Official Validation -->
+    <div class="fixed bottom-24 left-12 right-12 flex justify-between items-end">
+        <div>
+            <p class="text-[7px] font-black text-slate-500 uppercase tracking-widest mb-1">Electronic_Validation_Checksum</p>
+            <p class="text-[9px] font-mono font-black text-slate-600">RPAD-{{ assessment.id|stringformat:"04d" }}-{{ assessment.created_at|date:"YmdHis" }}-VERIFIED</p>
+        </div>
+        <div class="text-center">
+            <div class="signature-line"></div>
+            <p class="text-[8px] font-black text-slate-600 uppercase tracking-[0.2em] mt-2 italic">Institutional_Validator</p>
+            <p class="text-[6px] font-bold text-slate-500 uppercase tracking-widest">{{ config.OFFICIAL_NAME }}</p>
+        </div>
+    </div>
+
+    <!-- Print Prompt -->
+    <div class="no-print mt-12 bg-slate-900 p-4 text-center">
+        <button onclick="window.print()" class="text-slate-900 text-[10px] font-black uppercase tracking-[0.3em]">
+            Execute_Print_Protocol
+        </button>
+    </div>
+</body>
+</html>

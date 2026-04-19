@@ -1,0 +1,223 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}INSTITUTIONAL_IDENTITY_MANAGER | Bharatpur City Hospital{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary-accent: #3b82f6;
+        --glass-bg: rgba(255, 255, 255, 0.03);
+        --glass-border: rgba(255, 255, 255, 0.1);
+        --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    .glass-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--glass-shadow);
+        border-radius: 24px;
+    }
+
+    .tally-input-group {
+        position: relative;
+        margin-bottom: 2rem;
+    }
+
+    .tally-label {
+        font-size: 10px;
+        font-weight: 800;
+        color: rgba(255, 255, 255, 0.4);
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        margin-bottom: 0.75rem;
+        display: block;
+    }
+
+    .preview-a4-header {
+        background: white;
+        color: #1a202c;
+        width: 100%;
+        min-height: 200px;
+        padding: 40px;
+        border-radius: 4px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        position: relative;
+    }
+
+    .elite-button {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        border: 1px solid rgba(255,255,255,0.1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .elite-button:hover {
+        transform: translateY(-2px);
+        border-color: var(--primary-accent);
+        box-shadow: 0 10px 20px -10px var(--primary-accent);
+    }
+
+    /* Print Preview Typography */
+    .color-maroon { color: #B22222; }
+    .color-navy { color: #1E3A8A; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#050b15] p-6 lg:p-12 text-slate-700">
+    <!-- Navigation Protocol -->
+    <div class="max-w-7xl mx-auto flex justify-between items-center mb-12">
+        <div class="flex items-center gap-6">
+            <a href="{% url 'settings' %}" class="w-10 h-10 flex items-center justify-center rounded-full glass-card hover:bg-white border text-slate-800/10 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            </a>
+            <div>
+                <h1 class="text-3xl font-black tracking-tighter uppercase italic">Institutional_Identity</h1>
+                <p class="text-[9px] font-black tracking-[0.4em] text-slate-500 uppercase mt-1">Status: Operational // Branding_Sync_Active</p>
+            </div>
+        </div>
+        <button form="identity-form" type="submit" class="elite-button px-10 py-4 rounded-full text-[11px] font-black tracking-[0.2em] uppercase">
+            Synchronize_Entity
+        </button>
+    </div>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-12 gap-12">
+        <!-- Input Terminal: Glassmorphism / Tally Style -->
+        <div class="col-span-12 xl:col-span-6 space-y-8">
+            <div class="glass-card p-10 lg:p-14">
+                <h3 class="text-[11px] font-black uppercase tracking-[0.3em] mb-12 text-[#E31E24]">01. Entity_Identity_Registry</h3>
+                
+                <form id="identity-form" method="POST" enctype="multipart/form-data" class="space-y-10">
+                    {% csrf_token %}
+                    
+                    <div class="tally-input-group">
+                        <span class="tally-label">Official_Institution_Name</span>
+                        {{ form.OFFICIAL_NAME }}
+                    </div>
+
+                    <div class="tally-input-group">
+                        <span class="tally-label">Affiliation_Subtext_Journal</span>
+                        {{ form.AFFILIATION_TEXT }}
+                    </div>
+
+                    <div class="tally-input-group">
+                        <span class="tally-label">Global_Address_Line</span>
+                        {{ form.ADDRESS_LINE }}
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12">
+                        <div class="tally-input-group">
+                            <span class="tally-label">Audit_PAN_VAT_ID</span>
+                            {{ form.PAN_VAT_REGISTRY }}
+                        </div>
+                        <div class="tally-input-group">
+                            <span class="tally-label">Primary_Contact_Phone</span>
+                            {{ form.CONTACT_PRIMARY }}
+                        </div>
+                    </div>
+
+                    <div class="tally-input-group">
+                        <span class="tally-label">Institutional_Email_Gateway</span>
+                        {{ form.INSTITUTIONAL_EMAIL }}
+                    </div>
+
+                    <div class="tally-input-group">
+                        <span class="tally-label">Entity_Brand_Mark (Logo)</span>
+                        {{ form.BRAND_MARK_UPLOAD }}
+                        {% if config.BRAND_MARK_UPLOAD %}
+                            <p class="text-[9px] text-slate-500 mt-4 uppercase tracking-widest italic">Encrypted_Payload: {{ config.BRAND_MARK_UPLOAD.name }}</p>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Live Preview Terminal -->
+        <div class="col-span-12 xl:col-span-6">
+            <div class="sticky top-12 space-y-8">
+                <div class="glass-card p-10">
+                    <div class="flex items-center justify-between mb-10">
+                        <h3 class="text-[11px] font-black uppercase tracking-[0.3em] text-emerald-400">02. Live_Branding_Simulation</h3>
+                        <span class="px-3 py-1 bg-emerald-500/10 text-emerald-500 text-[8px] font-black rounded-full uppercase">Realtime_Feed</span>
+                    </div>
+
+                    <div class="preview-a4-header" id="a4-preview">
+                        <!-- Clinical Header Projection -->
+                        <div class="flex justify-between items-start border-b-2 border-slate-900 pb-8">
+                            <div class="flex items-center gap-6">
+                                <div class="w-20 h-20 bg-slate-50 border-4 border-slate-900 rounded-full flex items-center justify-center overflow-hidden p-1">
+                                    {% if config.BRAND_MARK_UPLOAD %}
+                                        <img id="prev-logo" src="{{ config.BRAND_MARK_UPLOAD.url }}" class="w-full h-full object-contain">
+                                    {% else %}
+                                        <span id="prev-h" class="text-4xl font-black color-maroon italic">H</span>
+                                    {% endif %}
+                                </div>
+                                <div class="space-y-1">
+                                    <h1 id="prev-name" class="color-maroon text-2xl font-bold tracking-tight italic m-0" style="font-family: 'Times New Roman', serif;">{{ config.OFFICIAL_NAME|upper }}</h1>
+                                    <h2 id="prev-affil" class="color-navy text-xs font-bold uppercase tracking-wider m-0">{{ config.AFFILIATION_TEXT }}</h2>
+                                    <p class="text-[9px] font-black uppercase tracking-widest mt-1">PAN/VAT: <span id="prev-pan">{{ config.PAN_VAT_REGISTRY }}</span></p>
+                                </div>
+                            </div>
+                            <div class="text-right flex flex-col items-end">
+                                <span class="bg-black text-slate-900 px-3 py-1 text-[8px] font-black uppercase">Sample_Ticket_v1</span>
+                                <div class="mt-2 w-32 h-6 bg-slate-100 flex items-center justify-center font-mono text-[8px] tracking-widest">|||||||||||||||||||</div>
+                            </div>
+                        </div>
+
+                        <!-- Footer/Address Row -->
+                        <div class="mt-8 text-center space-y-1">
+                            <p class="text-[8.5pt] font-black uppercase tracking-widest">ADR: <span id="prev-addr">{{ config.ADDRESS_LINE }}</span></p>
+                            <p class="text-[8.5pt] font-black uppercase tracking-widest">PH: <span id="prev-phone">{{ config.CONTACT_PRIMARY }}</span> | EM: <span id="prev-email">{{ config.INSTITUTIONAL_EMAIL }}</span></p>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 p-6 bg-white border text-slate-800/5 border border-white/5 rounded-2xl">
+                        <p class="text-[9px] text-slate-500 font-bold leading-relaxed uppercase tracking-widest">
+                            Infrastructure Notice: Changes applied to the Entity Identity Registry will propagate immediately to all Laboratory Reports, OPD Clinical Records, and Unified Billing Invoices.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Elite Tally Sync Engine
+    const fieldMap = {
+        'id_OFFICIAL_NAME': 'prev-name',
+        'id_AFFILIATION_TEXT': 'prev-affil',
+        'id_ADDRESS_LINE': 'prev-addr',
+        'id_PAN_VAT_REGISTRY': 'prev-pan',
+        'id_CONTACT_PRIMARY': 'prev-phone',
+        'id_INSTITUTIONAL_EMAIL': 'prev-email'
+    };
+
+    Object.entries(fieldMap).forEach(([inputId, targetId]) => {
+        const input = document.getElementById(inputId);
+        const target = document.getElementById(targetId);
+        
+        if (input && target) {
+            input.addEventListener('input', (e) => {
+                let value = e.target.value;
+                if (inputId === 'id_OFFICIAL_NAME') value = value.toUpperCase();
+                target.textContent = value;
+            });
+        }
+    });
+
+    // Logo Dynamic Injector
+    document.getElementById('id_BRAND_MARK_UPLOAD').addEventListener('change', function(e) {
+        if (e.target.files && e.target.files[0]) {
+            const reader = new FileReader();
+            reader.onload = (ex) => {
+                const logoContainer = document.querySelector('.w-20.h-20');
+                logoContainer.innerHTML = `<img src="${ex.target.result}" class="w-full h-full object-contain">`;
+            };
+            reader.readAsDataURL(e.target.files[0]);
+        }
+    });
+</script>
+{% endblock %}

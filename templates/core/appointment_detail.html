@@ -1,0 +1,174 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Slot_Operational_Terminal: #{{ appointment.id|stringformat:"05d" }} | Bharatpur City Hospital{% endblock %}
+
+{% block extra_css %}
+<style>
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(226, 232, 240, 0.5);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+    }
+
+    .detail-label {
+        font-size: 9px;
+        font-weight: 800;
+        color: #94A3B8;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        margin-bottom: 4px;
+        display: block;
+    }
+
+    .detail-value {
+        font-size: 16px;
+        font-weight: 900;
+        color: #1E293B;
+        text-transform: uppercase;
+    }
+
+    .history-card {
+        border-left: 2px solid #F1F5F9;
+        padding-left: 1.5rem;
+        position: relative;
+    }
+    .history-card::before {
+        content: '';
+        position: absolute;
+        left: -5px;
+        top: 0;
+        width: 9px;
+        height: 9px;
+        background: #CBD5E1;
+        border-radius: 50%;
+    }
+
+    .action-btn {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -10px rgba(0, 33, 71, 0.5);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bg-slate-50 min-h-screen p-8 fade-in">
+    <!-- Header Navigation -->
+    <div class="max-w-6xl mx-auto mb-8 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <a href="{% url 'appointment_list' %}" class="w-10 h-10 flex items-center justify-center bg-white border text-slate-800 text-slate-500 hover:text-slate-900 transition-colors shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </a>
+            <div>
+                <h2 class="text-xs font-black text-slate-500 uppercase tracking-[0.3em]">Operational_Terminal // Slot_Ref_{{ appointment.id|stringformat:"05d" }}</h2>
+                <h1 class="text-xl font-black text-[#E31E24] uppercase tracking-tight">Appointment_Profile_Protocol</h1>
+            </div>
+        </div>
+
+        <div class="flex gap-3">
+            {% if appointment.status == 'Scheduled' %}
+            <form action="{% url 'appointment_checkin' appointment.pk %}" method="POST">
+                {% csrf_token %}
+                <button type="submit" class="action-btn bg-[#E31E24] text-white px-8 py-3 text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-blue-900/20">
+                    START_CONSULTATION
+                </button>
+            </form>
+            {% elif appointment.status == 'Completed' %}
+            <a href="{% url 'billing_form' %}" class="action-btn bg-emerald-600 text-white px-8 py-3 text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-emerald-900/20">
+                PROCEED_TO_BILLING
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="max-w-6xl mx-auto grid grid-cols-12 gap-8">
+        
+        <!-- Left: Appointment Logistics -->
+        <div class="col-span-12 lg:col-span-8 space-y-8">
+            <div class="glass-card p-10 relative overflow-hidden">
+                <!-- Branding Accent -->
+                <div class="absolute top-0 right-0 w-32 h-32 bg-[#E31E24]/5 rounded-bl-[100px]"></div>
+                
+                <div class="grid grid-cols-2 gap-12">
+                    <div>
+                        <span class="detail-label">Subject_Identity</span>
+                        <div class="flex items-center gap-4 mt-2">
+                            <div class="w-12 h-12 bg-slate-100 border border-slate-200 flex items-center justify-center font-black text-slate-500">
+                                {{ appointment.patient_name|slice:":2"|upper }}
+                            </div>
+                            <div>
+                                <h3 class="detail-value">{{ appointment.patient_name|default:"WALK_IN_SUBJECT" }}</h3>
+                                {% if appointment.patient %}
+                                <p class="text-[10px] font-bold text-[#E31E24] uppercase tracking-widest mt-1">Registry: {{ appointment.patient.patient_id }}</p>
+                                {% else %}
+                                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-1 italic">Unregistered_Walk_In</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="detail-label">Clinician_Assigned</span>
+                        <h3 class="detail-value mt-2">Dr. {{ appointment.doctor.name }}</h3>
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-1">{{ appointment.doctor.specialization }}</p>
+                    </div>
+
+                    <div class="pt-8 border-t border-slate-100">
+                        <span class="detail-label">Temporal_Stamp</span>
+                        <h3 class="detail-value mt-1">{{ appointment.date|date:"d M Y"|upper }}</h3>
+                        <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mt-1">{{ appointment.time_slot }}</p>
+                    </div>
+
+                    <div class="pt-8 border-t border-slate-100">
+                        <span class="detail-label">Current_Operational_Status</span>
+                        <div class="mt-2 text-sm font-black {% if appointment.status == 'Scheduled' %}text-[#E31E24]{% elif appointment.status == 'Completed' %}text-emerald-600{% else %}text-rose-500{% endif %} uppercase tracking-widest">
+                            {{ appointment.status }}_PROTOCOL
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Operational Notes (Mocked) -->
+            <div class="bg-white border text-slate-800 p-8">
+                <h4 class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-6 border-b border-slate-100 pb-4">Internal_Observations</h4>
+                <p class="text-xs font-bold text-slate-500 leading-relaxed italic border-l-4 border-slate-200 pl-4 py-2">
+                    Subject confirmed via remote booking protocol. No pre-clinical observations recorded by triage. Ready for specialist reconciliation.
+                </p>
+            </div>
+        </div>
+
+        <!-- Right: Quick History Sidebar -->
+        <div class="col-span-12 lg:col-span-4 space-y-6">
+            <div class="bg-[#1A202C] p-8 text-white">
+                <h4 class="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em] mb-8 border-b border-white/10 pb-4">Quick_History_Registry</h4>
+                
+                <div class="space-y-8">
+                    {% for interaction in history %}
+                    <div class="history-card border-white/5">
+                        <span class="text-[8px] font-black text-[#E31E24] uppercase tracking-widest">{{ interaction.created_at|date:"d M Y" }}</span>
+                        <p class="text-[11px] font-bold text-slate-900 uppercase mt-1">Ticket #{{ interaction.ticket_id }}</p>
+                        <p class="text-[9px] text-slate-500 font-bold uppercase tracking-tight">Clinician: Dr. {{ interaction.doctor.name }}</p>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-12 opacity-30 grayscale italic">
+                        <p class="text-[9px] font-black uppercase tracking-widest">No previous clinical history detected.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-12 p-4 bg-white border text-slate-800/5 border border-white/10 text-[8px] font-bold text-slate-500 italic leading-tight">
+                    Protocol: Displaying last 3 institutional interactions for specialist context.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

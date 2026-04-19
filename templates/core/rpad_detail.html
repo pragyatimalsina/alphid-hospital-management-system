@@ -1,0 +1,192 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Assessment_Report_#{{ assessment.id|stringformat:"04d" }} | RPAD CORE{% endblock %}
+
+{% block extra_css %}
+<style>
+    .report-container { animation: fadeIn 0.4s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+    .glass-report {
+        background: white;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 10px 40px -10px rgba(0, 33, 71, 0.05);
+    }
+
+    .report-header {
+        border-bottom: 4px solid #E31E24;
+    }
+
+    .meta-label {
+        font-size: 9px;
+        font-weight: 900;
+        color: #94A3B8;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        margin-bottom: 4px;
+        display: block;
+    }
+
+    .meta-value {
+        font-size: 14px;
+        font-weight: 900;
+        color: #1E293B;
+        text-transform: uppercase;
+    }
+
+    .section-title {
+        font-size: 10px;
+        font-weight: 900;
+        color: #E31E24;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        border-bottom: 1px solid #F1F5F9;
+        padding-bottom: 8px;
+        margin-bottom: 16px;
+    }
+
+    .clinical-note {
+        font-size: 12px;
+        line-height: 1.6;
+        color: #475569;
+        white-space: pre-line;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="p-8 report-container max-w-5xl mx-auto">
+    <!-- Breadcrumbs -->
+    <div class="mb-6 flex items-center gap-2 text-[9px] font-black text-slate-500 uppercase tracking-widest no-print">
+        <a href="{% url 'rpad_ledger' %}" class="hover:text-[#E31E24]">Registry_Ledger_Archive</a>
+        <span>/</span>
+        <span class="text-slate-900 underline">Assessment_Report_#{{ assessment.id|stringformat:"04d" }}</span>
+    </div>
+
+    <!-- Main Report Card -->
+    <div class="glass-report overflow-hidden">
+        <!-- Persistent Header -->
+        <div class="report-header p-8 bg-slate-50 flex justify-between items-start">
+            <div>
+                <span class="text-[#E31E24] font-black text-[9px] uppercase tracking-[0.3em]">Institutional_Clinical_Registry</span>
+                <h1 class="text-2xl font-black text-[#E31E24] uppercase tracking-tighter mt-1">Rapid_Assessment_Record</h1>
+                <div class="mt-4 inline-block bg-[#E31E24] text-white px-3 py-1 font-mono text-[10px] font-black">
+                    REF_ID: RPAD-{{ assessment.id|stringformat:"04d" }}
+                </div>
+            </div>
+            
+            <div class="flex gap-2 no-print">
+                <a href="{% url 'rpad_print' assessment.pk %}" target="_blank" class="bg-slate-900 text-slate-900 px-6 py-2 text-[9px] font-black uppercase tracking-widest hover:bg-black transition-all">
+                    Generate_Print_A4
+                </a>
+                {% if user.is_staff or user.is_superuser %}
+                <a href="{% url 'rpad_edit' assessment.pk %}" class="bg-white border text-slate-800 text-[#E31E24] px-6 py-2 text-[9px] font-black uppercase tracking-widest hover:bg-slate-50 transition-all">
+                    Edit_Protocol
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="p-10 grid grid-cols-12 gap-10">
+            <!-- Metadata Sidebar -->
+            <div class="col-span-12 lg:col-span-4 space-y-8">
+                <div>
+                    <span class="meta-label">Subject_Identity</span>
+                    <a href="{% url 'patient_detail' assessment.patient.pk %}" class="meta-value block hover:underline">{{ assessment.patient.name }}</a>
+                    <p class="text-[9px] font-bold text-slate-500 font-mono tracking-tighter mt-1 uppercase">Registry: {{ assessment.patient.patient_id }}</p>
+                </div>
+
+                <div>
+                    <span class="meta-label">Clinician_Assigned</span>
+                    <span class="meta-value">Dr. {{ assessment.doctor.name }}</span>
+                    <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">{{ assessment.doctor.specialization }}</p>
+                </div>
+
+                <div>
+                    <span class="meta-label">Temporal_Stamp</span>
+                    <span class="meta-value">{{ assessment.created_at|date:"d M Y"|upper }}</span>
+                    <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest mt-1">{{ assessment.created_at|date:"H:i" }} HRS</p>
+                </div>
+            </div>
+
+            <!-- Main Assessment Content -->
+            <div class="col-span-12 lg:col-span-8 space-y-12">
+                <!-- Diagnosis -->
+                <section>
+                    <h3 class="section-title">Clinical_Diagnosis_Mapping</h3>
+                    <div class="bg-[#E31E24]/10 border-l-4 border-[#E31E24] p-6">
+                        <p class="text-sm font-black text-[#E31E24] uppercase leading-relaxed">
+                            {{ assessment.diagnosis }}
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Notes -->
+                {% if assessment.notes %}
+                <section>
+                    <h3 class="section-title">Institutional_Operational_Notes</h3>
+                    <p class="clinical-note">
+                        {{ assessment.notes }}
+                    </p>
+                </section>
+                {% endif %}
+
+                <!-- Prescribed Items Summary -->
+                <div class="grid grid-cols-2 gap-8 pt-8 border-t border-slate-100">
+                    <div>
+                        <h4 class="text-[8px] font-black text-slate-500 uppercase tracking-[0.2em] mb-4">Medication_Orders</h4>
+                        {% if medicines %}
+                        <ul class="space-y-2">
+                            {% for med in medicines %}
+                            <li class="text-[10px] font-bold text-slate-600 flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 bg-[#E31E24] rounded-full"></span>
+                                <span class="uppercase tracking-tight">{{ med.medicine.name }}</span>
+                                <span class="text-slate-600 font-mono italic">[{{ med.dosage }}]</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p class="text-[9px] font-bold text-slate-600 italic uppercase">No pharmacological orders recorded.</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <h4 class="text-[8px] font-black text-slate-500 uppercase tracking-[0.2em] mb-4">Diagnostic_Investigations</h4>
+                        {% if tests %}
+                        <ul class="space-y-2">
+                            {% for test in tests %}
+                            <li class="text-[10px] font-bold text-slate-600 flex items-center gap-2">
+                                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+                                <span class="uppercase tracking-tight">{{ test.test_name }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p class="text-[9px] font-bold text-slate-600 italic uppercase">No laboratory investigations requested.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Protocol -->
+        <div class="p-8 bg-slate-50 border-t border-slate-200">
+            <div class="flex items-center justify-between opacity-50 grayscale transition-all hover:opacity-100 hover:grayscale-0">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-slate-200 rounded flex items-center justify-center font-black text-slate-500 text-xs">
+                        BR
+                    </div>
+                    <div>
+                        <p class="text-[8px] font-black uppercase text-slate-500 tracking-widest">Assessment_Validated_By</p>
+                        <p class="text-[10px] font-black text-[#E31E24] uppercase italic">System_Archive_Service</p>
+                    </div>
+                </div>
+                <div class="text-[10px] font-mono font-black text-slate-500">
+                    CHECKSUM: RP-{{ assessment.id|stringformat:"04d" }}-{{ assessment.created_at|date:"Ymd" }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,225 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Hospital Profile Hub | ADMIN_COMMAND_CENTER{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --glass-bg: rgba(255, 255, 255, 0.95);
+        --accent: #1e3a8a;
+    }
+
+    .profile-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .profile-card:hover {
+        box-shadow: 0 10px 30px -10px rgba(0,0,0,0.05);
+        border-color: #cbd5e1;
+    }
+
+    .card-label {
+        font-size: 10px;
+        font-weight: 800;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .elite-input {
+        width: 100%;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #1e293b;
+        transition: all 0.2s;
+    }
+
+    .elite-input:focus {
+        background: white;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.05);
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .preview-canvas {
+        background: #f1f5f9;
+        border: 2px dashed #e2e8f0;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white min-h-screen p-8 lg:p-12">
+    <!-- Header Terminal -->
+    <div class="max-w-6xl mx-auto flex justify-between items-end mb-12">
+        <div>
+            <h2 class="text-2xl font-black text-[#0f172a] tracking-tight uppercase italic underline decoration-blue-500 decoration-4 underline-offset-8">Admin_Command_Center</h2>
+            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.4em] mt-4">Security Protocol: INSTITUTIONAL_IDENTITY_LOCKDOWN</p>
+        </div>
+        <button form="profile-form" class="bg-[#0f172a] text-slate-900 px-8 py-3 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-xl shadow-slate-200">
+            Commit_Global_Changes
+        </button>
+    </div>
+
+    <form id="profile-form" method="POST" enctype="multipart/form-data" class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+        {% csrf_token %}
+        
+        <!-- CARD 1: BASIC IDENTITY -->
+        <div class="profile-card p-8">
+            <div class="section-header">
+                <div class="w-8 h-8 bg-[#E31E24]/10 text-[#E31E24] flex items-center justify-center rounded-lg font-black text-xs">01</div>
+                <div>
+                    <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Basic_Identity</h3>
+                    <p class="text-[9px] text-slate-500 font-bold">CORE_BRANDING_METADATA</p>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <span class="card-label">Official_Institution_Name</span>
+                    {{ form.OFFICIAL_NAME }}
+                </div>
+                <div>
+                    <span class="card-label">Affiliation_Subtext</span>
+                    {{ form.AFFILIATION_TEXT }}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <span class="card-label">Logo_Upload</span>
+                        {{ form.BRAND_MARK_UPLOAD }}
+                    </div>
+                    <div class="preview-canvas h-24">
+                        {% if config.BRAND_MARK_UPLOAD %}
+                            <img src="{{ config.BRAND_MARK_UPLOAD.url }}" class="h-16 object-contain">
+                        {% else %}
+                            <span class="text-3xl font-black text-slate-700">H</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARD 2: LEGAL & AUDIT -->
+        <div class="profile-card p-8">
+            <div class="section-header">
+                <div class="w-8 h-8 bg-emerald-50 text-emerald-600 flex items-center justify-center rounded-lg font-black text-xs">02</div>
+                <div>
+                    <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Legal_Audit_Protocol</h3>
+                    <p class="text-[9px] text-slate-500 font-bold">TAX_REGISTRY_COMPLIANCE</p>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <span class="card-label">Full_Address_Line</span>
+                    {{ form.ADDRESS_LINE }}
+                </div>
+                <div>
+                    <span class="card-label">PAN_VAT_REGISTRY_ID (9 DIGITS)</span>
+                    {{ form.PAN_VAT_REGISTRY }}
+                </div>
+                <div class="p-4 bg-slate-50 rounded-lg border border-slate-100">
+                    <p class="text-[9px] font-bold text-slate-500 uppercase tracking-wider leading-relaxed">
+                        Notice: The PAN/VAT registry is injected into all clinical receipts and financial ledgers automatically.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARD 3: CLINICAL AUTHORIZATION -->
+        <div class="profile-card p-8 col-span-1 md:col-span-2">
+            <div class="section-header">
+                <div class="w-8 h-8 bg-rose-50 text-rose-600 flex items-center justify-center rounded-lg font-black text-xs">03</div>
+                <div>
+                    <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider">Clinical_Authorization</h3>
+                    <p class="text-[9px] text-slate-500 font-bold">DIGITAL_SIGNATURE_REPOSITORY</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="space-y-6">
+                    <div>
+                        <span class="card-label">Primary_Phone</span>
+                        {{ form.CONTACT_PRIMARY }}
+                    </div>
+                    <div>
+                        <span class="card-label">Official_Email</span>
+                        {{ form.INSTITUTIONAL_EMAIL }}
+                    </div>
+                </div>
+                
+                <div class="space-y-4">
+                    <span class="card-label">Medical_Director_Digital_Signature</span>
+                    {{ form.MEDICAL_DIRECTOR_SIGNATURE }}
+                    <p class="text-[9px] text-slate-500 italic font-bold">Requires PNG format for transparency over clinical tickets.</p>
+                </div>
+
+                <div class="preview-canvas h-32 bg-white border text-slate-800 border-slate-100">
+                    {% if config.MEDICAL_DIRECTOR_SIGNATURE %}
+                        <img src="{{ config.MEDICAL_DIRECTOR_SIGNATURE.url }}" class="h-24 object-contain grayscale">
+                    {% else %}
+                        <div class="text-center opacity-20">
+                            <svg class="w-8 h-8 mx-auto mb-2 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                            <span class="text-[8px] font-black uppercase">Signature_Void</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="mt-16 text-center opacity-30 flex flex-col items-center max-w-6xl mx-auto">
+        <div class="w-px h-12 bg-slate-300 mb-4"></div>
+        <p class="text-[8px] font-black text-slate-500 uppercase tracking-[0.6em]">System Protocol: ADMIN_COMMAND_v9.2 • ENCRYPT_ACTIVE</p>
+    </div>
+</div>
+
+<script>
+    // Custom widget class injection
+    document.querySelectorAll('input, select, textarea').forEach(el => {
+        if (!el.classList.contains('elite-input')) {
+            el.classList.add('elite-input');
+        }
+    });
+
+    // File Preview Logic
+    function handleFileSelect(event, previewId) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const previewCanvas = event.target.closest('.space-y-6, .space-y-4').nextElementSibling;
+                if (previewCanvas && previewCanvas.classList.contains('preview-canvas')) {
+                    previewCanvas.innerHTML = `<img src="${e.target.result}" class="h-16 object-contain">`;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+    
+    document.querySelector('input[type="file"]').addEventListener('change', handleFileSelect);
+</script>
+{% endblock %}

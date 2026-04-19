@@ -1,0 +1,155 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="p-6">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight uppercase italic">EMERGENCY_ADMISSION_TRIAGE</h1>
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-1">High-Priority Subject Intake & Stabilization Gateway</p>
+        </div>
+        <div class="flex gap-3">
+            <span class="px-4 py-2 bg-rose-500 text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-xl flex items-center gap-2 animate-pulse">
+                <span class="w-2 h-2 bg-white rounded-full"></span>
+                LIVE_TRIAGE_ACTIVE
+            </span>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-12 gap-6">
+        <!-- Admission Form (Left 7) -->
+        <div class="col-span-12 lg:col-span-8">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border-2 border-slate-100">
+                <h3 class="text-[11px] font-black text-[#E31E24] uppercase tracking-[0.2em] border-b border-slate-100 pb-4 mb-6 italic">Rapid_Intake_Protocol</h3>
+                
+                <form id="triageForm" onsubmit="handleTriageSubmit(event)" class="space-y-6">
+                    {% csrf_token %}
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2 italic">Subject_Identity (Full Name)</label>
+                            <input type="text" name="subject_identity" placeholder="REQUIRED" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 text-xs font-bold uppercase tracking-wider focus:border-[#E31E24] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2 italic">Triage_Priority_Level</label>
+                            <select name="triage_priority_level" required class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 text-xs font-bold uppercase focus:border-[#E31E24] outline-none">
+                                <option value="RED" class="text-rose-600 font-bold">RED (CRITICAL)</option>
+                                <option value="YELLOW" class="text-amber-500 font-bold">YELLOW (URGENT)</option>
+                                <option value="GREEN" class="text-emerald-600 font-bold">GREEN (STABLE)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2 italic">Assigned_Emergency_Consultant</label>
+                        <select name="assigned_emergency_consultant" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 text-xs font-bold uppercase focus:border-[#E31E24] outline-none">
+                            <option value="">-- ASSIGN TRAUMA SPECIALIST --</option>
+                            {% for doctor in doctors %}
+                            <option value="{{ doctor.id }}">DR. {{ doctor.name|upper }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="pt-4">
+                        <button type="submit" id="submitBtn" class="w-full py-4 bg-[#E31E24] text-white text-[11px] font-black uppercase tracking-[0.3em] rounded-xl hover:bg-slate-900 shadow-lg shadow-rose-200 transition-all">
+                            INITIALIZE_STABILIZATION_ORDER
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Recent Activity (Right 5) -->
+        <div class="col-span-12 lg:col-span-4 space-y-4">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 min-h-[400px]">
+                <h3 class="text-[10px] font-black text-slate-900 uppercase tracking-widest mb-6 border-b border-slate-50 pb-4">Live_Activity_Feed</h3>
+                <div id="activityFeed" class="space-y-4">
+                    {% for case in recent_cases %}
+                    <div class="p-4 border border-slate-50 bg-slate-50/30 rounded-xl animate-in slide-in-from-top duration-300">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-[9px] font-mono font-black text-slate-400">#{{ case.case_id }}</span>
+                            <span class="text-[8px] font-black {% if case.triage_priority == 'RED' %}text-rose-600{% elif case.triage_priority == 'YELLOW' %}text-amber-500{% else %}text-emerald-600{% endif %} uppercase">{{ case.timestamp|date:"H:i" }}</span>
+                        </div>
+                        <p class="text-[10px] font-black text-slate-800 uppercase italic">{{ case.subject_identity }}</p>
+                        <p class="text-[8px] font-bold text-slate-500 uppercase tracking-tighter mt-1">{{ case.get_triage_priority_display }} | {{ case.get_status_display }}</p>
+                    </div>
+                    {% empty %}
+                    <div id="emptyFeed" class="p-8 text-center text-slate-400 italic">
+                        <p class="text-[9px] uppercase tracking-widest">No Active Stabilization Orders</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function handleTriageSubmit(event) {
+    event.preventDefault();
+    const form = event.target;
+    const formData = new FormData(form);
+    const submitBtn = document.getElementById('submitBtn');
+    const feed = document.getElementById('activityFeed');
+    const emptyFeed = document.getElementById('emptyFeed');
+
+    submitBtn.innerText = 'INITIALIZING_ORDER...';
+    submitBtn.disabled = true;
+
+    try {
+        const response = await fetch("{% url 'emergency_admission_create' %}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.status === 'success') {
+            submitBtn.innerText = 'ORDER_STABILIZED';
+            submitBtn.classList.replace('bg-[#E31E24]', 'bg-emerald-600');
+            
+            // Remove empty state if present
+            if (emptyFeed) emptyFeed.remove();
+
+            // Create new record element
+            const newRecord = document.createElement('div');
+            newRecord.className = 'p-4 border border-emerald-100 bg-emerald-50/30 rounded-xl animate-in fade-in slide-in-from-top duration-500';
+            
+            const priorityColor = data.data.triage.includes('Red') ? 'text-rose-600' : 
+                                 data.data.triage.includes('Yellow') ? 'text-amber-500' : 'text-emerald-600';
+
+            newRecord.innerHTML = `
+                <div class="flex justify-between items-start mb-2">
+                    <span class="text-[9px] font-mono font-black text-slate-400">#${data.data.case_id}</span>
+                    <span class="text-[8px] font-black ${priorityColor} uppercase">${data.data.arrival}</span>
+                </div>
+                <p class="text-[10px] font-black text-slate-800 uppercase italic">${data.data.patient}</p>
+                <p class="text-[8px] font-bold text-slate-500 uppercase tracking-tighter mt-1">${data.data.triage} | ${data.data.status}</p>
+            `;
+
+            feed.prepend(newRecord);
+            form.reset();
+
+            setTimeout(() => {
+                submitBtn.innerText = 'INITIALIZE_STABILIZATION_ORDER';
+                submitBtn.classList.replace('bg-emerald-600', 'bg-[#E31E24]');
+                submitBtn.disabled = false;
+            }, 2000);
+        } else {
+            alert(data.message || 'TRIAGE_FAILURE: System reconciliation failed.');
+            submitBtn.innerText = 'RETRY_INITIALIZATION';
+            submitBtn.disabled = false;
+        }
+    } catch (error) {
+        console.error('Triage Error:', error);
+        alert('SYSTEM_ERROR: Stabilization gateway unresponsive.');
+        submitBtn.innerText = 'RETRY_INITIALIZATION';
+        submitBtn.disabled = false;
+    }
+}
+</script>
+    </div>
+</div>
+{% endblock %}

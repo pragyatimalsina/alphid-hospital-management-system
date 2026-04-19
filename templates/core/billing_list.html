@@ -1,107 +1,132 @@
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
+{% load currency_tags %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Billing | BioTrack Elite HMS</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-</head>
+{% block title %}Central Financial Ledger | Bharatpur City Hospital{% endblock %}
 
-<body class="antialiased text-black bg-[#E3EAEB]">
-    <!-- Sidebar Include -->
-    {% include 'core/sidebar.html' %}
+{% block extra_css %}
+<style>
+    .ledger-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .ledger-table th { 
+        text-align: left; padding: 16px 20px; 
+        font-size: 10px; font-weight: 900; 
+        text-transform: uppercase; letter-spacing: 0.15em;
+        color: #64748B; background: #F8FAFC;
+        border-bottom: 2px solid #F1F5F9;
+    }
+    .ledger-table td { 
+        padding: 20px; border-bottom: 1px solid #F1F5F9;
+        font-size: 12px; vertical-align: middle;
+        transition: all 0.2s ease;
+    }
+    .registry-row:hover td { background: #F0F7FF; }
 
-    <!-- Main Workspace -->
-    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
-        <!-- Header -->
-        <header class="flex justify-between items-center mb-6 pl-4 bg-[#004040] p-4 border-b border-black text-white">
-            <div>
-                <h2 class="text-xl font-black uppercase tracking-tight">Financial Transaction Ledger</h2>
-                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Centralized Revenue & Billing Archive</p>
-            </div>
-            <div class="flex gap-2">
-                <a href="{% url 'pharmacy_pos' %}" class="tally-btn-success" style="background-color: #002B5B;">+ POINT_OF_SALE</a>
-                <a href="{% url 'billing_form' %}" class="tally-btn-success">+ GENERATE INVOICE</a>
-            </div>
-        </header>
+    .status-pill {
+        font-size: 9px; font-weight: 900; text-transform: uppercase;
+        padding: 4px 10px; border-radius: 6px;
+        letter-spacing: 0.05em;
+        display: inline-flex; align-items: center; gap: 6px;
+    }
+    .pill-paid { background: #DCFCE7; color: #166534; border: 1px solid #BBF7D0; }
+    .pill-pending { background: #EFF6FF; color: #3B82F6; border: 1px solid #DBEAFE; }
+</style>
+{% endblock %}
 
-        <!-- Search & Filter Bar -->
-        <div class="px-4 mb-6">
-            <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-0 border border-black bg-white">
-                <div class="p-2 border-r border-black flex items-center gap-2">
-                    <span class="text-[10px] font-black uppercase text-black/40 px-2 leading-none">Search:</span>
-                    <input type="text" name="q" value="{{ query|default:'' }}" placeholder="SUBJECT OR INV#..." class="bg-transparent border-none outline-none text-xs w-full uppercase font-bold">
-                </div>
-                <div class="p-2 border-r border-black flex items-center gap-2">
-                    <span class="text-[10px] font-black uppercase text-black/40 px-2 leading-none">Status:</span>
-                    <select name="status" class="bg-transparent border-none outline-none text-xs w-full uppercase font-bold">
-                        <option value="">ALL STATUSES</option>
-                        <option value="Paid" {% if selected_status == 'Paid' %}selected{% endif %}>PAID</option>
-                        <option value="Pending" {% if selected_status == 'Pending' %}selected{% endif %}>PENDING</option>
-                    </select>
-                </div>
-                <div class="p-2 border-r border-black flex items-center gap-2">
-                    <span class="text-[10px] font-black uppercase text-black/40 px-2 leading-none">Date:</span>
-                    <input type="date" name="date" value="{{ selected_date|default:'' }}" class="bg-transparent border-none outline-none text-xs w-full font-bold">
-                </div>
-                <div class="p-2">
-                    <button type="submit" class="tally-btn w-full py-2 bg-[#008080]">RECONCILE</button>
-                </div>
-            </form>
+{% block navbar_actions %}
+<div class="flex items-center gap-4">
+    <form method="GET" action="{% url 'billing_list' %}" class="bg-white border text-slate-800 border-2 border-slate-100 rounded-lg px-5 py-2.5 flex items-center gap-4 w-full md:w-96 focus-within:border-[#E31E24] transition-all shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input type="text" name="q" value="{{ query|default:'' }}" placeholder="SEARCH_ID_OR_SUBJECT_ALIAS..." id="search-input"
+            class="bg-transparent border-none outline-none text-[10px] font-black w-full uppercase tracking-widest text-[#E31E24] placeholder:text-slate-600">
+    </form>
+    <div class="flex items-center gap-2">
+        <a href="{% url 'pharmacy_terminal' %}" class="bg-[#E31E24] text-white px-6 py-2.5 text-[9px] font-black uppercase tracking-[0.2em] hover:bg-black transition-all rounded-lg shadow-lg shadow-blue-900/20 active:translate-y-1">
+            + LAUNCH_POS
+        </a>
+        <a href="{% url 'billing_form' %}" class="bg-white border text-slate-800 border-2 border-slate-100 text-[#E31E24] px-6 py-2.5 text-[9px] font-black uppercase tracking-[0.2em] hover:border-[#E31E24] transition-all rounded-lg active:translate-y-1">
+            + NEW_INVOICE
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-slate-50 min-h-screen p-6">
+    <div class="flex items-end justify-between mb-8">
+        <div>
+            <h2 class="text-lg font-black text-slate-900 uppercase tracking-tight italic">Central_Financial_Ledger</h2>
+            <p class="text-[9px] text-slate-500 font-bold uppercase tracking-[0.2em] mb-2">{{ hospital_name }} // PAN: {{ hospital_pan }}</p>
+            <p class="text-[9px] text-slate-500 font-bold uppercase tracking-[0.2em]">Live revenue stream & transaction archive</p>
         </div>
+    </div>
 
-        <!-- Billing Area -->
-        <div class="px-4">
-            <div class="overflow-x-auto">
-                <table class="ledger-table">
+    <div class="bg-white border text-slate-800 rounded-lg shadow-sm overflow-hidden">
+        <table class="ledger-table">
                     <thead>
                         <tr>
-                            <th>Transaction ID</th>
-                            <th>Subject</th>
-                            <th>Financial Payload (Amount)</th>
-                            <th>Registry Date</th>
-                            <th class="text-right">Action</th>
+                            <th class="w-20">TXN_ID</th>
+                            <th>Subject_Alias</th>
+                            <th>Financial_Payload</th>
+                            <th>Status_Code</th>
+                            <th class="text-center">Registry_Stamp</th>
+                            <th class="text-right">Action_Terminal</th>
                         </tr>
                     </thead>
-                    <tbody class="text-black">
-                        {% for bill in bills %}
-                        <tr>
-                            <td>
-                                <span class="font-mono-numbers text-sm text-[#002B5B]">#TXN-{{ bill.id|stringformat:"05d" }}</span>
-                            </td>
-                            <td>
-                                <span class="font-bold text-black uppercase">{{ bill.patient.name }}</span>
-                            </td>
-                            <td class="font-mono-numbers font-black text-black">
-                                ${{ bill.total_amount }}
-                            </td>
-                            <td class="text-xs font-bold text-black/60 uppercase font-mono-numbers">
-                                {{ bill.created_at|date:"M d, Y" }}
-                            </td>
-                            <td class="text-right">
-                                <div class="flex justify-end gap-2">
-                                    <button class="tally-btn-outline" style="padding: 4px 8px;">View</button>
-                                    <button class="tally-btn" style="padding: 4px 8px;">Print PDF</button>
-                                </div>
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="5" class="px-6 py-20 text-center">
-                                <p class="text-black/40 font-bold uppercase tracking-widest text-xs italic">No ledger records detected. Financial logs empty.</p>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </main>
-</body>
+            <tbody class="text-[11px]">
+                {% for bill in bills %}
+                <tr class="registry-row group">
+                    <td>
+                        <span class="font-mono font-black text-[#E31E24] text-xs">#{{ bill.id|stringformat:"05d" }}</span>
+                    </td>
+                    <td>
+                        <div class="flex flex-col">
+                            <span class="font-black text-[#E31E24] uppercase text-[12px] tracking-tight">{{ bill.patient.name }}</span>
+                            {% if bill.ticket %}
+                            <span class="text-[9px] font-bold text-[#E31E24] uppercase tracking-tighter mt-0.5">REF: {{ bill.ticket.ticket_id }}</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="font-black text-emerald-600 text-sm font-mono italic">
+                        {{ bill.total_amount|to_npr }}
+                    </td>
+                    <td>
+                        <span class="status-pill {% if bill.status == 'Paid' %}pill-paid{% else %}pill-pending{% endif %}">
+                            {% if bill.status == 'Paid' %}
+                            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>PAID_RECONCILED
+                            {% else %}
+                            <span class="w-1.5 h-1.5 bg-[#E31E24] rounded-full"></span>PENDING_SETTLEMENT
+                            {% endif %}
+                        </span>
+                    </td>
+                    <td class="text-center text-[10px] font-black text-slate-500 uppercase tracking-widest font-mono">
+                        {{ bill.created_at|date:"d M Y"|upper }}
+                    </td>
+                    <td class="text-right">
+                        <div class="flex items-center justify-end gap-3 translate-x-2 opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transition-all">
+                            <a href="{% url 'view_invoice' bill.id %}" class="px-4 py-2 text-[9px] font-black uppercase tracking-widest text-[#E31E24] bg-[#E31E24]/10 hover:bg-[#E31E24] hover:text-white transition-all rounded-lg" aria-label="View Invoice #{{ bill.id }}">Extract_Detail</a>
+                            <a href="{% url 'print_invoice' bill.id %}" target="_blank" class="px-4 py-2 text-[9px] font-black uppercase tracking-widest text-slate-500 hover:text-black hover:bg-slate-100 transition-all rounded-lg" aria-label="Print Invoice #{{ bill.id }}">Print_Matrix</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="h-48">
+                    <td colspan="6" class="text-center">
+                        <div class="opacity-20 flex flex-col items-center">
+                            <svg class="w-12 h-12 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <p class="text-slate-500 font-black uppercase tracking-[0.2em] text-[10px] mt-4 italic">Ledger Null: No transactions detected</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 
-</html>
-
-</html>
+<style>
+    .btn-elite-view { cursor: pointer; transition: all 0.2s ease-in-out; }
+    .btn-elite-view:hover { color: #E31E24 !important; background: #EEF2FF !important; transform: translateY(-1px); }
+</style>
+{% endblock %}

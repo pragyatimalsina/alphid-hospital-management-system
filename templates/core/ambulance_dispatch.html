@@ -1,0 +1,151 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="p-6">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight uppercase italic">AMBULANCE_DISPATCH_TERMINAL</h1>
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-1">Real-time Fleet & Resource Distribution Hub</p>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="toggleDispatchModal(true)" class="px-4 py-2 bg-[#E31E24] text-white text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-[#C81A1F] transition-all">
+                + NEW_DISPATCH_ORDER
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-4 gap-4 mb-6">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+            <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Total Fleet</p>
+            <p class="text-2xl font-black text-slate-900 italic">{{ stats.total|default:"00" }}</p>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-xl shadow-sm border border-emerald-100">
+            <p class="text-[9px] font-black text-emerald-600 uppercase tracking-widest mb-1">Active Now</p>
+            <p class="text-2xl font-black text-emerald-700 italic">{{ stats.active|default:"00" }}</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+            <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">On Standby</p>
+            <p class="text-2xl font-black text-slate-900 italic">{{ stats.standby|default:"00" }}</p>
+        </div>
+        <div class="bg-rose-50 p-4 rounded-xl shadow-sm border border-rose-100">
+            <p class="text-[9px] font-black text-rose-600 uppercase tracking-widest mb-1">In Maintenance</p>
+            <p class="text-2xl font-black text-rose-700 italic">{{ stats.maintenance|default:"00" }}</p>
+        </div>
+    </div>
+
+    <!-- Dispatch Table -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="p-5 border-b border-slate-50 bg-slate-50/30 flex justify-between items-center">
+            <h3 class="text-[10px] font-black text-slate-900 uppercase tracking-widest">Active_Fleet_Status_Registry</h3>
+            <span class="text-[10px] font-mono font-bold text-slate-400">UPDATING_LIVE...</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                        <th class="px-6 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest">Ambulance_ID</th>
+                        <th class="px-6 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest">Operator</th>
+                        <th class="px-6 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest">Status</th>
+                        <th class="px-6 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest">Location_Context</th>
+                        <th class="px-6 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest text-right">Dispatch_Stamp</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for amb in ambulances %}
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="px-6 py-4 font-mono font-black text-slate-900 text-xs tracking-tight">{{ amb.ambulance_id }}</td>
+                        <td class="px-6 py-4 text-[10px] font-bold text-slate-600 uppercase italic">{{ amb.driver_name }}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-tighter border
+                                {% if amb.status == 'Dispatched' %}bg-rose-50 text-rose-600 border-rose-100
+                                {% elif amb.status == 'Standby' %}bg-emerald-50 text-emerald-600 border-emerald-100
+                                {% else %}bg-slate-50 text-slate-500 border-slate-200{% endif %}">
+                                {{ amb.status }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase">{{ amb.current_location|default:"--" }}</td>
+                        <td class="px-6 py-4 text-right font-mono font-black text-slate-400 text-xs italic">{{ amb.last_dispatch_time|date:"H:i A" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-12 text-center">
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Zero_Fleet_Activity_Detected</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Dispatch Entry -->
+<div id="dispatchModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-100 animate-in fade-in zoom-in duration-200">
+        <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+            <div>
+                <h2 class="text-lg font-black text-slate-900 tracking-tight uppercase italic">NEW_DISPATCH_ORDER</h2>
+                <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mt-0.5">Fleet Assignment & Routing Protocol</p>
+            </div>
+            <button onclick="toggleDispatchModal(false)" class="text-slate-400 hover:text-slate-600 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <form action="{% url 'ambulance_dispatch_create' %}" method="POST" class="p-8">
+            {% csrf_token %}
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Ambulance_ID</label>
+                    <input type="text" name="ambulance_id" placeholder="e.g. AMB-001" required
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-xs font-black focus:outline-none focus:ring-2 focus:ring-slate-200 transition-all">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Operator (Driver)</label>
+                        <input type="text" name="operator" placeholder="Full Name" required
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-slate-200 transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Assignment_Status</label>
+                        <select name="status" class="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-slate-200 transition-all appearance-none">
+                            <option value="Dispatched">Dispatched</option>
+                            <option value="Standby">Standby</option>
+                            <option value="Under Maintenance">Under Maintenance</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2">Location_Context</label>
+                    <input type="text" name="location" placeholder="e.g. Ward 12 / Emergency Gate / City Road" required
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-slate-200 transition-all">
+                </div>
+            </div>
+            <div class="mt-10 flex gap-3">
+                <button type="submit" class="flex-1 bg-slate-900 text-white rounded-xl py-4 text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-slate-200 hover:bg-black transition-all">
+                    INITIATE_DISPATCH
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleDispatchModal(show) {
+    const modal = document.getElementById('dispatchModal');
+    if (show) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    } else {
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+}
+
+// Close on escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') toggleDispatchModal(false);
+});
+</script>
+{% endblock %}

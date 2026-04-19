@@ -1,80 +1,86 @@
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if is_edit %}Edit Patient{% else %}Register Patient{% endif %} | HMS</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-</head>
+{% block title %}{% if is_edit %}Edit Subject Profile{% else %}Subject Intake Protocol{% endif %} | Bharatpur City Hospital{% endblock %}
 
-<body class="antialiased text-black bg-[#E3EAEB]">
-    <!-- Sidebar Include -->
-    {% include 'core/sidebar.html' %}
+{% block extra_css %}
+<style>
+    .form-card { background: white; border: 1px solid #E2E8F0; padding: 48px; border-radius: 12px; }
+    .terminal-input { background: #F8FAFC; border: 1px solid #E2E8F0; padding: 12px 16px; font-size: 11px; font-weight: 700; color: #1A202C; outline: none; transition: all 0.2s; border-radius: 8px; width: 100%; }
+    .terminal-input:focus { border-color: #E31E24; background: white; box-shadow: 0 0 0 4px rgba(0,33,71,0.05); }
+    .terminal-label { font-size: 10px; font-weight: 900; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 8px; }
+</style>
+{% endblock %}
 
-    <!-- Main Workspace -->
-    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
-        <!-- Header -->
-        <header class="flex justify-between items-center mb-6 pl-4 bg-[#004040] p-4 border-b border-black text-white">
-            <div>
-                <h1 class="text-xl font-black uppercase tracking-tight">{% if is_edit %}Modify Biological Record{% else %}Patient Bio-Registry{% endif %}</h1>
-                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Official medical subject intake and verification</p>
-            </div>
-            <a href="{% url 'patient_list' %}" class="tally-btn-outline" style="border-color:white; color:white;">Back to Registry</a>
-        </header>
+{% block navbar_actions %}
+<div class="flex items-center gap-4">
+    <a href="{% url 'patient_list' %}" class="px-5 py-2.5 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-[#E31E24] transition-all border border-slate-200 rounded-lg hover:bg-white border text-slate-800 flex items-center gap-2">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+        Return_Subject_Registry
+    </a>
+</div>
+{% endblock %}
 
-        <div class="px-4">
-            <div class="bg-white border border-black p-6 md:p-8 max-w-4xl mx-auto">
-                <form method="POST" class="space-y-4">
-                    {% csrf_token %}
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="md:col-span-2">
-                            <label class="erp-label">Legal Full Name</label>
-                            <input type="text" name="name" required class="tally-input w-full"
-                                placeholder="E.g. Johnathan Doe" value="{% if is_edit %}{{ patient.name }}{% endif %}">
-                        </div>
-
-                        <div>
-                            <label class="erp-label">Subject Age</label>
-                            <input type="number" name="age" required class="tally-input w-full font-mono-numbers"
-                                placeholder="32" value="{% if is_edit %}{{ patient.age }}{% endif %}">
-                        </div>
-
-                        <div>
-                            <label class="erp-label">Biological Gender</label>
-                            <select name="gender" required class="tally-input w-full">
-                                <option value="M" {% if is_edit and patient.gender == 'M' %}selected{% endif %}>Male</option>
-                                <option value="F" {% if is_edit and patient.gender == 'F' %}selected{% endif %}>Female</option>
-                                <option value="O" {% if is_edit and patient.gender == 'O' %}selected{% endif %}>Other</option>
-                            </select>
-                        </div>
-
-                        <div class="md:col-span-2">
-                            <label class="erp-label">Communication Channel (Phone)</label>
-                            <input type="text" name="phone" class="tally-input w-full font-mono-numbers"
-                                placeholder="+1 (555) 000-0000" value="{% if is_edit %}{{ patient.phone }}{% endif %}">
-                        </div>
-
-                        <div class="md:col-span-2">
-                            <label class="erp-label">Residential Coordinates (Address)</label>
-                            <textarea name="address" rows="3" class="tally-input w-full"
-                                placeholder="Full street address...">{% if is_edit %}{{ patient.address }}{% endif %}</textarea>
-                        </div>
-                    </div>
-
-                    <div class="pt-4 border-t border-black">
-                        <button type="submit" class="tally-btn w-full py-3 text-sm">
-                            {% if is_edit %}Update Subject Record{% else %}Finalize Registry{% endif %}
-                        </button>
-                    </div>
-                </form>
-            </div>
-            <p class="text-center mt-8 text-[9px] font-black text-black/40 uppercase tracking-[0.4em]">BioTrack Subject Intake Protocol v1.4</p>
+{% block content %}
+<div class="bg-slate-50 min-h-screen p-8 flex justify-center">
+    <div class="w-full max-w-2xl">
+        <div class="mb-10">
+            <h2 class="text-xl font-black text-slate-900 uppercase tracking-tight italic">BIOMETRIC_INTAKE_TERMINAL</h2>
+            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em]">Validated medical subject record initialization & biometric audit</p>
         </div>
-    </main>
-</body>
 
-</html>
+        <div class="form-card shadow-2xl shadow-slate-200/50">
+            <form method="POST" class="space-y-8">
+                {% csrf_token %}
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="md:col-span-2">
+                        <label class="terminal-label">Subject_Legal_Nomenclature</label>
+                        <input type="text" name="name" required class="terminal-input"
+                            placeholder="E.G. JOHN_DOE" value="{% if is_edit %}{{ patient.name }}{% endif %}">
+                    </div>
+
+                    <div>
+                        <label class="terminal-label">Biological_Age (Years)</label>
+                        <input type="number" name="age" required class="terminal-input font-mono"
+                            placeholder="00" value="{% if is_edit %}{{ patient.age }}{% endif %}">
+                    </div>
+
+                    <div>
+                        <label class="terminal-label">Biological_Gender</label>
+                        <select name="gender" required class="terminal-input">
+                            <option value="M" {% if is_edit and patient.gender == 'M' %}selected{% endif %}>IDENTIFY_MALE</option>
+                            <option value="F" {% if is_edit and patient.gender == 'F' %}selected{% endif %}>IDENTIFY_FEMALE</option>
+                            <option value="O" {% if is_edit and patient.gender == 'O' %}selected{% endif %}>IDENTIFY_OTHER</option>
+                        </select>
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="terminal-label">Communication_Protocol (Phone)</label>
+                        <input type="text" name="phone" class="terminal-input font-mono"
+                            placeholder="+XX XXX XXX XXXX" value="{% if is_edit %}{{ patient.phone }}{% endif %}">
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="terminal-label">Residential_Coordinates (Geometry)</label>
+                        <textarea name="address" rows="4" class="terminal-input resize-none placeholder:text-slate-700"
+                            placeholder="REQUIRED RESIDENTIAL DATA FOR SYSTEM AUDIT...">{% if is_edit %}{{ patient.address }}{% endif %}</textarea>
+                    </div>
+                </div>
+
+                <div class="pt-8 border-t border-slate-100">
+                    <button type="submit" class="w-full bg-[#E31E24] text-white py-5 text-[11px] font-black uppercase tracking-[0.3em] hover:bg-slate-800 transition-all shadow-lg shadow-[#E31E24]/20 rounded-lg">
+                        {% if is_edit %}UPDATE_SUBJECT_BIO_LEDGER{% else %}COMMIT_NEW_SUBJECT_INIT{% endif %}
+                    </button>
+                    <p class="text-center text-[8px] font-black text-slate-600 mt-6 uppercase tracking-[0.4em] italic">BioTrack Authorization: SUBJECT_DATA_v9.2 • SECURE_REGISTRY</p>
+                </div>
+            </form>
+        </div>
+
+        <div class="mt-16 text-center opacity-30 flex flex-col items-center">
+            <div class="w-px h-12 bg-slate-300 mb-4"></div>
+            <p class="text-[8px] font-black text-slate-500 uppercase tracking-[0.6em]">BioTrack Protocol: SUBJECT_INTAKE_v4.4 • ENCRYPT_ACTIVE</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

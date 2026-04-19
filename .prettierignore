@@ -1,0 +1,6 @@
+# Prettier Ignore Rules
+# Django HTML templates use {{ }} and {% %} syntax that Prettier breaks.
+# These files must NOT be auto-formatted.
+
+templates/**/*.html
+**/*.html

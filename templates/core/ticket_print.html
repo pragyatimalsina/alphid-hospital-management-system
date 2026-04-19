@@ -1,148 +1,232 @@
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OPD Ticket #{{ ticket.queue_number }} | BioTrack</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
+{% block title %}OPD Clinical Report | {{ ticket.patient.name }} | Bharatpur City Hospital{% endblock %}
 
-        @media print {
-            .no-print {
-                display: none !important;
-            }
+{% block extra_head %}
+<!-- Pixel-Perfect Clinical Typography & Barcodes -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=Roboto+Mono:wght@400;700&family=Libre+Barcode+128&family=Times+New+Roman&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+{% endblock %}
 
-            body {
-                background: white !important;
-                padding: 0 !important;
-                margin: 0 !important;
-            }
+{% block extra_css %}
+<style>
+    /* Technical Metadata Reset */
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; margin: 0; padding: 0; background-color: #F8FAFC; color: #000; }
 
-            .ticket-container {
-                border: 1px solid #000 !important;
-                width: 100% !important;
-                max-width: 80mm !important;
-                padding: 5mm !important;
-                margin: 0 !important;
-            }
+    /* Print Protocol: A4 Pixel-Perfect Execution (Local Override) */
+    @media print {
+        #print-area { 
+            width: 210mm !important; 
+            min-height: 297mm !important;
+            padding: 15mm !important;
+            margin: 0 auto !important; 
+            border: none !important; 
+            box-shadow: none !important; 
+            display: block !important;
         }
 
-        body {
-            background: #E3EAEB;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            padding: 2rem;
-            font-family: 'Roboto Mono', monospace;
-        }
+        /* preserved clinical branding colors */
+        .color-maroon { color: #B22222 !important; }
+        .color-navy { color: #1E3A8A !important; }
+    }
 
-        .ticket-container {
-            background: white;
-            width: 350px;
-            border: 1px solid #000;
-            padding: 20px;
-        }
+    /* Report Container Architecture */
+    .report-wrapper {
+        width: 210mm;
+        height: 277mm; /* Full A4 minus padding */
+        margin: 20px auto;
+        background: #fff;
+        padding: 10mm;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+    }
 
-        .hospital-header {
-            border-bottom: 2px solid #000;
-            padding-bottom: 10px;
-            margin-bottom: 15px;
-            text-align: center;
-        }
+    /* Reference Colors: Punjab Health Center Protocol */
+    .color-maroon { color: #B22222; } /* Firebrick Red */
+    .color-navy { color: #1E3A8A; }   /* Navy Blue */
 
-        .dotted-line {
-            border-top: 1px dashed #000;
-            margin: 15px 0;
-        }
+    /* Typography Blueprint: Exact Report Scale */
+    .label-9pt { font-size: 8.5pt; font-weight: 700; color: #000; }
+    .value-9pt { font-size: 9pt; font-weight: 700; color: #000; text-transform: uppercase; }
+    .barcode-font { font-family: 'Libre Barcode 128', cursive; font-size: 32px; line-height: 1; margin: 2px 0; }
+    .mono-id { font-family: 'Roboto Mono', monospace; font-size: 9pt; font-weight: 700; }
 
-        .tally-btn {
-            background: #004040;
-            color: white;
-            border: 1px solid #000;
-            padding: 10px;
-            font-weight: bold;
-            text-transform: uppercase;
-            font-size: 10px;
-            cursor: pointer;
-        }
+    /* Structural Grid System */
+    .meta-row { display: flex; align-items: flex-start; margin-bottom: 2px; }
+    .meta-col-left { width: 45%; }
+    .meta-col-right { width: 55%; padding-left: 10mm; }
+    .meta-label { width: 130px; flex-shrink: 0; }
 
-        .tally-btn-outline {
-            background: white;
-            color: #000;
-            border: 1px solid #000;
-            padding: 10px;
-            font-weight: bold;
-            text-transform: uppercase;
-            font-size: 10px;
-            cursor: pointer;
-        }
-    </style>
-</head>
+    /* Investigation Table: Grey Dept Header */
+    .dept-header { background-color: #CBD5E1; border: 1.5px solid #000; padding: 4px 10px; font-size: 10pt; font-weight: 700; margin-top: 15px; }
+    .inv-table { width: 100%; border-collapse: collapse; border-left: 1.5px solid #000; border-right: 1.5px solid #000; border-bottom: 1.5px solid #000; }
+    .inv-table th { border: 1px solid #000; padding: 4px 10px; font-size: 8.5pt; font-weight: 800; text-transform: uppercase; background: #F8FAFC; }
+    .inv-table td { border-right: 1px solid #000; padding: 6px 10px; font-size: 9pt; font-weight: 600; }
+    .inv-table .col-res { width: 120px; text-align: center; border-right: none; }
+</style>
+{% endblock %}
 
-<body class="antialiased">
-    <div class="ticket-container">
-        <!-- Hospital Header -->
-        <div class="hospital-header">
-            <h1 class="text-lg font-bold uppercase">City General Hospital</h1>
-            <p class="text-[8px] font-bold tracking-widest uppercase">OPD TOKEN RECONCILIATION</p>
-        </div>
-
-        <div class="flex justify-between items-center mb-6">
-            <div class="border border-black px-3 py-1 bg-black text-white">
-                <p class="text-[7px] font-bold uppercase leading-none">QUEUE NO</p>
-                <p class="text-2xl font-bold">#{{ ticket.queue_number }}</p>
-            </div>
-            <div class="text-right">
-                <p class="text-[8px] font-bold uppercase">TICKET ID</p>
-                <p class="text-[10px] font-bold">{{ ticket.ticket_id }}</p>
-            </div>
-        </div>
-
-        <div class="dotted-line"></div>
-
-        <div class="space-y-4 py-2">
-            <div class="flex justify-between">
-                <span class="text-[9px] font-bold uppercase">PATIENT:</span>
-                <span class="text-[9px] font-bold italic">{{ ticket.patient.name|upper }}</span>
-            </div>
-            <div class="flex justify-between">
-                <span class="text-[9px] font-bold uppercase">DOCTOR:</span>
-                <span class="text-[9px] font-bold italic">DR. {{ ticket.doctor.name|upper }}</span>
-            </div>
-            <div class="flex justify-between">
-                <span class="text-[9px] font-bold uppercase">PRIORITY:</span>
-                <span class="text-[9px] font-bold uppercase">[{{ ticket.priority|upper }}]</span>
-            </div>
-            <div class="flex justify-between">
-                <span class="text-[9px] font-bold uppercase">DATE:</span>
-                <span class="text-[9px] font-bold">{{ ticket.created_at|date:"d-m-Y H:i" }}</span>
-            </div>
-        </div>
-
-        <div class="dotted-line"></div>
-
-        <!-- Footer / Signature -->
-        <div class="text-center mt-6">
-            <p class="text-[8px] font-bold mb-8">****************************</p>
-            <div class="border-t border-black pt-1">
-                <p class="text-[8px] font-bold uppercase">Authorized Clerk Signature</p>
-            </div>
-        </div>
-
-        <div class="mt-8 no-print flex flex-col gap-2">
-            <button onclick="window.print()" class="tally-btn w-full">PRINT RECEIPT (ALT+P)</button>
-            <button onclick="window.close()" class="tally-btn-outline w-full">CLOSE TERMINAL</button>
+{% block content %}
+<div class="bg-slate-50 min-h-screen py-10 flex flex-col items-center">
+    
+    <!-- Action Console (Screen Only) -->
+    <div id="print-btn-top" class="w-[210mm] mb-6 flex justify-between no-print px-10">
+        <a href="{% url 'ticket_list' %}" class="bg-white border text-slate-800 px-6 py-2.5 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-[#E31E24] transition-all rounded-lg flex items-center gap-2">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            Return_Queue
+        </a>
+        <div class="flex gap-4">
+            <button onclick="downloadPDF()" class="bg-white border text-slate-800 text-slate-600 px-6 py-2.5 text-[10px] font-black uppercase tracking-widest hover:bg-slate-50 transition-all rounded-lg">PDF_EXPORT</button>
+            <button onclick="window.print()" class="bg-[#B22222] text-slate-900 px-8 py-2.5 text-[10px] font-black uppercase tracking-widest hover:bg-red-800 transition-all rounded-lg shadow-xl shadow-red-900/20">PRINT_OFFICIAL_REPORT</button>
         </div>
     </div>
 
-    <script>
-        // Auto print if needed
-        // window.onload = () => window.print();
-    </script>
-</body>
+    <!-- PIXEL-PERFECT CLINICAL REPORT -->
+    <div id="print-area" class="report-wrapper">
+        
+        <!-- HEADER: Logo, Identity, Dual-Barcodes -->
+        <div class="flex justify-between items-start mb-4">
+            <div class="flex items-center gap-5">
+                <!-- Circular Clinical Seal -->
+                <div class="w-20 h-20 border-4 border-maroon-800 rounded-full flex items-center justify-center p-1 relative overflow-hidden">
+                    <div class="w-full h-full border-2 border-red-200 rounded-full flex items-center justify-center bg-slate-50 overflow-hidden">
+                        {% if hospital_logo %}
+                            <img src="{{ hospital_logo }}" class="w-full h-full object-contain">
+                        {% else %}
+                            <span class="color-maroon font-black text-4xl italic">H</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div>
+                    <h1 class="color-maroon text-2xl font-bold italic tracking-tight m-0" style="font-family: 'Times New Roman', serif;">{{ hospital_name|upper }}</h1>
+                    <h2 class="color-navy text-sm font-bold uppercase tracking-wider m-0">{{ hospital_config.AFFILIATION_TEXT }}</h2>
+                    <p class="text-[8pt] font-bold mt-1">PAN/VAT: {{ hospital_pan }}</p>
+                </div>
+            </div>
 
-</html>
+            <!-- Identifier Block (Top Right Match) -->
+            <div class="text-right flex flex-col gap-2">
+                <div class="flex flex-col items-end">
+                    <span class="label-9pt uppercase">Patient No.:</span>
+                    <div class="barcode-font">{% if ticket.patient %}{{ ticket.patient.patient_id }}{% else %}WALK-IN{% endif %}</div>
+                    <span class="mono-id uppercase">{% if ticket.patient %}{{ ticket.patient.patient_id }}{% else %}WALK-IN{% endif %}</span>
+                </div>
+                <div class="flex flex-col items-end">
+                    <span class="label-9pt uppercase">Case #:</span>
+                    <div class="barcode-font">{{ ticket.ticket_id }}</div>
+                    <span class="mono-id uppercase">{{ ticket.ticket_id }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- METADATA GRID: Structured demography -->
+        <div class="border-t border-b border-black py-4 flex">
+            <!-- Left Metadata Col -->
+            <div class="meta-col-left space-y-1">
+                <div class="meta-row"><span class="meta-label label-9pt">Medical Record No:</span><span class="value-9pt">{% if ticket.patient %}{{ ticket.patient.patient_id }}{% else %}WALK-IN{% endif %}</span></div>
+                <div class="meta-row"><span class="meta-label label-9pt">Patient Name:</span><span class="value-9pt">{% if ticket.patient %}{{ ticket.patient.name }}{% else %}{{ ticket.walk_in_name }}{% endif %}</span></div>
+                <div class="meta-row"><span class="meta-label label-9pt">Father/Husband Name:</span><span class="value-9pt">NOT_LOGGED</span></div>
+                <div class="meta-row"><span class="meta-label label-9pt">Age / Sex:</span><span class="value-9pt">{% if ticket.patient %}{{ ticket.patient.age }} Yr(s) / {{ ticket.patient.get_gender_display }}{% else %}-- / --{% endif %}</span></div>
+                <div class="meta-row"><span class="meta-label label-9pt">Email:</span><span class="value-9pt">---@---.---</span></div>
+                <div class="meta-row"><span class="meta-label label-9pt">NIC:</span><span class="value-9pt">----------</span></div>
+                <div class="meta-row"><span class="meta-label label-9pt">Phone:</span><span class="value-9pt">{% if ticket.patient %}{{ ticket.patient.phone|default:"XXXXXXXXXX" }}{% else %}XXXXXXXXXX{% endif %}</span></div>
+                <div class="meta-row"><span class="meta-label label-9pt">Address:</span><span class="value-9pt">STREET_PROTOCOL_METRO</span></div>
+            </div>
+
+            <!-- Right Metadata Col -->
+            <div class="meta-col-right space-y-1 border-l border-slate-200">
+                <div class="meta-row"><span class="meta-label label-9pt">Department Name:</span><span class="value-9pt">{{ ticket.doctor.get_specialization_display }} (OPD)</span></div>
+                <div class="meta-row"><span class="meta-label label-9pt">Registration Date:</span><span class="value-9pt">{{ ticket.created_at|date:"d M Y"|upper }} {{ ticket.created_at|date:"H:i A" }}</span></div>
+                <div class="meta-row"><span class="meta-label label-9pt">Registration Location:</span><span class="value-9pt">Triage Center Alpha</span></div>
+                <div class="meta-row"><span class="meta-label label-9pt">Destination Location:</span><span class="value-9pt">OPD_ROOM_{{ ticket.doctor.id|stringformat:"02d" }}</span></div>
+                <div class="meta-row"><span class="meta-label label-9pt">Reference:</span><span class="value-9pt">Walk-In Triage</span></div>
+                <div class="meta-row"><span class="meta-label label-9pt">Consultant:</span><span class="value-9pt">DR. {{ ticket.doctor.name|upper }}</span></div>
+            </div>
+        </div>
+
+        <!-- INVESTIGATION LEDGER: Grey Dept Header -->
+        <div class="dept-header">Department of Clinical Admission & Triage</div>
+        <table class="inv-table">
+            <thead>
+                <tr>
+                    <th class="text-left font-black tracking-widest" style="letter-spacing: 0.3em;">T E S T / PROTOCOL</th>
+                    <th class="col-res font-black tracking-widest" style="letter-spacing: 0.3em;">RESULT / STATUS</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>TRIAGE_QUEUE_PROTOCOL_POSITION</td>
+                    <td class="col-res font-bold">POS-{{ ticket.queue_number|stringformat:"03d" }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- PRESCRIPTION & CLINICAL REMARKS (EXPANDED GAP) -->
+        <div class="dept-header">PRESCRIPTION & CLINICAL REMARKS</div>
+        <div style="width: 100%; border-left: 1.5px solid #000; border-right: 1.5px solid #000; border-bottom: 1.5px solid #000; height: 520px; position: relative; background: #fff; overflow: hidden; padding: 15px;">
+            <!-- Handwritten Guidance Lines (Spaced exactly 40px) -->
+            <div style="position: absolute; inset: 0; pointer-events: none; padding: 40px 15px; display: flex; flex-direction: column; gap: 40px;">
+                <div style="border-bottom: 1px dashed #E2E8F0; width: 100%; height: 0;"></div>
+                <div style="border-bottom: 1px dashed #E2E8F0; width: 100%; height: 0;"></div>
+                <div style="border-bottom: 1px dashed #E2E8F0; width: 100%; height: 0;"></div>
+                <div style="border-bottom: 1px dashed #E2E8F0; width: 100%; height: 0;"></div>
+                <div style="border-bottom: 1px dashed #E2E8F0; width: 100%; height: 0;"></div>
+                <div style="border-bottom: 1px dashed #E2E8F0; width: 100%; height: 0;"></div>
+                <div style="border-bottom: 1px dashed #E2E8F0; width: 100%; height: 0;"></div>
+                <div style="border-bottom: 1px dashed #E2E8F0; width: 100%; height: 0;"></div>
+                <div style="border-bottom: 1px dashed #E2E8F0; width: 100%; height: 0;"></div>
+                <div style="border-bottom: 1px dashed #E2E8F0; width: 100%; height: 0;"></div>
+                <div style="border-bottom: 1px dashed #E2E8F0; width: 100%; height: 0;"></div>
+                <div style="border-bottom: 1px dashed #E2E8F0; width: 100%; height: 0;"></div>
+            </div>
+            <p style="font-size: 8pt; color: #E2E8F0; font-weight: 700; text-transform: uppercase; font-style: italic; opacity: 0.5;">Rx / Clinical Observations / Recommendations...</p>
+        </div>
+
+        <!-- FOOTER: Disclaimer & Signatures -->
+        <div style="margin-top: auto; padding-top: 20px; text-align: center;">
+            <p style="font-size: 7pt; font-weight: 800; text-transform: uppercase; color: #94A3B8; margin-bottom: 4px;">Electronically verified report. No signatures necessary.</p>
+            
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px; padding: 0 40px;">
+                <div style="text-align: center; border-top: 1px solid #E2E8F0; padding-top: 8px; width: 120px;">
+                    <p style="font-size: 8.5pt; font-weight: 700; text-transform: uppercase;">System_Auth</p>
+                    <p style="font-size: 7pt; color: #94A3B8;">Digital_Log_Terminal</p>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+                    <div style="font-size: 7pt; font-weight: 700; font-style: italic; color: #1E3A8A; text-transform: uppercase;">Date/Time: ____________________</div>
+                    <div style="text-align: center; border-top: 1px solid #E2E8F0; padding-top: 8px; width: 180px;">
+                        <p style="font-size: 8.5pt; font-weight: 700; text-transform: uppercase;">Clinical_Lead</p>
+                        <p style="font-size: 7pt; color: #94A3B8;">Authorized_Signatory</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Global Identity Stamp -->
+            <div class="mt-12 pt-4 border-t border-dotted border-slate-200">
+                <p class="text-[8.5pt] font-black uppercase tracking-[0.2em]">Address: {{ hospital_address }}</p>
+                <p class="text-[8.5pt] font-black uppercase tracking-[0.2em]">Ph: {{ hospital_config.CONTACT_PRIMARY }} | Email: {{ hospital_config.INSTITUTIONAL_EMAIL }}</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+window.onload = function() {
+    setTimeout(() => { if (!window.location.search.includes('no-print')) window.print(); }, 1200);
+}
+
+function downloadPDF() {
+    const element = document.getElementById('print-area');
+    html2pdf().set({
+        margin: 0,
+        filename: 'Clinical_Report_{{ ticket.ticket_id }}.pdf',
+        html2canvas: { scale: 4 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).from(element).save();
+}
+</script>
+{% endblock %}

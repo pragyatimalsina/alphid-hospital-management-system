@@ -1,106 +1,95 @@
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book Appointment | HMS CORE</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-    <style>
-        .ledger-form {
-            background: #FFFFFF;
-            border: 1px solid #000000;
-            padding: 32px;
-            max-width: 650px;
-            margin: auto;
-        }
-        .erp-label {
-            font-size: 9px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 0.15em;
-            color: #004040;
-            margin-bottom: 6px;
-            display: block;
-        }
-        .erp-input {
-            width: 100%;
-            border: 1px solid #000000;
-            padding: 10px;
-            font-size: 13px;
-            font-weight: 500;
-            outline: none;
-            background: #FAFAFA;
-        }
-        .erp-input:focus {
-            background-color: #F1F5F9;
-            border-color: #000000;
-        }
-    </style>
-</head>
-<body class="antialiased text-black bg-[#E3EAEB]">
-    {% include 'core/sidebar.html' %}
 
-    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
-        <header class="flex justify-between items-center mb-10 pl-4 bg-[#004040] p-4 border-b border-black text-white">
-            <div>
-                <h2 class="text-xl font-black uppercase tracking-tight">Visit Scheduling Terminal</h2>
-                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Resource Allocation & Temporal Slotting</p>
+{% block title %}Appointment Scheduling Terminal | Bharatpur City Hospital{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-card { background: white; border: 1px solid #E2E8F0; padding: 48px; border-radius: 12px; }
+    .terminal-input { background: #F8FAFC; border: 1px solid #E2E8F0; padding: 12px 16px; font-size: 11px; font-weight: 700; color: #1A202C; outline: none; transition: all 0.2s; border-radius: 8px; width: 100%; }
+    .terminal-input:focus { border-color: #E31E24; background: white; box-shadow: 0 0 0 4px rgba(0,33,71,0.05); }
+    .terminal-label { font-size: 10px; font-weight: 900; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 8px; }
+</style>
+{% endblock %}
+
+{% block navbar_actions %}
+<div class="flex items-center gap-4">
+    <a href="{% url 'appointment_list' %}" class="px-5 py-2.5 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-[#E31E24] transition-all border border-slate-200 rounded-lg hover:bg-white border text-slate-800 flex items-center gap-2">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+        Return_Appointment_Ledger
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-slate-50 min-h-screen p-8 flex justify-center">
+    <div class="w-full max-w-2xl">
+        <div class="mb-10">
+            <h2 class="text-xl font-black text-slate-900 uppercase tracking-tight italic">APPOINTMENT_SCHEDULING_TERMINAL</h2>
+            <p class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em]">Temporal slotting & patient mapping protocol</p>
+        </div>
+
+        <!-- System Messages Display -->
+        {% if messages %}
+        <div class="mb-10 space-y-3">
+            {% for message in messages %}
+            <div class="p-5 rounded-lg border {% if message.tags == 'error' %}bg-rose-50 text-rose-600 border-rose-100{% else %}bg-emerald-50 text-emerald-600 border-emerald-100{% endif %} flex items-center gap-4">
+                <div class="w-2 h-2 rounded-full {% if message.tags == 'error' %}bg-rose-500 animate-pulse{% else %}bg-emerald-500{% endif %}"></div>
+                <p class="text-[10px] font-black uppercase tracking-[0.2em]">SYSTEM_MSG: {{ message }}</p>
             </div>
-            <a href="{% url 'appointment_list' %}" class="tally-btn-outline" style="border-color:white; color:white;">BACK TO LEDGER</a>
-        </header>
+            {% endfor %}
+        </div>
+        {% endif %}
 
-        <div class="px-4 pb-20">
-            <div class="ledger-form">
-                <div class="border-b-2 border-black pb-4 mb-8">
-                    <p class="text-[9px] font-black uppercase tracking-[0.3em] text-red-600 mb-1">Authorization required</p>
-                    <h3 class="text-2xl font-black text-black tracking-tighter uppercase italic">BOOK SYSTEM SLOT</h3>
-                </div>
+        <div class="form-card shadow-2xl shadow-slate-200/50">
+            <form method="POST" class="space-y-8">
+                {% csrf_token %}
 
-                <form method="POST">
-                    {% csrf_token %}
-                    
-                    <div class="grid md:grid-cols-1 gap-6">
-                        <!-- Patient Selection -->
+                <div class="space-y-8">
+                    <!-- Patient Name -->
+                    <div>
+                        <label class="terminal-label">Subject_Entity (Legal Nomenclature)</label>
+                        <input type="text" name="patient_name" placeholder="ENTER FULL NAME" required class="terminal-input uppercase">
+                    </div>
+
+                    <!-- Linked Patient (Optional) -->
+                    <div>
+                        <label class="terminal-label">Registry_Link (Verified ID Mapping)</label>
+                        <select name="patient" class="terminal-input uppercase">
+                            <option value="">-- NO REGISTRY LINK --</option>
+                            {% for patient in patients %}
+                            <option value="{{ patient.id }}">{{ patient.name|upper }} (#{{ patient.patient_id }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Doctor -->
+                    <div>
+                        <label class="terminal-label">Clinical_Practitioner (Authorized Personnel)</label>
+                        <select name="doctor" required class="terminal-input uppercase">
+                            <option value="">-- SELECT SPECIALIST --</option>
+                            {% for doctor in doctors %}
+                            <option value="{{ doctor.id }}">DR. {{ doctor.name|upper }} ({{ doctor.specialization|upper }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-8">
                         <div>
-                            <label class="erp-label">Subject Registry (Patient)</label>
-                            <select name="patient" required class="erp-input">
-                                <option value="">-- SELECT SUBJECT --</option>
-                                {% for patient in patients %}
-                                <option value="{{ patient.id }}">{{ patient.name }} ({{ patient.patient_id }})</option>
-                                {% endfor %}
-                            </select>
+                            <label class="terminal-label">Operational_Date</label>
+                            <input type="date" name="date" required class="terminal-input font-mono">
                         </div>
 
-                        <!-- Doctor Selection -->
                         <div>
-                            <label class="erp-label">Medical Specialist (Doctor)</label>
-                            <select name="doctor" required class="erp-input">
-                                <option value="">-- SELECT SPECIALIST --</option>
-                                {% for doctor in doctors %}
-                                <option value="{{ doctor.id }}">DR. {{ doctor.name|upper }} ({{ doctor.specialization }})</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-
-                        <!-- Date Selection -->
-                        <div>
-                            <label class="erp-label">Operational Date</label>
-                            <input type="date" name="date" required class="erp-input">
-                        </div>
-
-                        <!-- Time Slot Selection -->
-                        <div>
-                            <label class="erp-label">Temporal Window (Time Slot)</label>
-                            <select name="time_slot" required class="erp-input">
+                            <label class="terminal-label">Temporal_Window (Time Slot)</label>
+                            <select name="time_slot" required class="terminal-input uppercase">
                                 <option value="">-- SELECT WINDOW --</option>
+                                <option>09:00 AM - 09:30 AM</option>
+                                <option>09:30 AM - 10:00 AM</option>
                                 <option>10:00 AM - 10:30 AM</option>
                                 <option>10:30 AM - 11:00 AM</option>
                                 <option>11:00 AM - 11:30 AM</option>
                                 <option>11:30 AM - 12:00 PM</option>
-                                <option>01:00 PM - 01:30 PM</option>
-                                <option>01:30 PM - 02:00 PM</option>
                                 <option>02:00 PM - 02:30 PM</option>
                                 <option>02:30 PM - 03:00 PM</option>
                                 <option>03:00 PM - 03:30 PM</option>
@@ -108,16 +97,21 @@
                             </select>
                         </div>
                     </div>
+                </div>
 
-                    <div class="mt-12 pt-8 border-t border-black">
-                        <button type="submit" class="tally-btn w-full py-4 text-sm bg-[#002B5B]">
-                            ALLOCATE SYSTEM SLOT
-                        </button>
-                        <p class="text-center text-[8px] font-black text-black/30 uppercase tracking-[0.2em] mt-6 italic">Secure reservation request initialized. Protocol v5.0 enabled.</p>
-                    </div>
-                </form>
-            </div>
+                <div class="pt-10 border-t border-slate-100">
+                    <button type="submit" class="w-full bg-[#E31E24] text-white py-5 text-[11px] font-black uppercase tracking-[0.3em] hover:bg-slate-800 transition-all shadow-lg shadow-[#E31E24]/20 rounded-lg">
+                        ALLOCATE_TEMPORAL_SLOT
+                    </button>
+                    <p class="text-center text-[8px] font-black text-slate-600 mt-6 uppercase tracking-[0.4em] italic">System Reservation Protocol v4.2 • SECURE_INIT</p>
+                </div>
+            </form>
         </div>
-    </main>
-</body>
-</html>
+
+        <div class="mt-16 text-center opacity-30 flex flex-col items-center">
+            <div class="w-px h-12 bg-slate-300 mb-4"></div>
+            <p class="text-[8px] font-black text-slate-500 uppercase tracking-[0.6em]">BioTrack Protocol: APPT_RESERVE_v4.2 • ENCRYPT_ACTIVE</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

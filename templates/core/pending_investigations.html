@@ -1,0 +1,185 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Lab Investigations | Bharatpur City Hospital{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ledger-table { width: 100%; border-collapse: collapse; background: white; border: 1px solid #E2E8F0; }
+    .ledger-table th { text-align: left; padding: 12px; border: 1px solid #E2E8F0; font-size: 10px; text-transform: uppercase; font-weight: 700; background: #F8FAFC; color: #1E293B; letter-spacing: 0.1em; }
+    .ledger-table td { padding: 12px; border: 1px solid #E2E8F0; font-weight: 500; color: #475569; }
+    .ledger-table tr:hover { background-color: #F8FAFC; }
+
+    .status-pill { padding: 2px 8px; font-size: 8px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; border-radius: 4px; }
+    .pill-pending   { background: #FEF3C7; color: #D97706; }
+    .pill-in-lab    { background: #EFF6FF; color: #3B82F6; }
+    .pill-completed { background: #ECFDF5; color: #10B981; }
+    
+    .btn-green-active {
+        background-color: #10B981 !important;
+        color: white !important;
+        border-color: #059669 !important;
+    }
+</style>
+{% endblock %}
+
+{% block navbar_actions %}
+<div class="flex items-center gap-4">
+    <form method="GET" action="{% url 'lab_terminal' %}" class="bg-white border text-slate-800 rounded-lg px-4 py-2 flex items-center gap-4 w-full md:w-80">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Search Ref / Patient ID..." 
+            class="bg-transparent border-none outline-none text-[10px] font-bold w-full uppercase tracking-wider text-slate-600">
+    </form>
+    <div class="flex items-center gap-2">
+        <button onclick="document.getElementById('creation-modal').classList.remove('hidden')" class="bg-[#1A202C] rounded-lg text-white px-4 py-2 text-[9px] font-black uppercase tracking-widest hover:bg-slate-800 transition-all border border-transparent">
+            + NEW_INVESTIGATION
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-slate-50 min-h-screen p-6">
+    <div class="flex items-end justify-between mb-8">
+        <div>
+            <h2 class="text-lg font-black text-slate-900 uppercase tracking-tight italic">Pending_Investigations</h2>
+            <p class="text-[9px] text-slate-500 font-bold uppercase tracking-[0.2em] mb-2">Diagnostic Laboratory Terminal</p>
+            <p class="text-[9px] text-slate-500 font-bold uppercase tracking-[0.2em]">Manage ordered medical tests</p>
+        </div>
+    </div>
+
+    <div class="bg-white border text-slate-800 rounded-lg shadow-sm overflow-hidden">
+        <table class="ledger-table">
+            <thead>
+                <tr>
+                    <th class="border-r border-slate-100">Test_Ref</th>
+                    <th class="border-r border-slate-100">Patient</th>
+                    <th class="border-r border-slate-100">Category</th>
+                    <th class="border-r border-slate-100">Status_Code</th>
+                    <th class="border-r border-slate-100">Date_Stamp</th>
+                    <th class="text-right">Action_Terminal</th>
+                </tr>
+            </thead>
+            <tbody class="text-[11px]">
+                {% for inv in investigations %}
+                <tr class="registry-row border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                    <td class="p-3">
+                        <span class="font-mono font-black text-slate-900 text-xs">#{{ inv.test_reference_number }}</span>
+                    </td>
+                    <td class="p-3">
+                        <span class="font-bold text-slate-900 uppercase tracking-tight">{{ inv.patient.name }} ({{ inv.patient.patient_id }})</span>
+                    </td>
+                    <td class="p-3 font-bold text-slate-500 uppercase text-xs">
+                        {{ inv.test_category }}
+                    </td>
+                    <td class="p-3">
+                        {% if inv.status == 'PENDING' %}
+                        <span class="status-pill pill-pending">PENDING</span>
+                        {% elif inv.status == 'IN_LAB' %}
+                        <span class="status-pill pill-in-lab">IN_LAB</span>
+                        {% elif inv.status == 'COMPLETED' %}
+                        <span class="status-pill pill-completed">COMPLETED</span>
+                        {% endif %}
+                    </td>
+                    <td class="p-3 text-[10px] font-bold text-slate-500 uppercase tracking-widest font-mono">
+                        {{ inv.created_at|date:"d M, H:i"|upper }}
+                    </td>
+                    <td class="p-3 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            {% if inv.status == 'PENDING' %}
+                                <a href="{% url 'update_investigation_status' inv.id 'IN_LAB' %}" class="px-2 py-1 text-[9px] font-black uppercase tracking-widest text-[#3B82F6] hover:bg-[#E31E24]/10 border border-[#E31E24] transition-all rounded">Process IN_LAB</a>
+                            {% elif inv.status == 'IN_LAB' %}
+                                <a href="{% url 'update_investigation_status' inv.id 'COMPLETED' %}" class="px-2 py-1 text-[9px] font-black uppercase tracking-widest text-[#10B981] hover:bg-emerald-50 border border-emerald-200 transition-all rounded">Mark COMPLETED</a>
+                            {% endif %}
+                            
+                            {% if inv.status == 'COMPLETED' %}
+                                <a href="{% url 'generate_lab_report' inv.id %}" class="btn-green-active px-3 py-1.5 text-[9px] font-black uppercase tracking-widest transition-all rounded border">
+                                    GENERATE REPORT
+                                </a>
+                            {% else %}
+                                <button disabled class="px-3 py-1.5 text-[9px] font-black uppercase tracking-widest text-slate-500 bg-slate-100 border border-slate-200 rounded cursor-not-allowed">
+                                    GENERATE REPORT
+                                </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="h-48">
+                    <td colspan="6" class="text-center">
+                        <div class="opacity-20 flex flex-col items-center">
+                            <svg class="w-12 h-12 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                            <p class="text-slate-500 font-black uppercase tracking-[0.2em] text-[10px] mt-4 italic">No pending investigations found</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal for Creating Investigation -->
+<div id="creation-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+    <div class="bg-white border text-slate-800 rounded-lg shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden p-6 relative">
+        <button onclick="document.getElementById('creation-modal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-500 hover:text-slate-900">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+        <h3 class="text-sm font-black text-slate-900 uppercase tracking-widest border-b border-slate-100 pb-4 mb-4">Initialize Lab Investigation</h3>
+        
+        <form method="POST" action="{% url 'create_lab_investigation' %}">
+            {% csrf_token %}
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Ticket Reference (ID)</label>
+                    <select name="ticket_id" class="w-full bg-slate-50 border border-slate-200 rounded p-2 text-xs font-mono required">
+                        {% for t in recent_tickets %}
+                        <option value="{{ t.id }}">#{{ t.ticket_id }} - {% if t.patient %}{{ t.patient.name }}{% else %}Walk-in{% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Test Category</label>
+                    <input type="text" name="test_category" class="w-full bg-slate-50 border border-slate-200 rounded p-2 text-xs uppercase" placeholder="e.g. BLOOD PANEL" required>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Parameters & Results (JSON Input)</label>
+                <div id="params-container" class="space-y-2">
+                    <div class="flex gap-2">
+                        <input type="text" name="param_key[]" class="flex-1 bg-slate-50 border border-slate-200 rounded p-2 text-xs uppercase" placeholder="Key (e.g. Hemoglobin)" required>
+                        <input type="text" name="param_value[]" class="flex-1 bg-slate-50 border border-slate-200 rounded p-2 text-xs" placeholder="Value (e.g. 14.5 g/dL)" required>
+                    </div>
+                </div>
+                <button type="button" onclick="addParam()" class="mt-2 text-[10px] font-black text-[#E31E24] uppercase tracking-widest">+ Add Parameter</button>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Reference Range Notes</label>
+                <textarea name="reference_range" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded p-2 text-xs" placeholder="Male: 13.8 - 17.2, Female: 12.1 - 15.1"></textarea>
+            </div>
+            
+            <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
+                <button type="button" onclick="document.getElementById('creation-modal').classList.add('hidden')" class="px-4 py-2 border border-slate-200 text-slate-600 text-[10px] font-black uppercase tracking-widest rounded hover:bg-slate-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-[#1A202C] text-white text-[10px] font-black uppercase tracking-widest rounded hover:bg-slate-800">Generate Target</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function addParam() {
+        const container = document.getElementById('params-container');
+        const div = document.createElement('div');
+        div.className = 'flex gap-2';
+        div.innerHTML = `
+            <input type="text" name="param_key[]" class="flex-1 bg-slate-50 border border-slate-200 rounded p-2 text-xs uppercase" placeholder="Key">
+            <input type="text" name="param_value[]" class="flex-1 bg-slate-50 border border-slate-200 rounded p-2 text-xs" placeholder="Value">
+        `;
+        container.appendChild(div);
+    }
+</script>
+{% endblock %}

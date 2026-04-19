@@ -1,0 +1,242 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Lab Diagnostic Terminal | Bharatpur City Hospital{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --elite-navy: #E31E24;
+        --elite-gold: #D4AF37;
+        --elite-slate-50: #F8FAFC;
+        --elite-slate-200: #E2E8F0;
+        --elite-slate-900: #0F172A;
+        --system-green: #10B981;
+    }
+
+    body { background-color: var(--elite-slate-50); overflow-x: hidden; }
+
+    .terminal-container {
+        display: flex;
+        height: calc(100vh - 64px);
+        gap: 1.5rem;
+        padding: 1.5rem;
+        animation: fadeIn 0.4s ease-out;
+    }
+
+    .control-panel { flex: 0 0 350px; display: flex; flex-direction: column; gap: 1.5rem; }
+    .queue-panel { 
+        flex: 1; 
+        background: white; 
+        border: 1px solid var(--elite-slate-200); 
+        border-radius: 1.25rem; 
+        display: flex; 
+        flex-direction: column; 
+        overflow: hidden; 
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03); 
+    }
+
+    .glass-card { background: white; border: 1px solid var(--elite-slate-200); border-radius: 1.25rem; padding: 1.5rem; }
+    
+    .btn-assign-plus {
+        background: var(--elite-navy);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 4px 12px rgba(0,33,71,0.1);
+    }
+
+    .btn-assign-plus:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,33,71,0.2); background: #001A33; }
+
+    .btn-generate-elite {
+        background: var(--system-green);
+        color: white;
+        padding: 0.6rem 1.25rem;
+        border-radius: 0.75rem;
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-generate-elite:hover { background: #059669; transform: translateY(-1px); box-shadow: 0 6px 14px rgba(16, 185, 129, 0.3); }
+    .btn-generate-elite:active { transform: scale(0.95); }
+    
+    .btn-lock { 
+        background: #F1F5F9; 
+        color: #94A3B8; 
+        cursor: not-allowed; 
+        border: 1px solid #E2E8F0; 
+        box-shadow: none;
+    }
+    
+    .btn-lock:hover { background: #F1F5F9; transform: none; box-shadow: none; }
+
+    .ledger-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .ledger-table th { 
+        background: var(--elite-slate-50); 
+        padding: 1rem 1.5rem; 
+        text-align: left; 
+        font-size: 0.7rem; 
+        font-weight: 800; 
+        color: #64748B; 
+        text-transform: uppercase; 
+        border-bottom: 1px solid var(--elite-slate-200); 
+    }
+    .ledger-table td { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--elite-slate-50); font-size: 0.75rem; vertical-align: middle; }
+
+    .pay-status { padding: 0.25rem 0.65rem; border-radius: 2rem; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; }
+    .pay-paid { background: #ECFDF5; color: #059669; }
+    .pay-unpaid { background: #FEF2F2; color: #DC2626; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="terminal-container">
+    <!-- Left Interaction Panel -->
+    <div class="control-panel">
+        <div class="glass-card bg-gradient-to-br from-indigo-900 to-slate-900 border-none p-8">
+            <h1 class="text-slate-900 text-xl font-black uppercase tracking-tighter leading-tight">
+                Diagnostic<br>Terminal_Core
+            </h1>
+            <p class="text-indigo-300 text-[10px] font-bold uppercase mt-2 tracking-widest">Bharatpur City Hospital</p>
+        </div>
+
+        <div class="glass-card">
+            <h3 class="text-[10px] font-black uppercase text-slate-500 mb-6 tracking-wider italic">Operational_Stat_Matrix</h3>
+            <div class="space-y-4">
+                <div class="flex justify-between items-center p-4 bg-slate-50 rounded-lg">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase">Queue_Density</span>
+                    <span class="text-lg font-black text-slate-900">{{ stats.total_pending }}</span>
+                </div>
+                <div class="flex justify-between items-center p-4 bg-rose-50 rounded-lg">
+                    <span class="text-[10px] font-bold text-rose-600 uppercase">STAT_Priority</span>
+                    <span class="text-lg font-black text-rose-700">{{ stats.urgent_count }}</span>
+                </div>
+                <div class="flex justify-between items-center p-4 bg-emerald-50 rounded-lg">
+                    <span class="text-[10px] font-bold text-emerald-600 uppercase">today_archived</span>
+                    <span class="text-lg font-black text-emerald-700">{{ stats.completed_today }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card mt-auto">
+            <form method="GET" class="relative">
+                <input type="text" name="q" placeholder="Lookup Subject / ID..." value="{{ query }}"
+                       class="w-full bg-slate-50 border border-slate-200 rounded-lg py-3 px-4 text-xs font-bold focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#E31E24]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right Live Queue Panel -->
+    <div class="queue-panel">
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-white border text-slate-800 sticky top-0 z-10 transition-all">
+            <h3 class="text-xs font-black text-[#E31E24] uppercase tracking-widest flex items-center gap-3">
+                <span class="w-2 h-2 bg-indigo-500 rounded-full animate-pulse"></span>
+                DIAGNOSTIC_PENDING_QUEUE
+            </h3>
+            
+            <button onclick="openCascadeModal()" class="btn-assign-plus group">
+                <svg class="w-4 h-4 transition-transform group-hover:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                + ASSIGN_NEW_TEST
+            </button>
+        </div>
+
+        <div class="overflow-y-auto flex-1 custom-scrollbar">
+            <table class="ledger-table">
+                <thead>
+                    <tr>
+                        <th>ENTRY_ID</th>
+                        <th>SUBJECT_NAME</th>
+                        <th>TEST_TYPE</th>
+                        <th>PAYMENT_STATUS</th>
+                        <th>ACTION_MATRIX</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inv in investigations %}
+                    <tr class="group hover:bg-slate-50 transition-all">
+                        <td class="font-black text-slate-900 group-hover:text-[#E31E24] transition-colors uppercase">
+                            {{ inv.test_reference_number }}
+                            {% if inv.urgency == 'STAT' %}
+                            <span class="ml-2 px-1.5 py-0.5 bg-rose-100 text-rose-600 rounded text-[8px] font-black animate-pulse">STAT</span>
+                            {% endif %}
+                        </td>
+                        <td class="leading-relaxed">
+                            <span class="font-bold text-slate-900 text-sm block">{{ inv.patient.name }}</span>
+                            <span class="text-[9px] font-bold text-slate-500 uppercase tracking-tighter">{{ inv.patient.patient_id }}</span>
+                        </td>
+                        <td>
+                            <span class="px-2 py-1 bg-slate-100 text-slate-600 rounded font-black uppercase text-[9px] border border-slate-200">
+                                {{ inv.lab_test.name }}
+                            </span>
+                        </td>
+                        <td>
+                            {% with inv.registry_ledger.bill_set.first as bill %}
+                            {% if bill.status == 'Paid' %}
+                                <span class="pay-status pay-paid">PAID_RECONCILED</span>
+                            {% else %}
+                                <span class="pay-status pay-unpaid">UNPAID_PENDING</span>
+                            {% endif %}
+                            {% endwith %}
+                        </td>
+                        <td class="relative z-50" style="position: relative; z-index: 50;">
+                            {% with inv.registry_ledger.bill_set.first as bill %}
+                                <!-- DEBUG MODE: Disabled attribute and status check removed -->
+                                <a href="{% url 'generate_lab_report' inv.id %}" 
+                                   class="btn-generate-elite" 
+                                   style="background-color: #E31E24; color: white; cursor: pointer; pointer-events: auto !important;"
+                                   onclick="console.log('Button clicked for ID: {{ inv.test_reference_number }} | Bill Status: {{ bill.status }}');">
+                                    <i class="fa-solid fa-print"></i>
+                                    GENERATE_REPORT
+                                </a>
+                            {% endwith %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="py-24 text-center">
+                            <div class="flex flex-col items-center gap-3">
+                                <svg class="w-12 h-12 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                                <span class="text-[10px] font-black text-slate-600 uppercase tracking-widest">Active_Queue_Is_Empty</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Partials -->
+{% include "core/partials/assign_lab_modal.html" %}
+
+<script>
+    function openCascadeModal() {
+        const modal = document.getElementById('cascadeModal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+    }
+</script>
+{% endblock %}

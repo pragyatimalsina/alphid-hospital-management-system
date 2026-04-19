@@ -1,0 +1,344 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}OPD Triage Pad | Registered Subject Validation | Bharatpur City Hospital{% endblock %}
+
+{% block extra_head %}
+<!-- Pixel-Perfect Clinical Assets -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=Roboto+Mono:wght@400;700&family=Libre+Barcode+128&family=Times+New+Roman&display=swap" rel="stylesheet">
+<style>
+    /* Global Clinical Font Reset */
+    body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; color: #1A202C; }
+
+    /* Print Protocol: A4 Pixel-Perfect Execution (Local Override) */
+    @media print {
+        #opd-form { display: none !important; }
+        
+        #success-panel { 
+            display: block !important; 
+            width: 210mm !important; 
+            min-height: 297mm;
+            padding: 10mm !important;
+            margin: 0 auto !important; 
+            border: none !important; 
+            box-shadow: none !important; 
+        }
+        .report-wrapper {
+            margin-top: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+    }
+
+    /* Success Panel Architecture (A4 Representation) */
+    .report-wrapper {
+        width: 100%;
+        max-width: 800px;
+        min-height: 1000px; /* Screen fallback */
+        background: #fff;
+        margin: 0 auto;
+        padding: 40px;
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Scribd Color Palette */
+    .color-maroon { color: #B22222; }
+    .color-navy { color: #1E3A8A; }
+
+    /* Typography Blueprint */
+    .barcode-font { font-family: 'Libre Barcode 128', cursive; font-size: 36px; line-height: 1; }
+    .label-9pt { font-size: 8.5pt; font-weight: 700; color: #000; text-transform: uppercase; }
+    .value-9pt { font-size: 9pt; font-weight: 700; color: #000; text-transform: uppercase; }
+    .dept-header { background-color: #CBD5E1; border: 1.5px solid #000; padding: 6px 12px; font-size: 10pt; font-weight: 800; text-transform: uppercase; margin-top: 20px; }
+
+    /* Searchable Input Styling */
+    .search-input { width: 100%; border: 1px solid #E2E8F0; padding: 14px 18px; font-size: 13px; font-weight: 700; color: #E31E24; outline: none; border-radius: 8px; transition: all 0.2s; }
+    .search-input:focus { border-color: #E31E24; background: #fff; box-shadow: 0 0 0 4px rgba(0,33,71,0.05); }
+    .opd-label { font-size: 10px; font-weight: 900; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.15em; display: block; margin-bottom: 10px; }
+    
+    .hidden { display: none !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center pt-10 pb-24 min-h-screen">
+    
+    <!-- HEADER LOGO (Screen Only) -->
+    <div class="mb-10 text-center no-print">
+        <h1 class="text-xs font-black uppercase tracking-[0.4em] text-slate-600 mb-2">Operational_Console</h1>
+        <h2 class="text-2xl font-black text-[#E31E24] uppercase tracking-tighter italic">OPD_Triage_Pad_v4</h2>
+    </div>
+
+    <!-- MAIN INTERFACE TERMINAL -->
+    <div class="w-full max-w-2xl px-6 no-print" id="opd-form">
+        <div class="bg-white border text-slate-800 rounded-3xl shadow-2xl p-10 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1.5 bg-[#E31E24]"></div>
+            
+            <form id="ticket-form" method="POST" class="space-y-8">
+                {% csrf_token %}
+                <input type="hidden" name="ajax" value="true">
+
+                <!-- 1. REGISTERED SUBJECT SELECTION -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="opd-label" style="margin-bottom: 0;">SUBJECT_IDENTIFIER (NAME OR PAT-ID)</label>
+                        <span class="text-[9px] font-black tracking-widest text-[#E31E24] bg-slate-200 px-2 py-0.5 rounded-full border border-slate-300">NEW_WALK_IN</span>
+                    </div>
+                    <input list="patient-list" id="patient-search" name="patient_name" class="search-input" placeholder="Enter Registration Name or PAT-ID..." required>
+                    <datalist id="patient-list">
+                        {% for p in patients %}
+                        <option value="{{ p.name }} ({{ p.patient_id }})" data-id="{{ p.id }}">
+                        {% endfor %}
+                    </datalist>
+                    <input type="hidden" name="patient" id="patient-id-hidden">
+                    <p id="validation-alert" class="hidden text-[10px] font-black text-rose-500 mt-2 uppercase italic tracking-widest bg-rose-50 p-2 rounded border border-rose-100">
+                        Patient Not Found - Please Register First
+                    </p>
+                </div>
+
+                <!-- 2. CLINICAL LOGISTICS -->
+                <div class="grid grid-cols-2 gap-8">
+                    <div>
+                        <label class="opd-label">Medical_Specialist</label>
+                        <select name="doctor" class="search-input" required>
+                            <option value="">Select Consultant...</option>
+                            {% for d in doctors %}
+                            <option value="{{ d.id }}" {% if d.id|stringformat:"s" == selected_doctor_id %}selected{% endif %}>
+                                Dr. {{ d.name }} - {{ d.get_specialization_display }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="opd-label">Triage_Priority</label>
+                        <select name="priority" class="search-input">
+                            <option value="Normal">NORMAL_FLOW</option>
+                            <option value="Urgent">URGENT_TRIAGE</option>
+                            <option value="Emergency">EMERGENCY_STATUS</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- SUBMISSION TRIGGER -->
+                <button type="submit" id="submit-btn" class="w-full bg-[#E31E24] text-white py-6 text-xs font-black uppercase tracking-[0.4em] hover:bg-slate-800 transition-all shadow-xl shadow-[#E31E24]/20 rounded-lg flex items-center justify-center gap-3">
+                    <span id="btn-text">GENERATE_PROTOCOL_TOKEN</span>
+                    <svg id="loading-spinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SUCCESS PANEL: PIXEL-PERFECT CLINICAL REPORT -->
+    <div id="success-panel" class="hidden w-full max-w-4xl px-6">
+        <div class="report-wrapper p-10 mt-10">
+            <!-- Header Block -->
+            <div class="flex justify-between items-start mb-6">
+                <div class="flex items-center gap-5">
+                    <div class="w-20 h-20 border-4 border-[#B22222] rounded-full flex items-center justify-center bg-white border text-slate-800 p-1">
+                        <div class="w-full h-full border-2 border-slate-100 rounded-full flex items-center justify-center">
+                            <span class="color-maroon font-black text-4xl italic">H</span>
+                        </div>
+                    </div>
+                    <div>
+                        <h1 class="color-maroon text-2xl font-bold italic tracking-tight m-0" style="font-family: 'Times New Roman', serif;">OPD CONSULTATION & TRIAGE RECORD</h1>
+                        <h2 class="color-navy text-xs font-bold uppercase tracking-wider m-0">University of the Punjab</h2>
+                    </div>
+                </div>
+                <div class="text-right flex flex-col gap-1">
+                    <div class="flex flex-col items-end">
+                        <span class="label-9pt">Patient No.:</span>
+                        <div id="res-pid-bc" class="barcode-font text-[#000]">--</div>
+                        <span id="res-pid" class="font-mono text-[9pt] font-black">--</span>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="label-9pt">Ticket Code:</span>
+                        <div id="res-tcode-bc" class="barcode-font text-[#000]">--</div>
+                        <span id="res-tcode" class="font-mono text-[9pt] font-black">--</span>
+                        <span id="res-tid" class="hidden"></span>
+                        <span id="res-tid-bc" class="hidden"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metadata Grid -->
+            <div class="border-t border-b border-black py-5 grid grid-cols-2 gap-x-12 gap-y-1.5">
+                <div class="flex justify-between border-b border-slate-100">
+                    <span class="label-9pt">Medical Record ID:</span>
+                    <span id="res-id-val" class="value-9pt italic">--</span>
+                </div>
+                <div class="flex justify-between border-b border-slate-100">
+                    <span class="label-9pt">Registration Date:</span>
+                    <span id="res-date" class="value-9pt">--</span>
+                </div>
+                <div class="flex justify-between border-b border-slate-100">
+                    <span class="label-9pt">Patient Name:</span>
+                    <span id="res-name" class="value-9pt font-black">--</span>
+                </div>
+                <div class="flex justify-between border-b border-slate-100">
+                    <span class="label-9pt">Department:</span>
+                    <span id="res-dept" class="value-9pt">General_OPD</span>
+                </div>
+                <div class="flex justify-between border-b border-slate-100">
+                    <span class="label-9pt">Subject Category:</span>
+                    <span class="value-9pt italic">Registered_Subject</span>
+                </div>
+                <div class="flex justify-between border-b border-slate-100">
+                    <span class="label-9pt">Lead Consultant:</span>
+                    <span id="res-consult" class="value-9pt font-black">--</span>
+                </div>
+            </div>
+
+            <!-- Clinical Ledger -->
+            <div class="dept-header">Department of Clinical Admission & Triage</div>
+            <table class="w-full border-l border-r border-b border-black">
+                <thead>
+                    <tr class="bg-slate-50/50">
+                        <th class="text-left border-r border-black p-3 label-9pt tracking-[0.3em]" style="width: 70%;">T E S T / PROTOCOL</th>
+                        <th class="text-center p-3 label-9pt tracking-[0.3em]">RESULT / STATUS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="border-t border-black">
+                        <td class="border-r border-black p-4 text-[10pt] font-black italic">TRIAGE_QUEUE_LOG_POSITION</td>
+                        <td id="res-qnum" class="text-center text-3xl font-black italic">--</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- PRESCRIPTION & CLINICAL REMARKS (EXPANDED GAP) -->
+            <div class="dept-header">PRESCRIPTION & CLINICAL REMARKS</div>
+            <div class="w-full border-l border-r border-b border-black h-[520px] relative bg-white border text-slate-800 overflow-hidden p-4">
+                <!-- Handwritten Guidance Lines (Spaced exactly 40px / 10 lines) -->
+                <div class="absolute inset-x-0 top-0 pointer-events-none px-4 py-10 flex flex-col" style="gap: 40px;">
+                    <div class="border-b border-dashed border-slate-300 w-full h-0"></div>
+                    <div class="border-b border-dashed border-slate-300 w-full h-0"></div>
+                    <div class="border-b border-dashed border-slate-300 w-full h-0"></div>
+                    <div class="border-b border-dashed border-slate-300 w-full h-0"></div>
+                    <div class="border-b border-dashed border-slate-300 w-full h-0"></div>
+                    <div class="border-b border-dashed border-slate-300 w-full h-0"></div>
+                    <div class="border-b border-dashed border-slate-300 w-full h-0"></div>
+                    <div class="border-b border-dashed border-slate-300 w-full h-0"></div>
+                    <div class="border-b border-dashed border-slate-300 w-full h-0"></div>
+                    <div class="border-b border-dashed border-slate-300 w-full h-0"></div>
+                    <div class="border-b border-dashed border-slate-300 w-full h-0"></div>
+                    <div class="border-b border-dashed border-slate-300 w-full h-0"></div>
+                </div>
+                <p class="text-[8pt] text-slate-600 font-bold uppercase italic opacity-30 select-none">Rx / Clinical Observations / Recommendations...</p>
+            </div>
+
+            <!-- Electronic Verification -->
+            <div class="mt-auto pt-8 text-center">
+                <p class="text-[7pt] font-black uppercase tracking-tight mb-1 text-slate-500">Electronically verified report. No signatures necessary.</p>
+                <div class="flex justify-between items-end mt-10 px-6">
+                    <div class="text-center border-t border-slate-200 pt-2 w-32">
+                        <p class="text-[8pt] font-bold uppercase">System_Auth</p>
+                        <p class="text-[7pt] text-slate-500">Digital_Log_Terminal</p>
+                    </div>
+                    <div class="flex flex-col items-end gap-2">
+                        <div class="text-[7pt] font-bold italic color-navy uppercase">Date/Time: ____________________</div>
+                        <div class="text-center border-t border-slate-200 pt-2 w-48">
+                            <p class="text-[8pt] font-bold uppercase">Clinical_Lead</p>
+                            <p class="text-[7pt] text-slate-500">Authorized_Signatory</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Trigger (UI Only) -->
+            <div class="mt-16 flex justify-between gap-4 no-print border-t border-slate-100 pt-10">
+                <button onclick="location.reload()" class="flex-1 py-4 text-slate-500 hover:text-[#E31E24] text-[10px] font-black uppercase tracking-widest italic hover:bg-slate-50 rounded-lg transition-all">
+                    NEW_SESSION_INITIALIZATION
+                </button>
+                <button onclick="window.print()" class="flex-1 bg-[#E31E24] text-white py-4 text-[10px] font-black uppercase tracking-widest shadow-xl shadow-[#E31E24]/20 rounded-lg hover:bg-slate-800 transition-all">
+                    PRINT_OFFICIAL_TOKEN
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const searchInput = document.getElementById('patient-search');
+    const hiddenIdInput = document.getElementById('patient-id-hidden');
+    const datalist = document.getElementById('patient-list');
+    const alertBox = document.getElementById('validation-alert');
+    const form = document.getElementById('ticket-form');
+    const successPanel = document.getElementById('success-panel');
+    const opdForm = document.getElementById('opd-form');
+    const submitBtn = document.getElementById('submit-btn');
+
+    // 1. Datalist Validation Logic
+    searchInput.addEventListener('input', function() {
+        let options = Array.from(datalist.options);
+        let match = options.find(opt => opt.value === this.value);
+        
+        if (match) {
+            hiddenIdInput.value = match.getAttribute('data-id');
+            alertBox.classList.add('hidden');
+            searchInput.classList.remove('border-rose-500');
+            submitBtn.disabled = false;
+        } else {
+            hiddenIdInput.value = "";
+            if (this.value.length > 2) {
+                alertBox.classList.add('hidden');
+                searchInput.classList.remove('border-rose-500');
+                submitBtn.disabled = false;
+            } else {
+                alertBox.classList.remove('hidden');
+                searchInput.classList.add('border-rose-500');
+                submitBtn.disabled = true;
+            }
+        }
+    });
+
+    // 2. Submission & Report Generation
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        if (!hiddenIdInput.value && searchInput.value.length <= 2) {
+            alertBox.classList.remove('hidden');
+            return;
+        }
+
+        submitBtn.classList.add('opacity-50', 'pointer-events-none');
+        document.getElementById('loading-spinner').classList.remove('hidden');
+
+        fetch('', {
+            method: 'POST',
+            body: new FormData(this),
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                opdForm.classList.add('hidden');
+                successPanel.classList.remove('hidden');
+                
+                // DATA BINDING
+                document.getElementById('res-pid').textContent = data.patient_no;
+                document.getElementById('res-pid-bc').textContent = data.patient_no;
+                document.getElementById('res-id-val').textContent = data.patient_no;
+                document.getElementById('res-tcode').textContent = data.ticket_code;
+                document.getElementById('res-tcode-bc').textContent = data.ticket_code;
+                document.getElementById('res-tid').textContent = data.ticket_id;
+                document.getElementById('res-tid-bc').textContent = data.ticket_id;
+                document.getElementById('res-name').textContent = data.patient_name;
+                document.getElementById('res-date').textContent = data.reg_date;
+                document.getElementById('res-consult').textContent = data.consultant;
+                document.getElementById('res-qnum').textContent = 'POS-' + data.queue_number.toString().padStart(3, '0');
+                document.getElementById('res-priority').textContent = data.priority.toUpperCase();
+
+                // Trigger Print Mode after short delay
+                setTimeout(() => { window.print(); }, 1200);
+            } else {
+                alert("SYSTEM ERROR: " + data.message);
+                location.reload();
+            }
+        });
+    });
+</script>
+{% endblock %}

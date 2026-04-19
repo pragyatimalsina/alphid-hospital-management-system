@@ -1,0 +1,214 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="p-6 relative z-10">
+    <div class="flex justify-between items-center mb-8 relative z-20">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight uppercase italic">BLOOD_BANK_RESERVE_REGISTRY</h1>
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-1">Cryogenic Inventory & Serological Protocol Hub</p>
+        </div>
+        <div class="flex gap-3 pointer-events-auto">
+            <button onclick="toggleRequestModal(true)" 
+                class="px-4 py-2 border-2 border-[#E31E24] text-[#E31E24] text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-[#E31E24] hover:text-white transition-all shadow-sm active:scale-95 cursor-pointer relative z-30">
+                REQUEST_EMERGENCY_UNITS
+            </button>
+        </div>
+    </div>
+
+    <!-- Inventory Visualization -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        {% for item in inventory %}
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center hover:shadow-md transition-shadow">
+            <div class="w-16 h-16 rounded-full 
+                {% if item.color == 'emerald' %}bg-emerald-50 border-emerald-100 text-emerald-600
+                {% elif item.color == 'rose' %}bg-rose-50 border-rose-100 text-rose-600
+                {% elif item.color == 'amber' %}bg-amber-50 border-amber-100 text-amber-600
+                {% else %}bg-slate-50 border-slate-100 text-slate-600{% endif %} 
+                border flex items-center justify-center mb-4">
+                <span class="text-xl font-black italic tracking-tighter">{{ item.type }}</span>
+            </div>
+            <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">{{ item.status }}</p>
+            <p class="text-3xl font-black text-slate-900 italic">{{ item.units }} <span class="text-[12px] text-slate-400 uppercase font-bold not-italic">units</span></p>
+            <div class="w-full bg-slate-100 h-1.5 rounded-full mt-4 overflow-hidden">
+                <div class="{% if item.color == 'emerald' %}bg-emerald-500{% elif item.color == 'rose' %}bg-rose-500{% elif item.color == 'amber' %}bg-amber-500{% else %}bg-slate-400{% endif %} h-full" style="width: {% if item.units > 15 %}100{% else %}{{ item.units|add:item.units|add:item.units|add:item.units }}{% endif %}%"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Detailed Ledger -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="p-5 border-b border-slate-50 bg-slate-50/30 flex justify-between items-center">
+            <h3 class="text-[10px] font-black text-slate-900 uppercase tracking-widest">Master_Inventory_Ledger_Archive</h3>
+            <span class="text-[9px] font-mono font-bold text-slate-400">SESSION_LIVE</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50/50 border-b border-slate-100">
+                        <th class="px-6 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest">Timestamp</th>
+                        <th class="px-6 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest">Type</th>
+                        <th class="px-6 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest">Quantity</th>
+                        <th class="px-6 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest">For_Subject</th>
+                        <th class="px-6 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest text-right">Protocol_Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for req in recent_requests %}
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="px-6 py-4 font-mono font-black text-slate-400 text-xs">{{ req.timestamp|date:"H:i:s" }}</td>
+                        <td class="px-6 py-4 font-black text-rose-600 italic text-xs">{{ req.blood_type }}</td>
+                        <td class="px-6 py-4 font-bold text-slate-700 text-xs">{{ req.units_requested }} Units</td>
+                        <td class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase italic">{{ req.requested_for }}</td>
+                        <td class="px-6 py-4 text-right">
+                            <span class="px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-tighter border
+                                {% if req.priority == 'Emergency' %}bg-rose-50 text-rose-600 border-rose-100
+                                {% elif req.priority == 'Urgent' %}bg-amber-50 text-amber-600 border-amber-100
+                                {% else %}bg-slate-50 text-slate-500 border-slate-200{% endif %}">
+                                AUTH_{{ req.priority }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-12 text-center text-slate-400">
+                            <p class="text-[10px] font-black uppercase tracking-[0.2em] italic mb-1">Log_Registry_Empty</p>
+                            <p class="text-[8px] font-bold uppercase tracking-widest">No emergency dispatches recorded in the current cycle</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Emergency Request Modal -->
+<div id="requestModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[9999] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg overflow-hidden border border-white/20 animate-in fade-in zoom-in duration-300">
+        <div class="p-8 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+            <div>
+                <h2 class="text-xl font-black text-slate-900 tracking-tight uppercase italic">EMERGENCY_BLOOD_REQUEST</h2>
+                <p class="text-[10px] font-black text-rose-600 uppercase tracking-widest mt-0.5">Disbursement Authorization Protocol</p>
+            </div>
+            <button onclick="toggleRequestModal(false)" class="w-10 h-10 rounded-full bg-white border border-slate-100 flex items-center justify-center text-slate-400 hover:text-rose-600 transition-colors shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        
+        <form id="emergencyRequestForm" onsubmit="handleRequestSubmit(event)" class="p-10">
+            {% csrf_token %}
+            <div class="space-y-8">
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-3">Target_Blood_Type</label>
+                        <select name="blood_type" required class="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-black text-slate-900 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 transition-all cursor-pointer">
+                            <option value="A+">A Positive (A+)</option>
+                            <option value="A-">A Negative (A-)</option>
+                            <option value="B+">B Positive (B+)</option>
+                            <option value="B-">B Negative (B-)</option>
+                            <option value="O+">O Positive (O+)</option>
+                            <option value="O-">O Negative (O-)</option>
+                            <option value="AB+">AB Positive (AB+)</option>
+                            <option value="AB-">AB Negative (AB-)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-3">Unit_Quantity</label>
+                        <input type="number" name="units" min="1" max="10" value="1" required
+                            class="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-black focus:outline-none focus:ring-4 focus:ring-emerald-500/10 transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-3">Subject_Identity (Optional)</label>
+                    <input type="text" name="patient_name" placeholder="E.g. CASE-9281 / UNIT-ALPHA"
+                        class="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-[11px] font-bold focus:outline-none focus:ring-4 focus:ring-emerald-500/10 transition-all">
+                </div>
+
+                <div>
+                    <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-3">Clinical_Priority</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <label class="relative group cursor-pointer">
+                            <input type="radio" name="priority" value="Normal" checked class="sr-only peer">
+                            <div class="px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-center text-[9px] font-black uppercase tracking-widest text-slate-400 peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900 transition-all">Normal</div>
+                        </label>
+                        <label class="relative group cursor-pointer">
+                            <input type="radio" name="priority" value="Urgent" class="sr-only peer">
+                            <div class="px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-center text-[9px] font-black uppercase tracking-widest text-slate-400 peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 transition-all">Urgent</div>
+                        </label>
+                        <label class="relative group cursor-pointer">
+                            <input type="radio" name="priority" value="Emergency" class="sr-only peer">
+                            <div class="px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-center text-[9px] font-black uppercase tracking-widest text-slate-400 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 transition-all">Emergency</div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12">
+                <button type="submit" id="submitBtn" class="w-full bg-[#E31E24] text-white rounded-2xl py-5 text-[11px] font-black uppercase tracking-[0.3em] shadow-xl shadow-rose-200 hover:bg-black hover:shadow-none translate-y-0 active:translate-y-1 transition-all">
+                    AUTHORIZE_DISBURSEMENT
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleRequestModal(show) {
+    const modal = document.getElementById('requestModal');
+    if (show) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    } else {
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+}
+
+async function handleRequestSubmit(event) {
+    event.preventDefault();
+    const form = event.target;
+    const formData = new FormData(form);
+    const submitBtn = document.getElementById('submitBtn');
+    
+    submitBtn.innerText = 'PROCESSING_PROTOCOL...';
+    submitBtn.disabled = true;
+
+    try {
+        const response = await fetch("{% url 'blood_bank_request' %}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            submitBtn.innerText = 'PROTOCOL_AUTHORIZED';
+            submitBtn.classList.replace('bg-[#E31E24]', 'bg-emerald-600');
+            setTimeout(() => {
+                window.location.reload();
+            }, 800);
+        } else {
+            alert(data.message || 'REGISTRY_ERROR: Disbursement failed.');
+            submitBtn.innerText = 'RETRY_AUTHORIZATION';
+            submitBtn.disabled = false;
+        }
+    } catch (error) {
+        console.error('Protocol Failure:', error);
+        alert('SYSTEM_ERROR: Connection to Reserve_Registry failed.');
+        submitBtn.innerText = 'INITIATE_RETRY';
+        submitBtn.disabled = false;
+    }
+}
+
+// Close on escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') toggleRequestModal(false);
+});
+</script>
+{% endblock %}

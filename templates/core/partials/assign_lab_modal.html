@@ -1,0 +1,95 @@
+<!-- CASCADE_TEST_ASSIGNMENT MODAL -->
+<div id="cascadeModal" class="fixed inset-0 z-[5000] hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeCascadeModal()"></div>
+    <div class="bg-white border text-slate-800 w-full max-w-lg rounded-2xl shadow-2xl relative z-10 overflow-hidden border border-slate-200">
+        <div class="p-6 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+            <div>
+                <h3 class="text-sm font-black text-[#E31E24] uppercase tracking-wider">CASCADE_TEST_ASSIGNMENT</h3>
+                <p class="text-[10px] font-bold text-slate-500 uppercase mt-1">Multi-Step Investigative Protocol</p>
+            </div>
+            <button onclick="closeCascadeModal()" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-200 text-slate-500 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <form action="{% url 'assign_lab_test_terminal' %}" method="POST" id="cascadeForm" class="p-8">
+            {% csrf_token %}
+            
+            <!-- Step 1: Select Patient -->
+            <div id="step-1" class="cascade-step active space-y-4">
+                <label class="block text-[10px] font-black text-slate-500 uppercase mb-1">01. Identity_Selection</label>
+                <select name="patient_id" id="patient_select" required class="w-full bg-slate-50 border-slate-200 border rounded-lg p-4 text-xs font-bold focus:ring-2 focus:ring-[#E31E24] outline-none" onchange="fetchPatientTickets(this.value)">
+                    <option value="" disabled selected>Select Subject Patient...</option>
+                    {% for p in patients %}
+                    <option value="{{ p.id }}">{{ p.name }} ({{ p.patient_id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Step 2: Select Ticket -->
+            <div id="step-2" class="cascade-step mt-6 space-y-4">
+                <label class="block text-[10px] font-black text-slate-500 uppercase mb-1">02. Clinical_Encounter_Mapping</label>
+                <select name="ticket_id" id="ticket_select" required class="w-full bg-slate-50 border-slate-200 border rounded-lg p-4 text-xs font-bold focus:ring-2 focus:ring-[#E31E24] outline-none">
+                    <option value="" disabled selected>Identify Active Encounters...</option>
+                </select>
+                <p id="no-ticket-msg" class="text-[9px] font-bold text-rose-500 mt-2 hidden">No Active Encounters (Pending Tickets) found for this patient.</p>
+            </div>
+
+            <!-- Step 3: Select Test -->
+            <div id="step-3" class="cascade-step mt-6 space-y-4">
+                <label class="block text-[10px] font-black text-slate-500 uppercase mb-1">03. Investigation_Parameters</label>
+                <div class="grid grid-cols-2 gap-4">
+                    <select name="test_id" required class="w-full bg-slate-50 border-slate-200 border rounded-lg p-4 text-xs font-bold focus:ring-2 focus:ring-[#E31E24] outline-none col-span-2">
+                        <option value="" disabled selected>Select Diagnostic Test...</option>
+                        {% for test in lab_tests %}
+                        <option value="{{ test.id }}">{{ test.name }} - Rs. {{ test.price }}</option>
+                        {% endfor %}
+                    </select>
+                    <select name="urgency" class="w-full bg-slate-50 border-slate-200 border rounded-lg p-4 text-xs font-bold focus:ring-2 focus:ring-[#E31E24] outline-none">
+                        <option value="ROUTINE">Protocol: Routine</option>
+                        <option value="STAT">Protocol: STAT_Urgent</option>
+                    </select>
+                    <button type="submit" class="bg-[#E31E24] text-white p-4 rounded-lg text-xs font-black uppercase hover:bg-slate-900 transition-all flex items-center justify-center gap-2"> 
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        Deploy Order 
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function closeCascadeModal() {
+        document.getElementById('cascadeModal').classList.add('hidden');
+        document.getElementById('cascadeModal').classList.remove('flex');
+    }
+
+    async function fetchPatientTickets(patientId) {
+        if (!patientId) return;
+        
+        const select = document.getElementById('ticket_select');
+        const msg = document.getElementById('no-ticket-msg');
+        
+        select.innerHTML = '<option value="" disabled selected>Fetching Encounters...</option>';
+        
+        try {
+            const response = await fetch(`/api/v1/lab/tickets/?patient_id=${patientId}`);
+            const data = await response.json();
+            
+            if (data.items && data.items.length > 0) {
+                select.innerHTML = '<option value="" disabled selected>Select Active Encounter...</option>';
+                data.items.forEach(t => {
+                    select.innerHTML += `<option value="${t.id}">${t.ticket_id} | ${t.date} (Dr. ${t.doctor})</option>`;
+                });
+                msg.classList.add('hidden');
+            } else {
+                select.innerHTML = '<option value="" disabled>No Active Encounters</option>';
+                msg.classList.remove('hidden');
+            }
+        } catch (error) {
+            console.error('API Error:', error);
+            select.innerHTML = '<option value="" disabled>Fetch Error</option>';
+        }
+    }
+</script>

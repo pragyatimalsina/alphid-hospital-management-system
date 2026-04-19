@@ -1,102 +1,129 @@
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doctors | BioTrack Elite HMS</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-</head>
+{% block title %}Verified Personnel Directory | Bharatpur City Hospital{% endblock %}
 
-<body class="antialiased text-black bg-[#E3EAEB]">
-    <!-- Sidebar Include -->
-    {% include 'core/sidebar.html' %}
+{% block extra_css %}
+<style>
+    .ledger-table { width: 100%; border-collapse: collapse; background: white; border: 1px solid #E2E8F0; }
+    .ledger-table th { text-align: left; padding: 12px; border: 1px solid #E2E8F0; font-size: 10px; text-transform: uppercase; font-weight: 700; background: #F8FAFC; color: #1E293B; letter-spacing: 0.1em; }
+    .ledger-table td { padding: 12px; border: 1px solid #E2E8F0; font-weight: 500; color: #475569; }
+    .ledger-table tr:hover { background-color: #F8FAFC; }
+    .ledger-table tr:nth-child(even) { background-color: #F9FAFB; }
 
-    <!-- Main Workspace -->
-    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
-        <!-- Header -->
-        <header class="flex justify-between items-center mb-6 pl-4 bg-[#004040] p-4 border-b border-black">
-            <div>
-                <h2 class="text-xl font-black text-white uppercase tracking-tight">Specialist Directory</h2>
-                <p class="text-white/70 text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold">Verified Medical Personnel Registry</p>
-            </div>
-            <a href="{% url 'doctor_form' %}" class="tally-btn">+ Register Specialist</a>
-        </header>
+    .status-pill { padding: 2px 8px; font-size: 8px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; }
+    .pill-online    { background: #F0FDF4; color: #10B981; }
+    .pill-oncall    { background: #FFFBEB; color: #D97706; }
+    .pill-offline   { background: #F1F5F9; color: #64748B; }
+    .pill-spec      { background: #EFF6FF; color: #3B82F6; }
+</style>
+{% endblock %}
 
-        <!-- Doctor Table -->
-        <div class="px-4">
-            <div class="overflow-x-auto">
-                <table class="ledger-table">
-                    <thead>
-                        <tr>
-                            <th>Expert Profile</th>
-                            <th>Specialization</th>
-                            <th>Experience</th>
-                            <th>Status</th>
-                            <th>Contact</th>
-                            <th class="text-right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for doctor in doctors %}
-                        <tr>
-                            <td>
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 border border-black overflow-hidden bg-white shrink-0">
-                                        {% if doctor.profile_pic %}
-                                        <img src="{{ doctor.profile_pic.url }}" alt="{{ doctor.name }}" class="w-full h-full object-cover">
-                                        {% else %}
-                                        <div class="w-full h-full flex items-center justify-center font-black text-xs">DOC</div>
-                                        {% endif %}
-                                    </div>
-                                    <div>
-                                        <p class="font-bold text-black">Dr. {{ doctor.name }}</p>
-                                        <p class="text-[10px] text-black/60 font-black uppercase">Staff ID: #{{ doctor.id|stringformat:"03d" }}</p>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="bg-indigo-50 border border-indigo-200 text-[#4318FF] px-2 py-0.5 font-black uppercase text-[9px]">
-                                    {{ doctor.specialization }}
-                                </span>
-                            </td>
-                            <td class="font-mono-numbers">
-                                {{ doctor.experience }} Years
-                            </td>
-                            <td>
-                                <span class="font-bold uppercase text-[10px] {% if doctor.status == 'Online' %}text-emerald-600{% elif doctor.status == 'On-Call' %}text-amber-600{% else %}text-slate-400{% endif %}">
-                                    {{ doctor.status }}
-                                </span>
-                            </td>
-                            <td>
-                                <div class="flex flex-col text-[10px] font-bold">
-                                    <span>{{ doctor.email }}</span>
-                                    <span class="font-mono-numbers text-black/60">{{ doctor.phone }}</span>
-                                </div>
-                            </td>
-                            <td class="text-right">
-                                <div class="flex items-center justify-end gap-2">
-                                    <a href="{% url 'doctor_detail' doctor.pk %}" class="tally-btn-outline">Profile</a>
-                                    <a href="{% url 'ticket_form' %}?doctor_id={{ doctor.id }}" class="tally-btn-appt">Book Appointment</a>
-                                </div>
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="6" class="px-6 py-20 text-center">
-                                <p class="text-black/40 font-bold uppercase tracking-widest text-xs italic">No medical specialists registered.</p>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+{% block navbar_actions %}
+<div class="flex items-center gap-4">
+    <form method="GET" action="{% url 'doctor_list' %}" class="bg-white border text-slate-800 rounded-lg px-4 py-2 flex items-center gap-4 w-full md:w-80">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Search Specialists..." id="search-input"
+            class="bg-transparent border-none outline-none text-[10px] font-bold w-full uppercase tracking-wider text-slate-600">
+    </form>
+    <a href="{% url 'doctor_form' %}" class="bg-[#E31E24] rounded-lg text-white px-4 py-2 text-[9px] font-black uppercase tracking-widest hover:bg-slate-800 transition-all border border-transparent">
+        + Register_Specialist
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-slate-50 min-h-screen p-6">
+    <div class="flex items-end justify-between mb-8">
+        <div>
+            <h2 class="text-lg font-black text-slate-900 uppercase tracking-tight italic">Verified_Personnel_Directory</h2>
+            <p class="text-[9px] text-slate-500 font-bold uppercase tracking-[0.2em]">Global medical specialist archive</p>
         </div>
-    </main>
-</body>
+    </div>
 
-</html>
+    <!-- Notification Area -->
+    {% if messages %}
+    <div class="mb-6 space-y-2">
+        {% for message in messages %}
+        <div class="p-4 bg-emerald-50 border-l-4 border-emerald-500 text-emerald-800 text-[10px] font-black uppercase tracking-widest flex items-center gap-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"></path></svg>
+            SYSTEM_PROTOCOL: {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
 
-</html>
+    <div class="bg-white border text-slate-800 rounded-lg shadow-sm overflow-hidden">
+        <table class="ledger-table">
+            <thead>
+                <tr>
+                    <th class="border-r border-slate-100">Practitioner_Profile</th>
+                    <th class="border-r border-slate-100">Medical_Domain</th>
+                    <th class="border-r border-slate-100">Experience_Index</th>
+                    <th class="border-r border-slate-100">Current_Status</th>
+                    <th class="border-r border-slate-100">Point_of_Contact</th>
+                    <th class="text-right">Action_Terminal</th>
+                </tr>
+            </thead>
+            <tbody class="text-[11px]">
+                {% for doctor in doctors %}
+                <tr class="registry-row border-b border-slate-100 hover:bg-slate-50 transition-colors focus:bg-slate-50 focus:outline-none" tabindex="0">
+                    <td class="p-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-none border border-slate-200 bg-slate-50 flex items-center justify-center font-black text-[10px] text-slate-500 overflow-hidden">
+                                {% if doctor.profile_pic %}
+                                <img src="{{ doctor.profile_pic.url }}" alt="{{ doctor.name }}" class="w-full h-full object-cover">
+                                {% else %}
+                                {{ doctor.name|slice:":2"|upper }}
+                                {% endif %}
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-900 uppercase tracking-tight text-[11px]">Dr. {{ doctor.name }}</p>
+                                <p class="text-[9px] text-slate-500 font-bold uppercase tracking-widest italic">Staff_ID: #{{ doctor.id|stringformat:"03d" }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-3">
+                        <span class="status-pill pill-spec">{{ doctor.get_specialization_display }}</span>
+                    </td>
+                    <td class="p-3 text-[10px] font-black italic text-slate-500 uppercase tracking-widest">
+                        {{ doctor.experience }}_YEARS
+                    </td>
+                    <td class="p-3">
+                        <span class="status-pill
+                            {% if doctor.status == 'Online' %}pill-online
+                            {% elif doctor.status == 'On-Call' %}pill-oncall
+                            {% else %}pill-offline{% endif %}">
+                            {{ doctor.status }}
+                        </span>
+                    </td>
+                    <td class="p-3">
+                        <div class="flex flex-col gap-0.5">
+                            <span class="text-[10px] font-bold text-slate-500">{{ doctor.email }}</span>
+                            <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest font-mono">{{ doctor.phone }}</span>
+                        </div>
+                    </td>
+                    <td class="p-3 text-right">
+                        <div class="flex items-center justify-end gap-1">
+                            <a href="{% url 'doctor_detail' doctor.pk %}" class="row-action px-2 py-1 text-[9px] font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-all rounded" aria-label="View Profile: {{ doctor.name }}">Profile</a>
+                            <a href="{% url 'ticket_form' %}?doctor_id={{ doctor.id }}" class="row-action px-2 py-1 text-[9px] font-black uppercase tracking-widest text-emerald-500 hover:text-white hover:bg-emerald-500 transition-all rounded" aria-label="Book Appointment with Dr. {{ doctor.name }}">Book</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="h-48">
+                    <td colspan="6" class="text-center">
+                        <div class="opacity-20 flex flex-col items-center">
+                            <svg class="w-12 h-12 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                            <p class="text-slate-500 font-black uppercase tracking-[0.2em] text-[10px] mt-4 italic">Registry Null: No specialists detected</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

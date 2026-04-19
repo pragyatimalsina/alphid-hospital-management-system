@@ -1,0 +1,72 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="p-6">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight uppercase italic">INVENTORY_RESTOCK_TERMINAL</h1>
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-1">Resource replenishment & Stock Synchronization Hub</p>
+        </div>
+        <div class="flex gap-3">
+            <a href="{% url 'dashboard' %}" class="px-4 py-2 bg-slate-100 text-slate-600 text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-slate-200 transition-all border border-slate-200">
+                RETURN_TO_DASHBOARD
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-12 gap-6">
+        <!-- Item Overview (Left 4) -->
+        <div class="col-span-12 lg:col-span-4 space-y-4">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 text-center">
+                <div class="w-20 h-20 rounded-full bg-rose-50 border border-rose-100 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-[#E31E24]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                </div>
+                <h3 class="text-lg font-black text-slate-900 uppercase italic tracking-tight mb-1">{{ medicine.name }}</h3>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-6">{{ medicine.company|default:"Generic" }}</p>
+                
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Current Availability</p>
+                    <p class="text-3xl font-black text-[#E31E24] italic">{{ medicine.quantum_availability }} <span class="text-[12px] text-slate-400 not-italic uppercase font-bold">units</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Restock Form (Right 8) -->
+        <div class="col-span-12 lg:col-span-8">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border-2 border-slate-100">
+                <h3 class="text-[11px] font-black text-[#E31E24] uppercase tracking-[0.2em] border-b border-slate-100 pb-4 mb-6 italic">Replenishment_Order_Intake</h3>
+                
+                <form method="POST" class="space-y-6">
+                    {% csrf_token %}
+                    <div>
+                        <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2 italic">Add_Quantity (Units)</label>
+                        <input type="number" name="quantity" required placeholder="EG: 50" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 text-xs font-bold uppercase tracking-wider focus:border-[#E31E24] outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2 italic">Vendor_Reference / Procurement_Notes</label>
+                        <textarea name="reference" placeholder="Batch Number, Vendor Name, or Purchase Order Reference" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 text-xs font-bold uppercase tracking-wider focus:border-[#E31E24] outline-none h-24"></textarea>
+                    </div>
+
+                    <div class="pt-4">
+                        <button type="submit" class="w-full py-4 bg-slate-900 text-white text-[11px] font-black uppercase tracking-[0.3em] rounded-xl hover:bg-[#E31E24] transition-all shadow-lg active:scale-[0.98]">
+                            SYNCHRONIZE_INVENTORY_RESTOCK
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="mt-6 p-4 bg-amber-50 rounded-xl border border-amber-100 flex items-start gap-4">
+                <div class="w-8 h-8 rounded-lg bg-amber-200 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div>
+                    <h4 class="text-[10px] font-black text-amber-800 uppercase tracking-widest mb-1 italic">Protocol_Reminder</h4>
+                    <p class="text-[9px] font-bold text-amber-600 leading-relaxed uppercase">Manual restock entries are audited. Ensure the batch number and vendor reference are accurate to maintain supply chain traceability.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

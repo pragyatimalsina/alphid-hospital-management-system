@@ -1,215 +1,351 @@
+{% extends 'core/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pharmacy POS | HMS CORE</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-    <style>
-        .pos-grid {
-            display: grid;
-            grid-template-columns: 1fr 300px;
-            gap: 0;
-            border: 1px solid #000000;
-        }
-        .pos-main {
-            background: #FFFFFF;
-            padding: 24px;
-            border-right: 1px solid #000000;
-        }
-        .pos-sidebar {
-            background: #E3EAEB;
-            padding: 24px;
-        }
-        .ledger-input {
-            width: 100%;
-            border: 1px solid #000000;
-            padding: 8px;
-            font-family: 'Courier New', Courier, monospace;
-            font-weight: bold;
-            outline: none;
-        }
-        .ledger-input:focus {
-            background-color: #F1F5F9;
-            border: 1px solid #000000;
-        }
-        .total-display {
-            font-size: 32px;
-            font-family: 'Courier New', Courier, monospace;
-            font-weight: 900;
-            color: #004040;
-            border: 2px solid #004040;
-            padding: 10px;
-            text-align: right;
-            background: #FFFFFF;
-        }
-    </style>
-</head>
-<body class="antialiased text-black bg-[#E3EAEB]">
-    {% include 'core/sidebar.html' %}
+{% load currency_tags %}
 
-    <main class="ml-20 lg:ml-20 pr-6 pt-6 pb-6 min-h-screen">
-        <header class="flex justify-between items-center mb-6 pl-4 bg-[#004040] p-4 border-b border-black text-white">
+{% block title %}Pharmacy POS Terminal | Bharatpur City Hospital{% endblock %}
+
+{% block extra_css %}
+<style>
+    .pos-grid { display: grid; grid-template-columns: 1fr 380px; gap: 2px; background: #E2E8F0; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; }
+    .pos-section { background: white; padding: 32px; }
+    .ledger-table { width: 100%; border-collapse: collapse; }
+    .ledger-table th { text-align: left; padding: 12px; border-bottom: 1px solid #F1F5F9; font-size: 10px; text-transform: uppercase; font-weight: 900; color: #94A3B8; letter-spacing: 0.1em; }
+    .ledger-table td { padding: 12px; border-bottom: 1px solid #F8FAFC; }
+    
+    .terminal-input { background: #F8FAFC; border: 1px solid #E2E8F0; padding: 10px 14px; font-size: 11px; font-weight: 700; color: #1A202C; outline: none; transition: all 0.2s; border-radius: 8px; }
+    /* Removing custom focus to allow global base.html rings to work consistently */
+
+    .total-box { background: #E31E24; color: white; padding: 32px; border-radius: 12px; }
+    .currency-symbol { font-size: 14px; opacity: 0.5; margin-right: 4px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bg-slate-50 min-h-screen p-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="mb-10 flex items-end justify-between">
             <div>
-                <h2 class="text-xl font-black uppercase tracking-tight">Pharmacy Sales Terminal</h2>
-                <p class="text-[9px] mt-0.5 uppercase tracking-[0.2em] font-bold opacity-70">Financial Reconciliation & Inventory Sync</p>
+                <h2 class="text-xl font-black text-slate-900 uppercase tracking-tight italic">PHARMACEUTICAL_SALES_TERMINAL</h2>
+                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.2em]">High-density revenue settlement & inventory mapping</p>
             </div>
-            <div class="text-right">
-                <p class="text-[10px] font-black uppercase">Terminal ID: #PHARM-01</p>
-                <p class="text-[10px] font-black uppercase text-emerald-400">Status: ONLINE</p>
+            <div class="flex gap-3">
+                <span class="px-3 py-1 text-[9px] font-black bg-emerald-50 text-emerald-600 uppercase tracking-widest rounded-full border border-emerald-100">Terminal_Online</span>
+                <span class="px-3 py-1 text-[9px] font-black bg-slate-100 text-slate-500 uppercase tracking-widest rounded-full border border-slate-200">ID: PH-{{ request.user.id|stringformat:"03d" }}</span>
             </div>
-        </header>
+        </div>
 
-        <form method="POST" id="posForm" class="px-4">
+        <form method="POST" id="posForm" class="pos-grid shadow-2xl shadow-slate-200/50">
             {% csrf_token %}
-            <div class="pos-grid bg-white">
-                <div class="pos-main">
-                    <!-- Patient Selection -->
-                    <div class="mb-8">
-                        <label class="erp-label block mb-2">Subject Selection (Patient)</label>
-                        <select name="patient" required class="ledger-input">
-                            <option value="">-- SELECT REGISTERED SUBJECT --</option>
+            <!-- Main Transaction Area -->
+            <div class="pos-section">
+                <div class="mb-12 flex flex-col md:flex-row gap-6 items-end">
+                    <div class="flex-1">
+                        <label class="text-[10px] font-black uppercase text-slate-500 tracking-widest mb-3 block">Process_Ticket_Code (<span class="text-emerald-500">Auto-Link</span>)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="ticket-scanner" class="terminal-input w-full uppercase" placeholder="SCAN_TICKET (E.G. TCK-0001)" onkeypress="if(event.key === 'Enter') { event.preventDefault(); loadTicket(); }">
+                            <button type="button" onclick="loadTicket()" id="scan-btn" class="px-6 bg-emerald-600 text-white rounded-lg text-[9px] font-black uppercase tracking-widest hover:bg-emerald-700 transition-all flex items-center gap-2">
+                                <svg class="w-3.5 h-3.5 hidden animate-spin" id="scan-spinner" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                                SCAN
+                            </button>
+                        </div>
+                    </div>
+                    <div class="hidden md:block w-px h-12 bg-slate-200"></div>
+                    <div class="flex-1">
+                        <label class="text-[10px] font-black uppercase text-slate-500 tracking-widest mb-3 block">Subject_Registry_Profile</label>
+                        <select name="patient" id="patient-select" required class="terminal-input w-full uppercase">
+                            <option value="">-- SELECT AUTHORIZED SUBJECT --</option>
                             {% for patient in patients %}
-                            <option value="{{ patient.id }}">{{ patient.name }} ({{ patient.patient_id }})</option>
+                            <option value="{{ patient.id }}">{{ patient.name|upper }} [ID: {{ patient.patient_id }}]</option>
                             {% endfor %}
                         </select>
-                    </div>
-
-                    <!-- Sales Table -->
-                    <table class="ledger-table mb-4" id="salesTable">
-                        <thead>
-                            <tr>
-                                <th style="width: 50%;">Item / Medicine</th>
-                                <th>Unit Price</th>
-                                <th style="width: 15%;">Qty</th>
-                                <th class="text-right">Total</th>
-                                <th class="text-center">X</th>
-                            </tr>
-                        </thead>
-                        <tbody id="cartBody">
-                            <!-- Rows added dynamically -->
-                        </tbody>
-                    </table>
-                    
-                    <button type="button" onclick="addRow()" class="tally-btn-outline w-full py-2 mb-4">
-                        + ADD ITEM TO VOUCHER
-                    </button>
-                    
-                    <div class="bg-gray-50 p-4 border border-black">
-                        <p class="text-[10px] font-black uppercase text-black/40 mb-2">Transaction Logs / Memo</p>
-                        <textarea class="w-full bg-transparent border-none outline-none text-xs h-16 font-mono" placeholder="Internal remarks..."></textarea>
+                        <input type="hidden" name="ticket_code" id="hidden-ticket-code">
                     </div>
                 </div>
 
-                <div class="pos-sidebar flex flex-col justify-between">
+                <!-- Transaction Ledger -->
+                <div class="mb-6">
+                    <table class="ledger-table" id="salesTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;">Medical_Resource</th>
+                                <th class="text-center">Unit_Cost</th>
+                                <th class="text-center" style="width: 15%;">Quantity</th>
+                                <th class="text-right">Sum_Total</th>
+                                <th class="text-center w-12">Op</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cartBody">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <button type="button" onclick="addRow()" 
+                    aria-label="Add New Resource to Voucher (Alt+N)"
+                    class="w-full py-4 text-[10px] font-black uppercase tracking-widest border-2 border-dashed border-slate-100 text-slate-600 hover:border-slate-200 hover:text-slate-500 hover:bg-slate-50 transition-all rounded-lg mb-12">
+                    + Map_New_Resource_To_Voucher (ALT+N)
+                </button>
+                
+                <div class="pt-8 border-t border-slate-100">
+                    <label class="text-[10px] font-black uppercase text-slate-500 tracking-widest mb-3 block">Clinical_Transcription_Memo</label>
+                    <textarea class="terminal-input w-full h-24 resize-none placeholder:text-slate-700" placeholder="Required internal notes for audit compliance..."></textarea>
+                </div>
+            </div>
+
+            <!-- Settlement Sidebar -->
+            <div class="pos-section bg-slate-50/50">
+                <div class="h-full flex flex-col justify-between">
                     <div>
-                        <h3 class="text-sm font-black uppercase tracking-widest border-b border-black pb-2 mb-6">Settlement Summary</h3>
+                        <h3 class="text-[11px] font-black uppercase tracking-widest text-slate-900 mb-8 pb-4 border-b border-slate-200">Financial_Summary</h3>
                         
-                        <div class="space-y-4">
-                            <div class="flex justify-between text-xs font-bold uppercase">
-                                <span>Sub-Total</span>
-                                <span id="subTotal">$0.00</span>
+                        <div class="space-y-6">
+                            <div class="flex justify-between items-center text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                                <span>Ledger_Subtotal</span>
+                                <span id="subTotal" class="text-slate-900 font-mono">Rs. 0.00</span>
                             </div>
-                            <div class="flex justify-between text-xs font-bold uppercase">
-                                <span>Tax (0.0%)</span>
-                                <span>$0.00</span>
+                            <div class="flex justify-between items-center text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                                <span>Regulatory_Tax (0%)</span>
+                                <span class="text-slate-900 font-mono">Rs. 0.00</span>
                             </div>
-                            <div class="flex justify-between text-xs font-bold uppercase border-t border-black pt-2">
-                                <span>Grand Total</span>
+                            
+                            <div class="pt-10">
+                                <span class="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em] mb-2 block">Net_Settlement_Payable</span>
+                                <div class="total-box shadow-xl shadow-[#E31E24]/20">
+                                        <span class="currency-symbol">Rs.</span>
+                                        <span class="text-4xl font-black font-mono tracking-tighter" id="grandTotalDisplay">0.00</span>
+                                </div>
                             </div>
-                            <div class="total-display" id="grandTotalDisplay">$ 0.00</div>
                         </div>
 
-                        <div class="mt-8 space-y-2">
-                            <label class="erp-label">Payment Mode</label>
-                            <select class="ledger-input text-xs">
-                                <option>CASH_ON_HAND</option>
-                                <option>DIGITAL_TRANSFER</option>
-                                <option>INSURANCE_LEDGER</option>
+                        <div class="mt-12">
+                            <label class="text-[10px] font-black uppercase text-slate-500 tracking-widest mb-3 block">Settlement_Method</label>
+                            <select class="terminal-input w-full bg-white border text-slate-800">
+                                <option>PHY_CASH_ON_HAND</option>
+                                <option>DIG_WIRE_TRANSFER</option>
+                                <option>COR_INSURANCE_CREDIT</option>
                             </select>
                         </div>
                     </div>
 
-                    <button type="submit" class="tally-btn w-full py-4 text-sm mt-8 bg-[#002B5B]">
-                        INITIALIZE FINAL SETTLEMENT
-                    </button>
+                    <div class="pt-12">
+                        <button type="submit" 
+                            aria-label="Initialize Reconciliation (Ctrl+Enter)"
+                            class="w-full bg-[#E31E24] text-white py-5 text-[11px] font-black uppercase tracking-[0.3em] hover:bg-slate-800 transition-all shadow-lg shadow-[#E31E24]/20 rounded-lg">
+                            INITIALIZE_RECONCILIATION
+                        </button>
+                        <p class="text-center text-[8px] font-black text-slate-600 mt-6 uppercase tracking-[0.4em] italic">Voucher verification required per Protocol Alpha</p>
+                    </div>
                 </div>
             </div>
-        </form>
-    </main>
+        </div>
 
-    <script>
-        const medicines = {
-            {% for m in medicines %}
-            "{{ m.id }}": { name: "{{ m.name }}", price: {{ m.price }}, stock: {{ m.quantity }} },
-            {% endfor %}
-        };
+        <div class="mt-16 text-center opacity-30 flex flex-col items-center">
+            <div class="w-px h-12 bg-slate-300 mb-4"></div>
+            <p class="text-[8px] font-black text-slate-500 uppercase tracking-[0.6em]">BioTrack Protocol: PHARM_POS_v9.2 • ENCRYPT_ACTIVE</p>
+        </div>
+    </div>
+</div>
 
-        function addRow() {
-            const tbody = document.getElementById('cartBody');
-            const rowId = Date.now();
-            const tr = document.createElement('tr');
-            tr.id = `row-${rowId}`;
-            tr.innerHTML = `
-                <td>
-                    <select name="medicine[]" class="ledger-input text-xs med-select" onchange="updateRow('${rowId}')" required>
-                        <option value="">-- PICK MEDICINE --</option>
-                        {% for m in medicines %}
-                        <option value="{{ m.id }}">{{ m.name }} (Stock: {{ m.quantity }})</option>
-                        {% endfor %}
-                    </select>
-                </td>
-                <td class="font-mono-numbers text-center unit-price">$0.00</td>
-                <td>
-                    <input type="number" name="quantity[]" class="ledger-input text-xs text-center qty-input" value="1" min="1" onchange="updateRow('${rowId}')" required>
-                </td>
-                <td class="font-mono-numbers text-right row-total">$0.00</td>
-                <td class="text-center">
-                    <button type="button" onclick="removeRow('${rowId}')" class="text-red-600 font-bold">DEL</button>
-                </td>
-            `;
-            tbody.appendChild(tr);
+<template id="medicineRowTemplate">
+    <tr class="hover:bg-slate-50/50 transition-colors">
+        <td class="p-3">
+            <select name="medicine[]" class="terminal-input w-full uppercase text-[10px] med-select" required>
+                <option value="">-- PICK RESOURCE --</option>
+                {% for m in medicines %}
+                <option value="{{ m.id }}">{{ m.name|upper }} [STK: {{ m.quantum_availability }}]</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td class="p-3 text-center">
+            <span class="text-[11px] font-black text-slate-500 unit-price font-mono">Rs. 0.00</span>
+        </td>
+        <td class="p-3">
+            <input type="number" name="quantity[]" class="terminal-input w-full text-center qty-input" value="1" min="1" required>
+        </td>
+        <td class="p-3 text-right">
+            <span class="text-[12px] font-black text-slate-900 row-total font-mono">Rs. 0.00</span>
+        </td>
+        <td class="p-3 text-center">
+            <button type="button" class="remove-btn text-rose-300 hover:text-rose-600 transition-colors" aria-label="Remove Row">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+            </button>
+        </td>
+    </tr>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const medicines = {
+        {% for m in medicines %}
+        "{{ m.id }}": { name: "{{ m.name|upper }}", price: {{ m.price }}, stock: {{ m.quantum_availability }} },
+        {% endfor %}
+    };
+
+    // Specialist POS Shortcuts
+    document.addEventListener('keydown', function(e) {
+        if (e.altKey && e.key.toLowerCase() === 'n') {
+            e.preventDefault();
+            addRow();
+        }
+        if (e.ctrlKey && e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('posForm').submit();
+        }
+    });
+
+    function addRow(preSelectedMedId = null) {
+        const tbody = document.getElementById('cartBody');
+        const template = document.getElementById('medicineRowTemplate');
+        const clone = template.content.cloneNode(true);
+        const row = clone.querySelector('tr');
+        const rowId = 'row-' + Date.now() + Math.random().toString(36).substr(2, 5);
+        row.id = rowId;
+
+        const medSelect = row.querySelector('.med-select');
+        const qtyInput = row.querySelector('.qty-input');
+        const removeBtn = row.querySelector('.remove-btn');
+
+        medSelect.addEventListener('change', () => updateRow(rowId));
+        qtyInput.addEventListener('change', () => updateRow(rowId));
+        removeBtn.addEventListener('click', () => removeRow(rowId));
+
+        if (preSelectedMedId) {
+            medSelect.value = preSelectedMedId;
+            setTimeout(() => updateRow(rowId), 0);
         }
 
-        function removeRow(id) {
-            document.getElementById(`row-${id}`).remove();
-            calculateGrandTotal();
-        }
+        tbody.appendChild(clone);
+    }
 
-        function updateRow(id) {
-            const row = document.getElementById(`row-${id}`);
-            const medId = row.querySelector('.med-select').value;
-            const qty = parseInt(row.querySelector('.qty-input').value) || 0;
-            
-            if (medId && medicines[medId]) {
-                const med = medicines[medId];
-                const unitPrice = med.price;
-                const total = unitPrice * qty;
-                
-                row.querySelector('.unit-price').innerText = `$${unitPrice.toFixed(2)}`;
-                row.querySelector('.row-total').innerText = `$${total.toFixed(2)}`;
-            } else {
-                row.querySelector('.unit-price').innerText = `$0.00`;
-                row.querySelector('.row-total').innerText = `$0.00`;
+    async function loadTicket() {
+        const code = document.getElementById('ticket-scanner').value.trim();
+        if (!code) return;
+        
+        const btn = document.getElementById('scan-btn');
+        const spinner = document.getElementById('scan-spinner');
+        
+        spinner.classList.remove('hidden');
+        btn.classList.add('opacity-50', 'pointer-events-none');
+        
+        // Helper to retrieve CSRF token from cookies
+        const getCookie = (name) => {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== "") {
+                const cookies = document.cookie.split(";");
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + "=")) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
             }
-            calculateGrandTotal();
-        }
+            return cookieValue;
+        };
+        const csrftoken = getCookie('csrftoken');
 
-        function calculateGrandTotal() {
-            let grandTotal = 0;
-            document.querySelectorAll('.row-total').forEach(el => {
-                const val = parseFloat(el.innerText.replace('$', '')) || 0;
-                grandTotal += val;
+        try {
+            // Updated Endpoint and Headers
+            const res = await fetch(`/api/ticket/validate/?code=${encodeURIComponent(code)}`, {
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
             });
-            
-            document.getElementById('subTotal').innerText = `$${grandTotal.toFixed(2)}`;
-            document.getElementById('grandTotalDisplay').innerText = `$ ${grandTotal.toFixed(2)}`;
-        }
 
-        // Initialize with one row
-        window.onload = addRow;
-    </script>
-</body>
-</html>
+            // Requirement: Specific error handling for Invalid ID vs Server Error
+            if (res.status === 404) {
+                alert("Invalid Ticket ID");
+                return;
+            }
+
+            if (!res.ok) {
+                throw new Error("Server Connection Error");
+            }
+
+            const data = await res.json();
+            
+            if (data.status === 'success') {
+                if (data.patient && data.patient.id) {
+                    document.getElementById('patient-select').value = data.patient.id;
+                }
+                document.getElementById('hidden-ticket-code').value = data.ticket.ticket_code;
+                
+                // Clear active workspace
+                document.getElementById('cartBody').innerHTML = '';
+                
+                // Auto-map prescribed resources
+                if (data.prescription && data.prescription.medicines && data.prescription.medicines.length > 0) {
+                    let itemsAdded = false;
+                    data.prescription.medicines.forEach(m => {
+                        if (medicines[m.medicine_id] && medicines[m.medicine_id].stock > 0) {
+                            addRow(m.medicine_id);
+                            itemsAdded = true;
+                        }
+                    });
+                    if (!itemsAdded) addRow();
+                } else {
+                    addRow();
+                }
+                
+                console.log(`[POS_SYNC] Ticket ${data.ticket.ticket_id} loaded. Total_Value: ${data.pending_amount}`);
+            } else {
+                alert(data.message || 'Ticket lookup failed');
+            }
+        } catch (e) {
+            // Requirement: specific connection error messaging
+            if (e.message === "Server Connection Error") {
+                alert("Server Connection Error");
+            } else {
+                alert('Failed to process ticket: ' + e.message);
+            }
+        } finally {
+            spinner.classList.add('hidden');
+            btn.classList.remove('opacity-50', 'pointer-events-none');
+        }
+    }
+
+    function removeRow(id) {
+        const element = document.getElementById(id);
+        if (element) element.remove();
+        calculateGrandTotal();
+    }
+
+    function formatCurrency(val) {
+        return val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function updateRow(id) {
+        const row = document.getElementById(id);
+        const medId = row.querySelector('.med-select').value;
+        const qty = parseInt(row.querySelector('.qty-input').value) || 0;
+        
+        if (medId && medicines[medId]) {
+            const med = medicines[medId];
+            const unitPrice = med.price;
+            const total = unitPrice * qty;
+            
+            row.querySelector('.unit-price').innerText = `Rs. ${formatCurrency(unitPrice)}`;
+            row.querySelector('.row-total').innerText = `Rs. ${formatCurrency(total)}`;
+        } else {
+            row.querySelector('.unit-price').innerText = `Rs. 0.00`;
+            row.querySelector('.row-total').innerText = `Rs. 0.00`;
+        }
+        calculateGrandTotal();
+    }
+
+    function calculateGrandTotal() {
+        let grandTotal = 0;
+        document.querySelectorAll('.row-total').forEach(el => {
+            const val = parseFloat(el.innerText.replace('Rs.', '').replace(/,/g, '').trim()) || 0;
+            grandTotal += val;
+        });
+        
+        document.getElementById('subTotal').innerText = `Rs. ${formatCurrency(grandTotal)}`;
+        document.getElementById('grandTotalDisplay').innerText = formatCurrency(grandTotal);
+    }
+
+    window.onload = addRow;
+</script>
+{% endblock %}
